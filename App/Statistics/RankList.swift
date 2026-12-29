@@ -69,19 +69,15 @@ final class RankList: UIView {
     required init?(coder: NSCoder) { fatalError() }
 }
 
-/// 点得开的一块，按住时垫一层灰底。不用 `UIControl`，免得从上面开始滑时滚不动列表。
+/// 点得开的一块，按住时内容变淡。不用 `UIControl`，免得从上面开始滑时滚不动列表。
 private final class TapView: UIView {
     private let margins: CGSize
     private let action: () -> Void
-    private let highlight = UIView()
 
-    /// `margins` 是灰底比内容多出来的
+    /// `margins` 是可点的范围比内容多出来的
     init(_ content: UIView, label: String, margins: CGSize, action: @escaping () -> Void) {
         (self.margins, self.action) = (margins, action)
         super.init(frame: .zero)
-        highlight.backgroundColor = .systemGray5
-        highlight.alpha = 0
-        addSubview(highlight)
         content.translatesAutoresizingMaskIntoConstraints = false
         addSubview(content)
         NSLayoutConstraint.activate([
@@ -106,18 +102,13 @@ private final class TapView: UIView {
         return true
     }
 
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        highlight.frame = bounds.insetBy(dx: -margins.width, dy: -margins.height)
-    }
-
     /// 行与行之间的空也算
-    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { highlight.frame.contains(point) }
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { bounds.insetBy(dx: -margins.width, dy: -margins.height).contains(point) }
 
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { highlight.alpha = 1 }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { alpha = 0.4 }
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { fade() }
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { fade() }
-    private func fade() { UIView.animate(withDuration: 0.3) { self.highlight.alpha = 0 } }
+    private func fade() { UIView.animate(withDuration: 0.3) { self.alpha = 1 } }
 }
 
 extension NSAttributedString {
