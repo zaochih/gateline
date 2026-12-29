@@ -77,7 +77,8 @@ public final class StationDatabase: @unchecked Sendable {
     init(url: URL) throws {
         var handle: OpaquePointer?
         do {
-            guard sqlite3_open_v2(url.path, &handle, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else { throw CocoaError(.fileReadCorruptFile) }
+            // 文件只会整个换掉，不会改动。不声明 immutable 的话，运行中文件被移走后查询会失败
+            guard sqlite3_open_v2(url.absoluteURL.absoluteString + "?immutable=1", &handle, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX | SQLITE_OPEN_URI, nil) == SQLITE_OK else { throw CocoaError(.fileReadCorruptFile) }
             func value(_ sql: String) throws -> String {
                 var statement: OpaquePointer?
                 defer { sqlite3_finalize(statement) }
