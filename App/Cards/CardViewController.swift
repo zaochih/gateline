@@ -218,18 +218,26 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
         if isMovingFromParent { carrySearchBar() }
     }
 
-    /// 退回时搜索框由导航栏画着，停在原处不动。换成贴在页面上的截图，跟着页面一起走
+    /// 退回时搜索框要跟着页面走；滑到一半又取消，也还在原处
     private func carrySearchBar() {
         let bar = search.searchBar
-        guard let transitionCoordinator, navigationItem.searchController === search, bar.window != nil,
-              let copy = bar.snapshotView(afterScreenUpdates: false) else { return }
+        guard let transitionCoordinator, navigationItem.searchController === search, bar.bounds.height > 0 else { return }
+        // 取消后系统会把搜索框收起来，先不许它收
+        navigationItem.hidesSearchBarWhenScrolling = false
+        // iOS 26 起搜索框由导航栏画着，停在原处不动。换成贴在页面上的截图。之前的系统此时已把它移进页面，不用管，但要等到下次滚动才能放开，否则马上又收起来
+        guard bar.window != nil, let copy = bar.snapshotView(afterScreenUpdates: false) else { return }
         copy.frame = bar.convert(bar.bounds, to: view)
         view.addSubview(copy)
         bar.isHidden = true
-        transitionCoordinator.animate(alongsideTransition: nil) { _ in
+        transitionCoordinator.animate(alongsideTransition: nil) { [navigationItem] _ in
+            navigationItem.hidesSearchBarWhenScrolling = true // 不放开的话，搜索框会换成玻璃样式
             bar.isHidden = false
             copy.removeFromSuperview()
         }
+    }
+
+    func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        if !navigationItem.hidesSearchBarWhenScrolling { navigationItem.hidesSearchBarWhenScrolling = true }
     }
 
     private func reconfigure() {
