@@ -11,24 +11,27 @@ final class EventViewController: RowsViewController {
     private let cardID: String?
     /// 还没保存的卡为空，不能写备注
     private let store: CardStore?
+    /// 从统计点开时要写明是哪张卡，给出它的第一个钱包；从卡片点开的为空
+    private let owner: Wallet?
 
-    init(_ wallet: Wallet, _ index: Int, card: SavedCard?, store: CardStore?) {
-        (self.wallet, self.index, self.cardID, self.store) = (wallet, index, card?.id, store)
+    init(_ wallet: Wallet, _ index: Int, card: SavedCard?, store: CardStore?, owner: Wallet? = nil) {
+        (self.wallet, self.index, self.cardID, self.store, self.owner) = (wallet, index, card?.id, store, owner)
         hero = EventHeroView(event: wallet.events[index], currency: wallet.currency)
         super.init(title: "", sections: [])
-        sections = makeSections(note: card?.note(wallet.events[index]))
+        sections = makeSections(card)
         navigationItem.largeTitleDisplayMode = .never
         if let store { NotificationCenter.default.addObserver(self, selector: #selector(refresh), name: CardStore.didChange, object: store) }
     }
 
     @objc private func refresh() {
         guard let card = cardID.flatMap({ store?.card($0) }) else { return }
-        sections = makeSections(note: card.note(wallet.events[index]))
+        sections = makeSections(card)
         reloadTables()
     }
 
-    private func makeSections(note: String?) -> [(title: String?, rows: [Row])] {
+    private func makeSections(_ card: SavedCard?) -> [(title: String?, rows: [Row])] {
         let (event, otherEnd, transfer, currency) = (wallet.events[index], wallet.otherEnd(of: index), wallet.transfer(of: index), wallet.currency)
+        let note = card?.note(event)
         // 顶部已有的不再列
         var rows: [Row] = event.amount == 0 ? [.stacked("金额", Format.noCharge(isTransfer: transfer != nil))] : []
         if event.amount > 0, let discount = transfer?.discount { rows.append(.stacked("换乘优惠", "-" + Format.money(discount, currency: currency))) }
@@ -36,6 +39,8 @@ final class EventViewController: RowsViewController {
         if let balance = event.balance { rows.append(.stacked("余额", Format.money(balance, currency: currency))) }
         if let city = event.cityName { rows.append(.stacked("城市", city)) }
         if let channel = event.channel { rows.append(.stacked("扣款渠道", channel.name)) }
+        // 同名的卡靠尾号分清
+        if let owner { rows.append(.stacked("卡片", [card?.name ?? owner.name, owner.number.map { "•••• " + $0.suffix(4) }].compactMap(\.self).joined(separator: "  "))) }
         var noteRow = note.map { Row.stacked("备注", $0) } ?? Row(title: "添加备注")
         if let cardID, let store { noteRow.action = { [unowned self] _ in present(NoteViewController.sheet(event, of: cardID, in: store), animated: true) } }
         if note != nil || noteRow.action != nil { rows.append(noteRow) }

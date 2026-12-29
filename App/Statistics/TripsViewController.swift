@@ -26,7 +26,7 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
     static func page(for trip: Trip, cards: [[Wallet]], ids: [String], store: CardStore) -> UIViewController? {
         guard let (wallet, index) = find(trip, in: cards) else { return nil }
         let card = store.card(ids[trip.card])
-        return EventViewController(wallet, index, card: card, store: card == nil ? nil : store)
+        return EventViewController(wallet, index, card: card, store: card == nil ? nil : store, owner: cards[trip.card].first)
     }
 
     private static func find(_ trip: Trip, in cards: [[Wallet]]) -> (Wallet, Int)? {
