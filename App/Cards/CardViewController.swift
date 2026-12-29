@@ -213,6 +213,25 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
         reconfigure() // 显示设置可能改过
     }
 
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        if isMovingFromParent { carrySearchBar() }
+    }
+
+    /// 退回时搜索框由导航栏画着，停在原处不动。换成贴在页面上的截图，跟着页面一起走
+    private func carrySearchBar() {
+        let bar = search.searchBar
+        guard let transitionCoordinator, navigationItem.searchController === search, bar.window != nil,
+              let copy = bar.snapshotView(afterScreenUpdates: false) else { return }
+        copy.frame = bar.convert(bar.bounds, to: view)
+        view.addSubview(copy)
+        bar.isHidden = true
+        transitionCoordinator.animate(alongsideTransition: nil) { _ in
+            bar.isHidden = false
+            copy.removeFromSuperview()
+        }
+    }
+
     private func reconfigure() {
         for source in [sideSource!, dataSource!] {
             var snapshot = source.snapshot()
