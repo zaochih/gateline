@@ -400,8 +400,9 @@ private final class BalanceCell: UICollectionViewListCell {
         balance.font = UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: .rounded(52, weight: .semibold))
         balance.adjustsFontSizeToFitWidth = true
         balance.minimumScaleFactor = 0.5
-        var configuration = UIButton.Configuration.glass()
+        var configuration = if #available(iOS 26, *) { UIButton.Configuration.glass() } else { UIButton.Configuration.gray() }
         configuration.title = "卡片信息"
+        configuration.baseForegroundColor = .label
         configuration.cornerStyle = .capsule
         let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in self?.showInfo() })
         for label in [caption, balance] { label.adjustsFontForContentSizeCategory = true }

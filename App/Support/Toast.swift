@@ -16,14 +16,19 @@ final class Toast: UIView {
         current = toast
         toast.translatesAutoresizingMaskIntoConstraints = false
         tabs.view.addSubview(toast)
+        let (contentWidth, contentBottom) = if #available(iOS 26, *) {
+            (tabs.contentLayoutGuide.widthAnchor, tabs.contentLayoutGuide.bottomAnchor)
+        } else {
+            (tabs.view.safeAreaLayoutGuide.widthAnchor, tabs.tabBar.topAnchor)
+        }
         // 横着时不跟着拉满
-        let width = toast.widthAnchor.constraint(equalTo: tabs.contentLayoutGuide.widthAnchor, constant: -40)
+        let width = toast.widthAnchor.constraint(equalTo: contentWidth, constant: -40)
         width.priority = .required - 1
         NSLayoutConstraint.activate([
             width,
             toast.widthAnchor.constraint(lessThanOrEqualToConstant: 420),
             toast.centerXAnchor.constraint(equalTo: tabs.view.layoutMarginsGuide.centerXAnchor),
-            toast.bottomAnchor.constraint(equalTo: tabs.contentLayoutGuide.bottomAnchor, constant: -8 - clearance),
+            toast.bottomAnchor.constraint(equalTo: contentBottom, constant: -8 - clearance),
         ])
         tabs.view.layoutIfNeeded()
         toast.appear()
@@ -32,8 +37,16 @@ final class Toast: UIView {
 
     private init(_ text: String, seconds: Int, undo: @escaping () -> Void) {
         super.init(frame: .zero)
-        let background = UIVisualEffectView(effect: UIGlassEffect())
-        background.cornerConfiguration = .corners(radius: 24)
+        let background = UIVisualEffectView()
+        if #available(iOS 26, *) {
+            background.effect = UIGlassEffect()
+            background.cornerConfiguration = .corners(radius: 24)
+        } else {
+            background.effect = UIBlurEffect(style: .systemThickMaterial)
+            background.layer.cornerRadius = 14
+            background.layer.cornerCurve = .continuous
+            background.clipsToBounds = true
+        }
 
         countdown.font = .digits(.footnote, weight: .medium)
         countdown.adjustsFontForContentSizeCategory = true

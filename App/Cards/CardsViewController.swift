@@ -72,7 +72,8 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
         let tile = UICollectionView.CellRegistration<CardCell, Item> { [unowned self] cell, _, item in
             if let summary = summaries[item.id]?.summary { cell.show(summary) }
             cell.contentView.directionalLayoutMargins = .init(top: 0, leading: 20, bottom: 0, trailing: 20)
-            cell.cornerRadius = 26
+            // 与系统列表的圆角一致
+            cell.cornerRadius = if #available(iOS 26, *) { 26 } else { 10 }
         }
         dataSource = .init(collectionView: collectionView) { [unowned self] collectionView, indexPath, item in
             collectionView.dequeueConfiguredReusableCell(using: isGrid ? tile : cell, for: indexPath, item: item)
@@ -93,10 +94,12 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
             scanButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12),
         ])
         // 列表滚到按钮下面时渐隐
-        let edge = UIScrollEdgeElementContainerInteraction()
-        edge.scrollView = collectionView
-        edge.edge = .bottom
-        scanButton.addInteraction(edge)
+        if #available(iOS 26, *) {
+            let edge = UIScrollEdgeElementContainerInteraction()
+            edge.scrollView = collectionView
+            edge.edge = .bottom
+            scanButton.addInteraction(edge)
+        }
 
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: CardStore.didChange, object: store)
         #if ONLINE_DATA
@@ -196,7 +199,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
     // MARK: 读卡
 
     private static var scanConfiguration: UIButton.Configuration {
-        var configuration = UIButton.Configuration.prominentGlass()
+        var configuration = if #available(iOS 26, *) { UIButton.Configuration.prominentGlass() } else { UIButton.Configuration.filled() }
         configuration.title = "读卡"
         configuration.baseBackgroundColor = .accentFill
         configuration.baseForegroundColor = .white

@@ -181,7 +181,12 @@ class RowsViewController: UIViewController, UITableViewDataSource, UITableViewDe
             content.textProperties.color = .secondaryLabel
             content.secondaryTextProperties.font = .digits(.body)
             content.secondaryTextProperties.color = .label
-            content.textToSecondaryTextVerticalPadding = 3
+        }
+        if row.isStacked || row.isCode {
+            content.textToSecondaryTextVerticalPadding = 6
+            // iOS 26 之前默认的上下留白很窄
+            content.directionalLayoutMargins.top = max(content.directionalLayoutMargins.top, 12)
+            content.directionalLayoutMargins.bottom = max(content.directionalLayoutMargins.bottom, 12)
         }
         if row.isCode {
             content.secondaryTextProperties.color = .secondaryLabel

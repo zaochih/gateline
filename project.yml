@@ -4,14 +4,14 @@ options:
   createIntermediateGroups: true
   developmentLanguage: zh-Hans
   deploymentTarget:
-    iOS: "26.0"
+    iOS: "18.0"
 settings:
   base:
     DEVELOPMENT_TEAM: N6YG3CDLNX
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "4"
+    CURRENT_PROJECT_VERSION: "6"
 packages:
   TransitKit:
     path: Packages/TransitKit

@@ -262,15 +262,21 @@ extension UIView {
     /// 列表在内侧不留边，中间的空要自己让出来
     static let columnGap: CGFloat = 16
     var columns: (left: CGRect, right: CGRect) {
-        let (left, right) = bounds.divided(atDistance: columnCenter - bounds.minX, from: .minXEdge)
-        let half = Self.columnGap / 2
-        return (left.divided(atDistance: half, from: .maxXEdge).remainder, right.divided(atDistance: half, from: .minXEdge).remainder)
+        var (left, right) = bounds.divided(atDistance: columnCenter - bounds.minX, from: .minXEdge)
+        // iOS 26 之前的列表在内侧也留边，两栏叠过去一点抵掉
+        let margin: CGFloat = if #available(iOS 26, *) { 0 } else { layoutMargins.left - safeAreaInsets.left }
+        let half = Self.columnGap / 2 - margin
+        left.size.width -= half
+        right.origin.x += half
+        right.size.width -= half
+        return (left, right)
     }
 }
 
 extension UIScrollView {
-    /// 内容滚到导航栏和标签栏下面时渐进模糊，不留硬边。
+    /// 内容滚到导航栏和标签栏下面时渐进模糊，不留硬边。iOS 26 之前的栏自带底色，不用管
     func softenEdges() {
+        guard #available(iOS 26, *) else { return }
         topEdgeEffect.style = .soft
         bottomEdgeEffect.style = .soft
     }
@@ -281,7 +287,9 @@ extension UIScrollView {
         let isFixed = height.map { $0 <= space } ?? false
         // 列表自己会在末尾多留空，不能靠内容高度判断，直接关掉滚动
         if isScrollEnabled == isFixed { isScrollEnabled = !isFixed }
-        for effect in [topEdgeEffect, bottomEdgeEffect] where effect.isHidden != isFixed { effect.isHidden = isFixed }
+        if #available(iOS 26, *) {
+            for effect in [topEdgeEffect, bottomEdgeEffect] where effect.isHidden != isFixed { effect.isHidden = isFixed }
+        }
         // 关掉滚动后系统就不再让出安全区，差的自己补上
         let system = adjustedContentInset.top - contentInset.top
         let top = isFixed ? safeAreaInsets.top + ((space - (height ?? 0)) / 2).rounded() - system : 0

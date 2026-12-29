@@ -1,6 +1,6 @@
 # 过闸 Gateline
 
-iPhone 交通卡读卡应用，用 UIKit 开发，支持 iOS 26+。
+iPhone 交通卡读卡应用，用 UIKit 开发，支持 iOS 18+。
 
 ## 支持的卡片
 

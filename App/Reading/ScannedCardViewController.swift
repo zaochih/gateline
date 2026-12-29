@@ -27,8 +27,12 @@ final class ScannedCardViewController: CardViewController, UIAdaptivePresentatio
         guard navigationItem.rightBarButtonItem == nil else { return }
         navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.confirmClose() })
         let save = UIBarButtonItem(title: "保存", primaryAction: UIAction { [weak self] _ in self?.save() })
-        save.style = .prominent
-        save.tintColor = .accentFill
+        if #available(iOS 26, *) {
+            save.style = .prominent
+            save.tintColor = .accentFill
+        } else {
+            save.style = .done
+        }
         navigationItem.rightBarButtonItem = save
     }
 
