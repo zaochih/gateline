@@ -36,6 +36,7 @@ final class RankList: UIView {
         var caption: String?
         var count: Int
         var color = UIColor.accent
+        var action: () -> Void = {}
     }
 
     init(items: [Item], unit: String, most: Int) {
@@ -49,6 +50,7 @@ final class RankList: UIView {
                 label.setContentCompressionResistancePriority(.required, for: .horizontal)
             }
             labels[0].setContentHuggingPriority(.defaultHigh, for: .horizontal)
+            count.attributedText = .opening(count.text!, count.font)
             // 空白都归中间这一格
             let line = UIStackView(arrangedSubviews: labels + [UIView(), count])
             line.alignment = .firstBaseline
@@ -56,9 +58,7 @@ final class RankList: UIView {
             let row = UIStackView(arrangedSubviews: [line, BarView(CGFloat(item.count) / CGFloat(most), color: item.color, height: 4)])
             row.axis = .vertical
             row.spacing = 6
-            row.isAccessibilityElement = true
-            row.accessibilityLabel = (labels + [count]).compactMap(\.text).joined(separator: ", ")
-            return row
+            return TapView(row, label: (labels.compactMap(\.text) + ["\(item.count) \(unit)"]).joined(separator: ", "), margins: CGSize(width: 20, height: 9), action: item.action)
         })
         stack.axis = .vertical
         stack.spacing = 18
@@ -69,12 +69,74 @@ final class RankList: UIView {
     required init?(coder: NSCoder) { fatalError() }
 }
 
+/// 点得开的一块，按住时垫一层灰底。不用 `UIControl`，免得从上面开始滑时滚不动列表。
+private final class TapView: UIView {
+    private let margins: CGSize
+    private let action: () -> Void
+    private let highlight = UIView()
+
+    /// `margins` 是灰底比内容多出来的
+    init(_ content: UIView, label: String, margins: CGSize, action: @escaping () -> Void) {
+        (self.margins, self.action) = (margins, action)
+        super.init(frame: .zero)
+        highlight.backgroundColor = .systemGray5
+        highlight.alpha = 0
+        addSubview(highlight)
+        content.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(content)
+        NSLayoutConstraint.activate([
+            content.topAnchor.constraint(equalTo: topAnchor),
+            content.bottomAnchor.constraint(equalTo: bottomAnchor),
+            content.leadingAnchor.constraint(equalTo: leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: trailingAnchor),
+        ])
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(open)))
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityLabel = label
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    @objc private func open() { action() }
+
+    override func accessibilityActivate() -> Bool {
+        action()
+        return true
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        highlight.frame = bounds.insetBy(dx: -margins.width, dy: -margins.height)
+    }
+
+    /// 行与行之间的空也算
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { highlight.frame.contains(point) }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { highlight.alpha = 1 }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { fade() }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { fade() }
+    private func fade() { UIView.animate(withDuration: 0.3) { self.highlight.alpha = 0 } }
+}
+
+extension NSAttributedString {
+    /// 后面带一个小箭头，表示点得开
+    fileprivate static func opening(_ text: String, _ font: UIFont) -> NSAttributedString {
+        let result = NSMutableAttributedString(string: text + " ", attributes: [.font: font])
+        let image = UIImage(systemName: "chevron.forward", withConfiguration: UIImage.SymbolConfiguration(font: font, scale: .small).applying(UIImage.SymbolConfiguration(weight: .semibold)))
+        if let image { result.append(NSAttributedString(attachment: NSTextAttachment(image: image.withTintColor(.tertiaryLabel, renderingMode: .alwaysOriginal)))) }
+        return result
+    }
+}
+
 /// 几个「最」，短的一行两个。
 final class HighlightsView: UIView {
     struct Item {
         var title: String
         var value: String
         var detail: String?
+        var action: (() -> Void)?
     }
 
     private let route: Item?
@@ -117,8 +179,13 @@ final class HighlightsView: UIView {
         let cell = UIStackView(arrangedSubviews: labels)
         cell.axis = .vertical
         cell.spacing = 3
+        let label = [item.title, item.value, item.detail].compactMap(\.self).joined(separator: ", ")
+        if let action = item.action {
+            labels[0].attributedText = .opening(item.title, labels[0].font)
+            return TapView(cell, label: label, margins: CGSize(width: 8, height: 8), action: action)
+        }
         cell.isAccessibilityElement = true
-        cell.accessibilityLabel = labels.compactMap(\.text).joined(separator: ", ")
+        cell.accessibilityLabel = label
         return cell
     }
 }

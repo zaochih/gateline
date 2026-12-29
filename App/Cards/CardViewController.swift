@@ -586,4 +586,22 @@ final class EventCell: UICollectionViewListCell {
         balance.text = event.balance.map { "余额 " + Format.number($0, currency: currency) }
         accessibilityLabel = [stop.title, time.text, event.direction?.name, remark.text, amount.text, balance.text].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: ", ")
     }
+
+    /// 一趟一行：标题是两头的站，余额的位置写用时
+    func show(_ trip: Trip, currency: String, showsCity: Bool, isTransfer: Bool, note: String?) {
+        var event = trip.start
+        event.amount = trip.amount
+        if trip.end != nil { event.direction = nil }
+        event.balance = nil
+        // 线路两头都写，下面自己拼
+        show(event, currency: currency, showsCity: showsCity, isTransfer: isTransfer, note: note)
+        guard let end = trip.end else { return }
+        if end.stop.title != event.stop.title { title.text = "\(event.stop.title) → \(end.stop.title)" }
+        if let line = end.stop.secondaryLine, let first = event.stop.secondaryLine, line != first {
+            place = place.replacing(first, with: "\(first) → \(line)", maxReplacements: 1)
+            remark.text = remark.text?.replacing(first, with: "\(first) → \(line)", maxReplacements: 1)
+        }
+        balance.text = Format.duration(from: trip.date, to: end.date)
+        accessibilityLabel = [title.text, time.text, remark.text, amount.text, balance.text].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: ", ")
+    }
 }

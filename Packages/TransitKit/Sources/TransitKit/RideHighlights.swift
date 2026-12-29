@@ -4,9 +4,11 @@ import Foundation
 public struct Trip: Hashable, Sendable {
     public var start: Event
     public var end: Event?
+    /// 第几张卡，与统计时传入的顺序相同
+    public var card = 0
 
     public var date: Date { start.date }
-    var amount: Int { start.amount + (end?.amount ?? 0) }
+    public var amount: Int { start.amount + (end?.amount ?? 0) }
 
     /// 进站到出站
     public var duration: TimeInterval? { end.map { $0.date.timeIntervalSince(start.date) } }
@@ -25,6 +27,13 @@ public struct Trip: Hashable, Sendable {
         guard let end else { return false }
         return !start.stop.station.isEmpty && !end.stop.station.isEmpty && start.stop.station != end.stop.station
     }
+
+    /// 不分往返
+    fileprivate var route: Set<String> { Set([start.stop, last.stop].map(\.routeKey)) }
+}
+
+extension Stop {
+    fileprivate var routeKey: String { (city ?? "") + station }
 }
 
 /// 柱状图的一根。
@@ -86,15 +95,24 @@ extension RideStatistics {
         var routes: [Set<String>: (from: Stop, to: Stop, count: Int)] = [:]
         for trip in trips where trip.hasBothStations {
             let stops = [trip.start.stop, trip.end!.stop]
-            routes[Set(stops.map { ($0.city ?? "") + $0.station }), default: (stops[0], stops[1], 0)].count += 1
+            routes[trip.route, default: (stops[0], stops[1], 0)].count += 1
         }
         // 次数相同的取走得早的那条，免得每次打开不一样
         guard let most = routes.values.map(\.count).max(), most > 1 else { return nil }
         for trip in trips where trip.hasBothStations {
-            if let route = routes[Set([trip.start.stop, trip.end!.stop].map { ($0.city ?? "") + $0.station })], route.count == most { return route }
+            if let route = routes[trip.route], route.count == most { return route }
         }
         return nil
     }
+
+    /// 两站之间的，不分往返
+    public func trips(between a: Stop, _ b: Stop) -> [Trip] {
+        let route = Set([a, b].map(\.routeKey))
+        return trips.filter { $0.hasBothStations && $0.route == route }
+    }
+
+    /// 按出行日，首尾两天都算在内
+    public func trips(from first: Date, to last: Date) -> [Trip] { trips.filter { (first...last).contains($0.travelDay) } }
 
     private var days: [(day: Date, count: Int)] {
         Dictionary(grouping: trips, by: \.travelDay).map { ($0.key, $0.value.count) }.sorted { $0.0 < $1.0 }

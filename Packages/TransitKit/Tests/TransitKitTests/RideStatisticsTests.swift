@@ -44,6 +44,29 @@ import Testing
         #expect(statistics.spent == ["CNY": 300])
     }
 
+    @Test func 点开排名的趟数对得上() {
+        let first = wallet([
+            event("20261201080000", "地铁", "1号线", "甲", .entry), event("20261201083000", "地铁", "2号线", "乙", .exit, amount: 300),
+            event("20261201090000", "公交", "126", amount: 200),
+            event("20261201180000", "地铁", "2号线", "乙", .entry), event("20261201183000", "地铁", "1号线", "甲", .exit, amount: 300),
+            event("20261202080000", "地铁", "11号线", "甲", .entry),
+            event("20261202090000", "公交", "", amount: 200, city: nil),
+        ])
+        // 别的城市的同名线路与车站
+        let second = wallet([event("20261203080000", "地铁", "1号线", "甲", .entry, city: "1000"), event("20261203083000", "地铁", "1号线", "丙", .exit, amount: 300, city: "1000")])
+        let statistics = RideStatistics([[first, first], [second]], in: nil)
+        for (category, ranks) in [(RideStatistics.Category.line, statistics.lines), (.station, statistics.stations), (.city, statistics.cities), (.kind, statistics.kinds)] {
+            #expect(!ranks.isEmpty)
+            for rank in ranks { #expect(statistics.trips(category, rank).count == rank.count) }
+        }
+        #expect(statistics.lines.filter { $0.name == "1号线" }.count == 2)
+        #expect(statistics.trips.map(\.card) == [0, 0, 0, 0, 0, 1])
+        let route = statistics.favoriteRoute
+        #expect(route.map { statistics.trips(between: $0.from, $0.to).count } == route?.count)
+        let busiest = statistics.busiestDay
+        #expect(busiest.map { statistics.trips(from: $0.day, to: $0.day).count } == busiest?.count)
+    }
+
     @Test func 双钱包的同一笔只算一次() {
         let wallet = wallet([event("20261201090000", "公交", "126", amount: 200)])
         #expect(RideStatistics([[wallet, wallet]], in: nil).rides == 1)

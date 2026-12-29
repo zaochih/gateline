@@ -65,15 +65,35 @@ public struct RideStatistics: Hashable, Sendable {
     /// 在一站进、出各算一次，同一趟在同一站进出只算一次
     public private(set) var stations: [Rank] = []
 
+    /// 按什么排名
+    public enum Category: Sendable { case line, station, city, kind }
+
     private struct Key: Hashable {
         var name: String
         var city: String?
+
+        init?(_ event: Event, _ category: Category, _ database: StationDatabase) {
+            let stop = event.stop
+            var city: String? { stop.city.flatMap(database.cityName) }
+            switch category {
+            case .line:
+                guard stop.hasLine else { return nil }
+                (name, self.city) = (stop.lineName, city)
+            case .station:
+                guard !stop.station.isEmpty else { return nil }
+                (name, self.city) = (stop.station, city)
+            case .city:
+                guard let city else { return nil }
+                name = city
+            case .kind: name = stop.rideKind
+            }
+        }
     }
 
     /// `cards` 是每张卡的各个钱包
     public init(_ cards: [[Wallet]], in interval: DateInterval?, database: StationDatabase = .shared) {
         var (cities, kinds, lines, stations) = ([Key: Int](), [Key: Int](), [Key: Int](), [Key: Int]())
-        for wallets in cards {
+        for (card, wallets) in cards.enumerated() {
             // 双钱包卡的同一笔会记在两个钱包里，只算一次
             var seen: Set<String> = []
             let before = rides
@@ -85,16 +105,15 @@ public struct RideStatistics: Hashable, Sendable {
                     mine.insert(id)
                     // 跨零点的算在出发那天
                     guard !seen.contains(id), interval.map({ $0.start <= ride[0].date && ride[0].date < $0.end }) ?? true else { continue }
-                    trips.append(Trip(start: ride[0], end: ride.count > 1 ? ride[1] : nil))
+                    trips.append(Trip(start: ride[0], end: ride.count > 1 ? ride[1] : nil, card: card))
                     spent[wallet.currency, default: 0] += ride.reduce(0) { $0 + $1.amount }
-                    func add(_ keys: [Key?], to counts: inout [Key: Int]) {
-                        for key in Set(keys.compactMap(\.self)) { counts[key, default: 0] += 1 }
+                    func add(_ category: Category, to counts: inout [Key: Int]) {
+                        for key in Set(ride.compactMap { Key($0, category, database) }) { counts[key, default: 0] += 1 }
                     }
-                    func city(_ event: Event) -> String? { event.stop.city.flatMap(database.cityName) }
-                    add(ride.map { city($0).map { Key(name: $0) } }, to: &cities)
-                    add(ride.map { Key(name: $0.stop.rideKind) }, to: &kinds)
-                    add(ride.map { $0.stop.hasLine ? Key(name: $0.stop.lineName, city: city($0)) : nil }, to: &lines)
-                    add(ride.map { $0.stop.station.isEmpty ? nil : Key(name: $0.stop.station, city: city($0)) }, to: &stations)
+                    add(.city, to: &cities)
+                    add(.kind, to: &kinds)
+                    add(.line, to: &lines)
+                    add(.station, to: &stations)
                 }
                 seen.formUnion(mine)
             }
@@ -109,6 +128,15 @@ public struct RideStatistics: Hashable, Sendable {
             }
         }
         (self.cities, self.kinds, self.lines, self.stations) = (ranked(cities), ranked(kinds), ranked(lines), ranked(stations))
+    }
+
+    /// 排名里的这一项是哪几趟，趟数与 `count` 相同
+    public func trips(_ category: Category, _ rank: Rank, database: StationDatabase = .shared) -> [Trip] {
+        trips.filter { trip in
+            [trip.start, trip.end].contains { event in
+                event.flatMap { Key($0, category, database) }.map { $0.name == rank.name && $0.city == rank.city } ?? false
+            }
+        }
     }
 }
 
