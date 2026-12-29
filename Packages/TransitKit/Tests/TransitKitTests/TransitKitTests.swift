@@ -858,6 +858,48 @@ private struct MasterFileCard: CardChannel {
         #expect(try wallet(3200, exit: "20251109122447").otherEnd(of: 0) == nil)
         #expect(try wallet(3200, exit: "20251109122447", sequences: [21, 20]).otherEnd(of: 0) != nil)
         #expect(try wallet(3200, sequences: [23, 20]).otherEnd(of: 0) == nil)
+        // 序号相连就不看余额
+        #expect(try wallet(3000, sequences: [21, 20]).otherEnd(of: 0) != nil)
+    }
+
+    /// 没有行程记录，后面又缺了几笔，余额推不出来：序号相连就配对
+    @Test func 不知道余额时看序号() throws {
+        func wallet(_ exit: Int) throws -> Wallet {
+            let records = [
+                RawRecord(sfi: 0x18, hex: fare(sequence: exit, amount: 300, kind: "09", terminal: "413106073711", time: "20260714183020")),
+                RawRecord(sfi: 0x18, hex: fare(sequence: 48, amount: 0, kind: "09", terminal: "413106073697", time: "20260714180441")),
+                RawRecord(sfi: 0x18, hex: fare(sequence: 25, amount: 400, kind: "02", terminal: "110230800024", time: "20260714162444")),
+            ]
+            return try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [RawWallet(application: .tUnion, balance: 300, records: records)])).first)
+        }
+        let trip = try wallet(49)
+        #expect(trip.events.allSatisfy { $0.balance == nil })
+        #expect(trip.otherEnd(of: 0) == trip.events[1])
+        #expect(trip.otherEnd(of: 1) == trip.events[0])
+        #expect(try wallet(51).otherEnd(of: 0) == nil)
+    }
+
+    /// 结构取自实卡，日期与机具号已改：出站写的是扣款前的余额，第二趟进站后充过值
+    @Test func 北京地铁的余额() throws {
+        func ride(_ kind: String, _ sequence: Int, _ amount: Int, _ balance: Int, _ time: String, agency: String = "01011000") -> [RawRecord] {
+            let record = journey(kind: kind, terminal: "300000000001", code: "010029", amount: amount, balance: balance, time: time, city: "1000")
+            return [RawRecord(sfi: 0x1E, hex: record.prefix(68) + agency + record.dropFirst(76)),
+                    RawRecord(sfi: 0x18, hex: fare(sequence: sequence, amount: amount, kind: "09", terminal: "300000000001", time: time))]
+        }
+        func wallet(_ records: [RawRecord]) throws -> Wallet {
+            try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [RawWallet(application: .tUnion, balance: 0, records: records)])).first)
+        }
+        let topUp = RawRecord(sfi: 0x18, hex: fare(sequence: 2, amount: 1500, kind: "02", terminal: "110230800017", time: "20240102202705"))
+        let trip = try wallet(ride("04", 4, 300, 2100, "20240102203640") + [topUp] + ride("03", 3, 0, 600, "20240102202424")
+            + ride("04", 2, 300, 900, "20240102172515") + ride("03", 1, 0, 900, "20240102171832"))
+        #expect(trip.events.map(\.balance) == [1800, 2100, 600, 600, 900])
+        #expect(trip.otherEnd(of: 0) == trip.events[2])
+        #expect(trip.otherEnd(of: 2) == trip.events[0])
+        #expect(trip.otherEnd(of: 3) == trip.events[4])
+        #expect(trip.otherEnd(of: 1) == nil)
+        // 已经是扣款后的，不再减
+        #expect(try wallet(ride("04", 2, 300, 600, "20240102172515") + ride("03", 1, 0, 900, "20240102171832")).events[0].balance == 600)
+        #expect(try wallet(ride("04", 2, 100, 800, "20240102172515", agency: "11011000")).events[0].balance == 800)
     }
 }
 

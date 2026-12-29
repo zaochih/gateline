@@ -113,7 +113,7 @@ public struct CardDecoder: Sendable {
     func events(_ wallet: RawWallet) -> [Event] {
         let events: [Event]
         switch wallet.application {
-        case .tUnion: events = Self.markingTransfer(Self.readingAccountFares(Self.markingRailPairs(addingRailStops(tUnion(wallet.records), wallet)), wallet), wallet)
+        case .tUnion: events = Self.markingTransfer(Self.readingAccountFares(Self.markingRailPairs(addingRailStops(Self.deductingBeijingFares(tUnion(wallet.records)), wallet)), wallet), wallet)
         case .lingnan: events = wallet.records.compactMap(lingnan)
         default:
             let fares = wallet.records.filter { $0.sfi != 0x19 }.compactMap { fare($0, application: wallet.application) }
@@ -280,6 +280,27 @@ public struct CardDecoder: Sendable {
             return Bytes(raw.dropFirst()).bigEndian - amount
         }
         return CardReader.balance(raw)
+    }
+
+    /// 北京地铁（收单机构 01011000）的闸机出站时写的也是扣款前的余额，同城公交是扣款后的。
+    /// 从进站推算已经扣过的，照原样。
+    static func deductingBeijingFares(_ events: [Event]) -> [Event] {
+        var events = events
+        // 上一次乘车之后的余额，中间充过值的加上
+        var before: Int?
+        for index in events.indices.sorted(by: { events[$0].date < events[$1].date }) {
+            let event = events[index]
+            if event.isTopUp {
+                before = before.map { $0 + event.amount }
+                continue
+            }
+            if event.direction == .exit, event.amount > 0, let balance = event.balance, balance != before.map({ $0 - event.amount }),
+               event.raw.contains(where: { $0.sfi == 0x1E && Bytes(hex: $0.hex)?.slice(32..<38)?.hex == "100001011000" }) {
+                events[index].balance = balance - event.amount
+            }
+            before = events[index].balance
+        }
+        return events
     }
 
     /// 合肥地铁部分闸机把 2000 年起的秒数当 Unix 时间写卡，年份显示为 19xx。
@@ -494,17 +515,18 @@ public struct CardDecoder: Sendable {
 
 extension Wallet {
     /// 同一趟车的另一头：进站对应的出站，或出站对应的进站。
-    /// 两条须相邻、同城，且中间余额只少了这一趟的车费，否则不猜。
-    /// 每趟后自动充满的卡，余额看不出中间漏了记录：有交易序号的须相连，没有的不超过两小时。
+    /// 两条须相邻、同城，中间只可以充过值。都有交易序号的，序号相连就是，不看余额；
+    /// 没有的，余额须只少了这一趟的车费，且不超过两小时（每趟后自动充满的卡，余额看不出中间漏了记录），否则不猜。
     public func otherEnd(of index: Int) -> Event? {
         guard events.indices.contains(index), let direction = events[index].direction else { return nil }
-        // 新的在前
-        let other = direction == .exit ? index + 1 : index - 1
-        guard events.indices.contains(other) else { return nil }
+        // 新的在前。中间可以充过值
+        let found = direction == .exit ? events[(index + 1)...].firstIndex { !$0.isTopUp } : events[..<index].lastIndex { !$0.isTopUp }
+        guard let other = found else { return nil }
+        let topUps = Array(events[(min(index, other) + 1)..<max(index, other)])
         let (entry, exit) = direction == .exit ? (events[other], events[index]) : (events[index], events[other])
         guard entry.direction == .entry, exit.direction == .exit, entry.stop.city == exit.stop.city,
-              let before = entry.balance, exit.isAccountPaid ? before == 0 : exit.balance == before - exit.amount,
-              (0..<86400).contains(exit.date.timeIntervalSince(entry.date)), exit.follows(entry) else { return nil }
+              exit.isPaid(after: entry, topUps: topUps), (0..<86400).contains(exit.date.timeIntervalSince(entry.date)),
+              exit.follows(entry, others: topUps) else { return nil }
         return events[other]
     }
 }
@@ -513,6 +535,14 @@ extension Event {
     /// 18 交易记录里的消费序号
     fileprivate var sequence: Int? {
         raw.first { $0.sfi == 0x18 }.flatMap { Bytes(hex: $0.hex)?.slice(0..<2)?.bigEndian }
+    }
+
+    /// 进站到出站，余额只少了车费。两头都有交易序号的不必看，由 `follows` 判断是否相连。
+    fileprivate func isPaid(after entry: Event, topUps: [Event]) -> Bool {
+        if entry.sequence != nil, sequence != nil { return true }
+        if isAccountPaid { return entry.balance == 0 }
+        guard let before = entry.balance, let balance else { return false }
+        return balance == topUps.reduce(before) { $0 + $1.amount } - amount
     }
 
     /// 出站紧接着这次进站，中间没有漏掉的刷卡：有交易序号的须相连，没有的不超过两小时。
