@@ -1,0 +1,13 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+xcuserdata/
+__pycache__/
+*.xcodeproj/
+App/Info.plist
+App/Gateline.entitlements
+# 装到手机前备份的卡片，含真实卡号
+Backups/
+# 提交 TestFlight 用的文案和示例，只留在本机
+TestFlight/

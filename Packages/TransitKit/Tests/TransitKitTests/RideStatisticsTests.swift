@@ -1,0 +1,129 @@
+import Foundation
+import Testing
+@testable import TransitKit
+
+@Suite struct 乘车统计 {
+    private func event(_ time: String, _ kind: String, _ line: String, _ station: String = "", _ direction: Direction? = nil, amount: Int = 0, city: String? = "6900") -> Event {
+        Event(date: ChinaTime.date(time)!, amount: amount, balance: nil, isTopUp: kind == "充值", direction: direction,
+              stop: Stop(city: city, kind: kind, line: line, station: station), isKnown: true, terminal: "", raw: [])
+    }
+
+    /// 从旧到新写，存成从新到旧
+    private func wallet(_ events: [Event]) -> Wallet {
+        Wallet(name: "", currency: "CNY", events: events.reversed())
+    }
+
+    @Test func 进出站算一趟() {
+        let statistics = RideStatistics([[wallet([
+            event("20261201080000", "地铁", "1号线", "甲", .entry),
+            event("20261201083000", "地铁", "2号线", "乙", .exit, amount: 300),
+            event("20261201090000", "公交", "126", amount: 200),
+            event("20261201100000", "充值", "", amount: 5000),
+            event("20261201180000", "地铁", "2号线", "乙", .entry),
+        ])]], in: nil)
+        #expect(statistics.rides == 3)
+        #expect(statistics.spent == ["CNY": 500])
+        #expect(statistics.stations.map(\.name) == ["乙", "甲"])
+        #expect(statistics.stations.map(\.count) == [2, 1])
+        #expect(statistics.lines.first?.name == "2号线")
+        #expect(statistics.lines.contains { $0.name == "126路" })
+        #expect(statistics.kinds.map(\.count) == [2, 1])
+        #expect(statistics.cities.map(\.count) == [3])
+    }
+
+    @Test func 不是乘车的不算() {
+        let statistics = RideStatistics([[wallet([
+            event("20261201080000", "地铁", "1号线", "甲", .entry), // 没进成
+            event("20261201080100", "地铁", "1号线", "甲"),
+            event("20261201080200", "地铁", "1号线", "甲", .entry),
+            event("20261201081000", "地铁", "1号线", "甲", .exit, amount: 300),
+            event("20261201090000", "便利店", "", amount: 500),
+        ])]], in: nil)
+        #expect(statistics.rides == 1)
+        #expect(statistics.stations.map(\.count) == [1])
+        #expect(statistics.spent == ["CNY": 300])
+    }
+
+    @Test func 双钱包的同一笔只算一次() {
+        let wallet = wallet([event("20261201090000", "公交", "126", amount: 200)])
+        #expect(RideStatistics([[wallet, wallet]], in: nil).rides == 1)
+        #expect(RideStatistics([[wallet], [wallet]], in: nil).rides == 2)
+        #expect(RideStatistics([[wallet, wallet], [], [wallet]], in: nil).ridesByCard == [1, 0, 1])
+    }
+
+    @Test func 公司与认不出的不当线路() {
+        let statistics = RideStatistics([[wallet([
+            event("20261201090000", "公交", "西部公汽", amount: 200),
+            event("20261201100000", "公交", "", amount: 200, city: nil),
+            event("20261201110000", "公交", "凯旋路电梯", amount: 100),
+        ])]], in: nil)
+        #expect(statistics.rides == 3)
+        #expect(statistics.lines.map(\.name) == ["凯旋路电梯"])
+        #expect(statistics.cities.map(\.count) == [2])
+        #expect(Set(statistics.kinds.map(\.name)) == ["公交", "电梯"])
+    }
+
+    @Test func 之最() {
+        let statistics = RideStatistics([[wallet([
+            event("20261201060000", "地铁", "1号线", "甲", .entry), event("20261201063000", "地铁", "1号线", "乙", .exit),
+            event("20261201200000", "地铁", "1号线", "乙", .entry), event("20261201210000", "地铁", "1号线", "甲", .exit),
+            event("20261203003000", "公交", "1"),
+            event("20261205120000", "公交", "1"), event("20261206120000", "公交", "1"), event("20261207120000", "公交", "1"),
+        ])]], in: nil)
+        #expect(statistics.railDuration == 5400)
+        #expect(statistics.longest?.start.stop.station == "乙")
+        #expect(statistics.earliest?.date == ChinaTime.date("20261201060000"))
+        #expect(statistics.latest?.date == ChinaTime.date("20261203003000"))
+        #expect(statistics.latest.map { $0.isPastMidnight($0.last) } == true)
+        #expect(statistics.latest?.travelDay == ChinaTime.date("20261202"))
+        #expect(statistics.earliest.map { $0.isPastMidnight($0.start) } == false)
+        #expect(statistics.favoriteRoute?.count == 2)
+        #expect(statistics.busiestDay?.count == 2)
+        #expect(statistics.longestStreak?.days == 3)
+        #expect(statistics.longestStreak?.from == ChinaTime.date("20261205"))
+    }
+
+    @Test(arguments: [("地铁", RideMode.rail), ("单轨", .rail), ("有轨电车", .rail), ("公交", .bus), ("BRT", .bus), ("轮渡", .other), ("扶梯", .other)])
+    func 大类(kind: String, mode: RideMode) { #expect(RideMode(kind: kind) == mode) }
+
+    @Test func 最晚看出站() {
+        let statistics = RideStatistics([[wallet([
+            event("20261201234000", "地铁", "1号线", "甲", .entry), event("20261202001000", "地铁", "1号线", "乙", .exit),
+            event("20261203235000", "公交", "1"),
+        ])]], in: nil)
+        #expect(statistics.latest?.last.stop.station == "乙")
+        #expect(statistics.latest?.travelDay == ChinaTime.date("20261201"))
+        #expect(statistics.latest.map { $0.isPastMidnight($0.last) } == true)
+    }
+
+    @Test(arguments: [(StatisticsPeriod.today, 0), (.week, 7), (.month, 31), (.quarter, 14), (.halfYear, 7), (.year, 12)])
+    func 柱子(period: StatisticsPeriod, count: Int) {
+        let interval = period.interval(now: ChinaTime.date("20261229193000")!)
+        let statistics = RideStatistics([[wallet([event("20261229080000", "公交", "1"), event("20261229090000", "公交", "1")])]], in: interval)
+        let buckets = statistics.buckets(in: interval)
+        #expect(buckets.count == count)
+        #expect(buckets.reduce(0) { $0 + $1.trips.count } == (count == 0 ? 0 : 2))
+    }
+
+    @Test(arguments: [
+        (StatisticsPeriod.today, "20261229000000", "20261230000000"),
+        (.week, "20261228000000", "20270104000000"),
+        (.month, "20261201000000", "20270101000000"),
+        (.quarter, "20261001000000", "20270101000000"),
+        (.halfYear, "20260629000000", "20261230000000"),
+        (.lastYear, "20250101000000", "20260101000000"),
+        (.year, "20260101000000", "20270101000000"),
+    ]) func 时间段(period: StatisticsPeriod, start: String, end: String) {
+        let interval = period.interval(now: ChinaTime.date("20261229193000")!)
+        #expect(interval == DateInterval(start: ChinaTime.date(start)!, end: ChinaTime.date(end)!))
+    }
+
+    @Test func 自选含首尾两天() {
+        let period = StatisticsPeriod.custom(ChinaTime.date("20261203120000")!, ChinaTime.date("20261201120000")!)
+        let wallet = wallet([
+            event("20261130235959", "公交", "1"), event("20261201000000", "公交", "1"),
+            event("20261203235959", "公交", "1"), event("20261204000000", "公交", "1"),
+        ])
+        #expect(RideStatistics([[wallet]], in: period.interval()).rides == 2)
+    }
+}

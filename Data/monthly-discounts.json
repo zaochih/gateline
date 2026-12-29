@@ -1,0 +1,118 @@
+{
+  "format": 1,
+  "discounts": [
+    {
+      "id": "beijing",
+      "city": "1000",
+      "name": "北京轨道交通",
+      "kinds": ["地铁", "有轨电车", "磁浮", "铁路"],
+      "excludes": ["首都机场线", "大兴机场线"],
+      "tiers": [{"from": 0, "percent": 100}, {"from": 10000, "percent": 80}, {"from": 15000, "percent": 50}, {"from": 40000, "percent": 100}],
+      "starts": "2023-12-28",
+      "checked": "2026-12-28",
+      "note": "2023-12-28 起市郊铁路合并累计；档位沿用 2014 年调价方案",
+      "sources": [
+        {"title": "中新网", "url": "http://www.bj.chinanews.com.cn/news/2023/1229/93222.html"},
+        {"title": "华为钱包", "url": "https://h5hosting-drcn.dbankcdn.cn/cch5/huaweipaycdn/transportCard_rangeAndDiscount/index.html"}
+      ]
+    },
+    {
+      "id": "shanghai",
+      "city": "2900",
+      "name": "上海轨道交通",
+      "kinds": ["地铁"],
+      "tiers": [{"from": 0, "percent": 100}, {"from": 9000, "percent": 90}],
+      "starts": "2026-12-01",
+      "checked": "2026-12-29",
+      "note": "只有满 90 元这一档（2026-12-01 前为满 70 元）。含市域线，不含磁浮线、金山铁路。计次票另算，不同享。异地发行的交通联合卡不享受",
+      "sources": [
+        {"title": "上海本地宝", "url": "https://sh.bendibao.com/traffic/20261123/310564.shtm"},
+        {"title": "华为钱包", "url": "https://h5hosting-drcn.dbankcdn.cn/cch5/huaweipaycdn/transportCard_rangeAndDiscount/index.html"}
+      ]
+    },
+    {
+      "id": "nanjing",
+      "city": "3010",
+      "name": "南京地铁",
+      "kinds": ["地铁"],
+      "tiers": [{"from": 0, "percent": 95}, {"from": 15000, "percent": 90}, {"from": 20000, "percent": 80}, {"from": 30000, "percent": 95}],
+      "starts": "2025-01-01",
+      "checked": "2026-12-28",
+      "note": "生效更早，起始日只取到本地宝所引《南京民生价格手册（2025 版）》的年份",
+      "sources": [
+        {"title": "南京本地宝", "url": "https://m.nj.bendibao.com/traffic/177568.shtm"},
+        {"title": "华为钱包", "url": "https://h5hosting-drcn.dbankcdn.cn/cch5/huaweipaycdn/transportCard_rangeAndDiscount/index.html"}
+      ]
+    },
+    {
+      "id": "hangzhou",
+      "city": "3310",
+      "name": "杭州公交地铁",
+      "kinds": ["地铁", "公交", "轮渡"],
+      "tiers": [{"from": 0, "percent": 90}, {"from": 5000, "percent": 70}, {"from": 10000, "percent": 50}],
+      "starts": "2023-12-01",
+      "checked": "2026-12-28",
+      "note": "交通卡自 2023-12-01 起。不含杭海、杭绍城际与专线公交",
+      "sources": [
+        {"title": "杭州市发改委，杭州网", "url": "https://hwyst.hangzhou.com.cn/mtld/content/2023-05/11/content_8531793.htm"},
+        {"title": "华为钱包", "url": "https://h5hosting-drcn.dbankcdn.cn/cch5/huaweipaycdn/transportCard_rangeAndDiscount/index.html"}
+      ]
+    },
+    {
+      "id": "qingdao",
+      "city": "4520",
+      "name": "青岛地铁",
+      "kinds": ["地铁"],
+      "tiers": [{"from": 0, "percent": 90}, {"from": 10000, "percent": 80}, {"from": 20000, "percent": 70}, {"from": 30000, "percent": 90}],
+      "starts": "2024-08-12",
+      "checked": "2026-12-28",
+      "note": "生效更早，起始日取本地宝文章日期",
+      "sources": [
+        {"title": "青岛本地宝", "url": "http://qd.bendibao.com/news/2024812/94676.shtm"},
+        {"title": "华为钱包", "url": "https://h5hosting-drcn.dbankcdn.cn/cch5/huaweipaycdn/transportCard_rangeAndDiscount/index.html"}
+      ]
+    },
+    {
+      "id": "guangzhou",
+      "city": "5810",
+      "name": "广州公交地铁",
+      "kinds": ["地铁", "公交", "BRT", "有轨电车", "轮渡"],
+      "tiers": [{"from": 0, "percent": 100}, {"from": 8000, "percent": 80}, {"from": 20000, "percent": 50}],
+      "starts": "2023-09-01",
+      "checked": "2026-12-28",
+      "note": "只有超出部分打折。市政府计划 2026 年 12 月完成地铁票价机制优化，尚未见公布，须再核对",
+      "sources": [
+        {"title": "广州市人民政府", "url": "https://www.gz.gov.cn/zwfw/zxfw/jtfw/content/post_9189325.html"},
+        {"title": "华为钱包", "url": "https://h5hosting-drcn.dbankcdn.cn/cch5/huaweipaycdn/transportCard_rangeAndDiscount/index.html"}
+      ]
+    },
+    {
+      "id": "chengdu",
+      "city": "6510",
+      "name": "成都地铁",
+      "kinds": ["地铁"],
+      "tiers": [{"from": 0, "percent": 90}, {"from": 20000, "percent": 60}, {"from": 40000, "percent": 90}],
+      "starts": "2020-01-01",
+      "checked": "2026-12-28",
+      "sources": [
+        {"title": "澎湃新闻", "url": "https://m.thepaper.cn/newsDetail_forward_32349977"},
+        {"title": "华为钱包", "url": "https://h5hosting-drcn.dbankcdn.cn/cch5/huaweipaycdn/transportCard_rangeAndDiscount/index.html"}
+      ]
+    },
+    {
+      "id": "chongqing",
+      "city": "6900",
+      "name": "重庆轨道交通",
+      "kinds": ["地铁", "单轨"],
+      "excludes": ["璧铜线"],
+      "tiers": [{"from": 0, "percent": 90}, {"from": 10000, "percent": 70}, {"from": 20000, "percent": 50}],
+      "starts": "2025-07-30",
+      "checked": "2026-12-28",
+      "note": "不含江跳线、璧铜线等市郊铁路。与换乘优惠、早 7 点前七折不叠加，取最低",
+      "sources": [
+        {"title": "重庆市发展改革委", "url": "https://fzggw.cq.gov.cn/zwgk/zfxxgkml/zcwdk_1/wdzt/ojjz/202507/t20250731_14863372_wap.html"},
+        {"title": "重庆本地宝", "url": "https://cq.bendibao.com/traffic/2025730/156297.shtm"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "repository": "zaochih/tripreader-data",
+  "commit": "c44baed279b413b321ac6616e1615c1b23b1f57a",
+  "renamed": {
+    "cardname-tu.csv": "card-names.csv",
+    "README.md": "UPSTREAM-README.md"
+  }
+}

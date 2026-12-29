@@ -1,0 +1,87 @@
+name: Gateline
+options:
+  bundleIdPrefix: com.zaochih
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: N6YG3CDLNX
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "4"
+packages:
+  TransitKit:
+    path: Packages/TransitKit
+targets:
+  Gateline:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources: [App]
+    dependencies:
+      - package: TransitKit
+    entitlements:
+      path: App/Gateline.entitlements
+      properties:
+        com.apple.developer.nfc.readersession.formats: [TAG]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleLocalizations: [zh-Hans]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # 只用系统的 SHA-256 校验，不含需申报的加密
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        # 分享来的文件先由系统另存一份，不直接改原文件
+        LSSupportsOpeningDocumentsInPlace: false
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.zaochih.gateline.cards
+            UTTypeDescription: 过闸卡片
+            UTTypeConformsTo: [public.json]
+            UTTypeTagSpecification:
+              public.filename-extension: [gateline]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: 过闸卡片
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.zaochih.gateline.cards]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        NFCReaderUsageDescription: 读取交通卡的余额与乘车记录
+        # 与 TransitKit 的 Application 一一对应。不含 PPSE / PSE，免得银行卡也触发。
+        com.apple.developer.nfc.readersession.iso7816.select-identifiers:
+          - "A000000632010105"            # 交通联合
+          - "A00000000386980701"          # 城市一卡通（住建部）
+          - "5041592E535A54"              # PAY.SZT 深圳通
+          - "4150312E5748435443"          # AP1.WHCTC 武汉通
+          - "D156000015B9ABB9B2D3A6D3C3"  # 天府通
+          - "5041592E5449434C"            # PAY.TICL 岭南通钱包
+          - "5041592E41505059"            # PAY.APPY 岭南通卡信息
+          - "A000000632010106"            # 交通联合电子现金，只检测有没有
+        com.apple.developer.nfc.readersession.felica.systemcodes:
+          - "0003"                      # 日本交通系 IC
+          - "8008"                      # 八达通
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zaochih.gateline
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # 在线更新站点与优惠数据。去掉注释就启用；关闭时 App 完全不联网
+        # SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) ONLINE_DATA
+      configs:
+        # 本地测试版。「读取全部文件」等调试功能也只在 Debug 里编译
+        Debug:
+          APP_DISPLAY_NAME: 过闸 β
+        Release:
+          APP_DISPLAY_NAME: 过闸
