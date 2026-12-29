@@ -3,10 +3,46 @@ import UIKit
 
 extension UIColor {
     static let accent = UIColor(named: "AccentColor")!
+    /// 白字的按钮底色，深浅色通用
+    static let accentFill = UIColor(rgb: 0xAD500D)
 
     convenience init(rgb: UInt32) {
         self.init(red: CGFloat(rgb >> 16 & 0xFF) / 255, green: CGFloat(rgb >> 8 & 0xFF) / 255, blue: CGFloat(rgb & 0xFF) / 255, alpha: 1)
     }
+}
+
+extension UILabel {
+    /// 行数不限的跟着折行，只许一行的放不下就缩小
+    static func make(_ text: String, _ font: UIFont, _ color: UIColor = .label, lines: Int = 0) -> UILabel {
+        let label = UILabel()
+        label.text = text
+        label.font = font
+        label.textColor = color
+        label.numberOfLines = lines
+        label.adjustsFontForContentSizeCategory = true
+        label.adjustsFontSizeToFitWidth = lines == 1
+        label.minimumScaleFactor = 0.6
+        return label
+    }
+}
+
+extension UIView {
+    /// 放进列表的一格里。字的上方自带一点空，上下 18 看着与左右 20 一样
+    func fill(with content: UIView) {
+        content.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(content)
+        NSLayoutConstraint.activate([
+            content.topAnchor.constraint(equalTo: topAnchor, constant: 18),
+            content.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -18),
+            content.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
+            content.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -20),
+        ])
+    }
+}
+
+extension UIFont {
+    /// 卡片里最大的那个数
+    static var figure: UIFont { UIFontMetrics(forTextStyle: .title1).scaledFont(for: .rounded(28, weight: .semibold)) }
 }
 
 enum Format {
@@ -22,6 +58,12 @@ enum Format {
     }
 
     static func total(_ total: MonthlyTotal) -> String { (total.isComplete ? "" : "至少 ") + money(total.amount) }
+
+    /// 离下一档还差多少。记录不全就说不准
+    static func nextTier(_ total: MonthlyTotal) -> String? {
+        guard total.isComplete, let next = total.next else { return nil }
+        return "距\(next.percent < 100 ? " " : "恢复")\(discount(next.percent))还差 \(money(next.from - total.amount))"
+    }
 
     static func discount(_ percent: Int) -> String {
         percent == 100 ? "原价" : (percent.isMultiple(of: 10) ? "\(percent / 10)" : "\(percent / 10).\(percent % 10)") + " 折"

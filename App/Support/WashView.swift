@@ -31,8 +31,10 @@ final class WashView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         guard let gradient = layer as? CAGradientLayer, bounds.height > 0 else { return }
-        let color = UIColor.accent.resolvedColor(with: traitCollection)
-        let alpha = traitCollection.userInterfaceStyle == .dark ? 0.34 : 0.30
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        // 浅色下用主题色本身会偏肉粉
+        let color = isDark ? UIColor.accent.resolvedColor(with: traitCollection) : UIColor(rgb: 0xF5A940)
+        let alpha = isDark ? 0.34 : 0.42
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         gradient.colors = [color.withAlphaComponent(alpha).cgColor, color.withAlphaComponent(alpha).cgColor, color.withAlphaComponent(0).cgColor]

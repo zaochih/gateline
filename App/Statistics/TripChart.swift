@@ -12,13 +12,15 @@ extension RideMode {
         }
     }
 
-    var color: Color {
+    var uiColor: UIColor {
         switch self {
-        case .rail: Color(uiColor: .accent)
-        case .bus: Color(uiColor: UIColor { UIColor(rgb: $0.userInterfaceStyle == .dark ? 0x3E6A8C : 0xA9C5D8) })
-        case .other: Color(uiColor: .systemGray)
+        case .rail: .accent
+        case .bus: UIColor { UIColor(rgb: $0.userInterfaceStyle == .dark ? 0x8F5A2C : 0xF0C79A) }
+        case .other: .systemGray
         }
     }
+
+    var color: Color { Color(uiColor: uiColor) }
 }
 
 /// 总趟数和柱状图，按交通方式分色。按住柱子，上面和图例的数字换成那一段的。Swift Charts 只有 SwiftUI 接口。
@@ -150,88 +152,5 @@ struct TripChart: View {
             let date = ChinaTime.calendar.dateComponents([.year, .month], from: start)
             return "\(date.year!)年第\((date.month! - 1) / 3 + 1)季度"
         }
-    }
-}
-
-/// 排名，名字底下细条的长短按第一名的比例画。
-struct RankList: View {
-    struct Item: Hashable {
-        var name: String
-        var caption: String?
-        var count: Int
-        var color = Color(uiColor: .accent)
-    }
-
-    let items: [Item]
-    let unit: String
-    let most: Int
-
-    var body: some View {
-        VStack(spacing: 18) {
-            ForEach(Array(items.enumerated()), id: \.offset) { row($1.name, $1.caption, "\($1.count) \(unit)", share: Double($1.count) / Double(most), color: $1.color) }
-        }
-    }
-
-    private func row(_ name: String, _ caption: String?, _ value: String, share: Double, color: Color) -> some View {
-        VStack(spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(name)
-                if let caption { Text(caption).font(.footnote).foregroundStyle(.secondary) }
-                Spacer()
-                Text(value).foregroundStyle(.secondary).monospacedDigit()
-            }
-            GeometryReader { area in
-                Capsule().fill(color).frame(width: max(4, area.size.width * share))
-            }
-            .frame(height: 4)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// 几个「最」，短的一行两个。
-struct HighlightsView: View {
-    struct Item: Hashable {
-        var title: String
-        var value: String
-        var detail: String?
-    }
-
-    /// 两个站名放不进半行，单独占一行
-    let route: Item?
-    let longest: Item?
-    let items: [Item]
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            if let route { cell(route, font: .system(.title3, design: .rounded, weight: .semibold), wraps: true) }
-            if let longest { cell(longest, font: .system(.title2, design: .rounded, weight: .semibold)) }
-            // 不用 LazyVGrid：它在自适应高度的格子里会把高度量大
-            let columns = typeSize.isAccessibilitySize ? 1 : 2
-            Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 20) {
-                ForEach(Array(stride(from: 0, to: items.count, by: columns)), id: \.self) { start in
-                    GridRow {
-                        ForEach(start..<start + columns, id: \.self) { index in
-                            Group {
-                                if items.indices.contains(index) { cell(items[index], font: .system(.title2, design: .rounded, weight: .semibold)) } else { Color.clear.frame(height: 0) }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .topLeading)
-                        }
-                    }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// 折行和缩小只选一样：两样都许时，刚好差一点放不下的字按两行算高度、却缩成一行画，上下多出一截空
-    private func cell(_ item: Item, font: Font, wraps: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(item.title).font(.footnote).foregroundStyle(.secondary)
-            Text(item.value).font(font).monospacedDigit().lineLimit(wraps ? nil : 1).minimumScaleFactor(wraps ? 1 : 0.7)
-            if let detail = item.detail { Text(detail).font(.footnote).foregroundStyle(.secondary) }
-        }
-        .accessibilityElement(children: .combine)
     }
 }

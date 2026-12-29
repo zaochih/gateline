@@ -21,7 +21,7 @@ final class NoteViewController: UIViewController, UITextViewDelegate {
         title = "备注"
         navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
         navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { [weak self] _ in self?.finish() })
-        navigationItem.rightBarButtonItem?.tintColor = UIColor(rgb: 0x3A5E78)
+        navigationItem.rightBarButtonItem?.tintColor = .accentFill
     }
 
     @available(*, unavailable)

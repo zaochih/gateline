@@ -198,7 +198,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
     private static var scanConfiguration: UIButton.Configuration {
         var configuration = UIButton.Configuration.prominentGlass()
         configuration.title = "读卡"
-        configuration.baseBackgroundColor = UIColor(rgb: 0x3A5E78)
+        configuration.baseBackgroundColor = .accentFill
         configuration.baseForegroundColor = .white
         configuration.image = UIImage(systemName: "wave.3.right")
         configuration.imagePadding = 6

@@ -28,7 +28,7 @@ final class ScannedCardViewController: CardViewController, UIAdaptivePresentatio
         navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.confirmClose() })
         let save = UIBarButtonItem(title: "保存", primaryAction: UIAction { [weak self] _ in self?.save() })
         save.style = .prominent
-        save.tintColor = UIColor(rgb: 0x3A5E78)
+        save.tintColor = .accentFill
         navigationItem.rightBarButtonItem = save
     }
 

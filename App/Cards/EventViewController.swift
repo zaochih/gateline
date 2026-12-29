@@ -33,11 +33,7 @@ final class EventViewController: RowsViewController {
         var rows: [Row] = event.amount == 0 ? [.stacked("金额", Format.noCharge(isTransfer: transfer != nil))] : []
         if event.amount > 0, let discount = transfer?.discount { rows.append(.stacked("换乘优惠", "-" + Format.money(discount, currency: currency))) }
         if let stop = transfer?.origin.stop { rows.append(.stacked("换乘自", [stop.title, stop.secondaryLine].compactMap(\.self).joined(separator: "  "))) }
-        if let balance = event.balance {
-            let after = Format.money(balance, currency: currency)
-            let before = Format.money(event.isTopUp ? balance - event.amount : balance + event.amount, currency: currency)
-            rows.append(.stacked("余额", event.amount == 0 ? after : "\(before) → \(after)"))
-        }
+        if let balance = event.balance { rows.append(.stacked("余额", Format.money(balance, currency: currency))) }
         if let city = event.cityName { rows.append(.stacked("城市", city)) }
         if let channel = event.channel { rows.append(.stacked("扣款渠道", channel.name)) }
         var noteRow = note.map { Row.stacked("备注", $0) } ?? Row(title: "添加备注")

@@ -68,7 +68,7 @@ final class StatisticsViewController: RowsViewController {
             let chart = TripChart(title: interval.map(Self.range), trips: statistics.trips, spent: spent, buckets: statistics.buckets(in: interval))
             sections = [(nil, [Row(title: "乘车", content: { Self.host(chart) })])]
             if let highlights = Self.highlights(statistics, in: interval) {
-                sections.append((nil, [Row(title: "之最", content: { Self.host(highlights) })]))
+                sections.append((nil, [Row(title: "之最", content: { highlights })]))
             }
             leading = sections.count
 
@@ -77,7 +77,7 @@ final class StatisticsViewController: RowsViewController {
                 ranks.map { .init(name: $0.name, caption: showsCity ? $0.city : nil, count: $0.count) }
             }
             // 与柱状图同色
-            let kinds = statistics.kinds.map { RankList.Item(name: $0.name, count: $0.count, color: RideMode(kind: $0.name).color) }
+            let kinds = statistics.kinds.map { RankList.Item(name: $0.name, count: $0.count, color: RideMode(kind: $0.name).uiColor) }
             // 同名的卡靠尾号分清；趟数相同的，最近读过的在前
             let used = zip(zip(store.cards, cards), statistics.ridesByCard).enumerated().filter { $0.element.1 > 0 }
                 .sorted { ($1.element.1, $0.offset) < ($0.element.1, $1.offset) }
@@ -90,8 +90,7 @@ final class StatisticsViewController: RowsViewController {
                 // 只多一个就不必另开一页
                 let isLong = ranks.count > 6
                 func list(_ items: [RankList.Item]) -> Row {
-                    let list = RankList(items: items, unit: unit, most: ranks[0].count)
-                    return Row(title: title, content: { Self.host(list) })
+                    Row(title: title, content: { RankList(items: items, unit: unit, most: ranks[0].count) })
                 }
                 sections.append((title, [list(isLong ? Array(ranks.prefix(5)) : ranks)]))
                 guard isLong else { continue }
@@ -217,7 +216,7 @@ private final class DateRangeViewController: RowsViewController {
             done(start.date, end.date)
             self?.dismiss(animated: true)
         })
-        navigationItem.rightBarButtonItem?.tintColor = UIColor(rgb: 0x3A5E78)
+        navigationItem.rightBarButtonItem?.tintColor = .accentFill
     }
 
     @available(*, unavailable)

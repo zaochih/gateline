@@ -136,12 +136,15 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
             view.contentConfiguration = content
         }
         let total = UICollectionView.CellRegistration<UICollectionViewListCell, MonthlyTotal> { cell, _, total in
-            var content = UIListContentConfiguration.valueCell()
+            var content = UIListContentConfiguration.cell()
             content.text = total.discount.name
-            content.secondaryText = Format.total(total)
-            content.secondaryTextProperties.font = .digits(.body)
+            content.secondaryText = Format.nextTier(total)
+            content.secondaryTextProperties.font = .digits(.footnote)
+            content.secondaryTextProperties.color = .secondaryLabel
+            content.textToSecondaryTextVerticalPadding = 2
             cell.contentConfiguration = content
-            cell.accessories = [.disclosureIndicator()]
+            cell.accessibilityValue = Format.total(total)
+            cell.accessories = [.label(text: Format.total(total), options: .init(tintColor: .secondaryLabel, font: .digits(.body))), .disclosureIndicator()]
         }
         let newAbove = UICollectionView.CellRegistration<NewAboveCell, Void> { _, _, _ in }
         source = .init(collectionView: collectionView) { collectionView, indexPath, item in
