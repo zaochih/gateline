@@ -30,6 +30,7 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
     /// 分两栏时的左栏：余额与累计
     private var side: UICollectionView!
     private var sideSource: UICollectionViewDiffableDataSource<Section, Item>!
+    private var heights: RowHeights!
     private var isSplit = false
     /// 第一次出现时每一行都是刚画的，不必再画一遍
     private var isDrawn = false
@@ -54,6 +55,10 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
         wash.layer.zPosition = -1
         (side, sideSource) = makeList()
         (collectionView, dataSource) = makeList()
+        heights = RowHeights(collectionView) { [weak self] path in
+            guard let self, case let .event(row) = dataSource.itemIdentifier(for: path) else { return nil }
+            return EventCell.plainHeight(scale: traitCollection.displayScale, joinsAbove: row.joinsAbove, joinsBelow: row.joinsBelow)
+        }
         side.alwaysBounceVertical = false
         side.isHidden = true
         for edge in [NSDirectionalRectEdge.top, .bottom] { setContentScrollView(collectionView, for: edge) }
@@ -199,6 +204,7 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
             if !isReady {
                 if !wallets.isEmpty { apply() }
                 for source in [sideSource!, dataSource!] { source.applySnapshotUsingReloadData(source.snapshot()) }
+                heights.update()
             }
             collectionView.layoutIfNeeded()
             if isAtTop {
@@ -327,6 +333,7 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
     }
 
     private func apply() {
+        defer { heights.update() }
         var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()
         let wallet = wallets[selected]
         let words = PinyinKey.words(searched)
@@ -684,6 +691,15 @@ final class EventCell: UICollectionViewListCell {
             guard start + count >= length else { start += count; continue }
             return CTLineGetTypographicBounds(CTTypesetterCreateLine(typesetter, CFRange(location: start, length: length - start)), nil, nil, nil).rounded(.up)
         }
+    }
+
+    /// 站名与线路都不折行时的行高，要与 `arrange` 排出来的一样
+    static func plainHeight(scale: CGFloat, joinsAbove: Bool = false, joinsBelow: Bool = false) -> CGFloat {
+        let scale = max(scale, 1)
+        func line(_ font: UIFont) -> CGFloat { (font.lineHeight * scale).rounded(.up) / scale }
+        let text = line(.preferredFont(forTextStyle: .headline)) + Metrics.line + line(.digits(.footnote))
+        let height = (joinsAbove ? Metrics.joined : Metrics.vertical) + text + (joinsBelow ? Metrics.joined : Metrics.vertical)
+        return (height * scale).rounded(.up) / scale
     }
 
     /// 排好各部分，返回行高。只量高度时不动它们

@@ -15,6 +15,7 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
     private let ids: [String]
     private let store: CardStore
     private var dataSource: UICollectionViewDiffableDataSource<String, Int>!
+    private var heights: RowHeights!
 
     init(title: String, names: [LocalizedName] = [], trips: [Trip], showsCity: Bool, station: RideStatistics.Rank? = nil, cards: [[Wallet]], ids: [String], store: CardStore) {
         self.trips = trips.reversed()
@@ -93,6 +94,8 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
             start = end
         }
         dataSource.applySnapshotUsingReloadData(snapshot)
+        heights = RowHeights(collectionView) { [weak self] _ in self.map { EventCell.plainHeight(scale: $0.traitCollection.displayScale) } }
+        heights.update()
         NotificationCenter.default.addObserver(self, selector: #selector(redraw), name: CardStore.didChange, object: store)
     }
 

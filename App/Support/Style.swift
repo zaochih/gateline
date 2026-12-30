@@ -441,6 +441,48 @@ extension UIScrollView {
     }
 }
 
+/// 给还没滚到的行先估一个接近的高度。
+///
+/// 系统估得矮很多（约 40 点，实际约 60），滚到了才量出实际的。内容边滚边变长，用力一滚会撞上原先估的底，停在半截。
+@MainActor
+final class RowHeights {
+    private weak var list: UICollectionView?
+    private let height: (IndexPath) -> CGFloat?
+    private var run = 0
+
+    init(_ list: UICollectionView, height: @escaping (IndexPath) -> CGFloat?) { (self.list, self.height) = (list, height) }
+
+    /// 换了内容或宽度之后调用。趁空闲一组一组来，不耽误打开
+    func update() {
+        run += 1
+        schedule(0, run)
+    }
+
+    private func schedule(_ section: Int, _ run: Int) {
+        RunLoop.main.perform(inModes: [.default]) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.run == run, let list = self.list, section < list.numberOfSections else { return }
+                self.fill(section, in: list)
+                self.schedule(section + 1, run)
+            }
+        }
+    }
+
+    private func fill(_ section: Int, in list: UICollectionView) {
+        let layout = list.collectionViewLayout
+        for item in 0..<list.numberOfItems(inSection: section) {
+            let path = IndexPath(item: item, section: section)
+            // 折了行的只会更高，所以已经够高的是量过的，不动
+            guard let height = height(path), let old = layout.layoutAttributesForItem(at: path), old.size.height < height - 0.5,
+                  list.cellForItem(at: path) == nil, let new = old.copy() as? UICollectionViewLayoutAttributes else { continue }
+            new.size.height = height
+            if layout.shouldInvalidateLayout(forPreferredLayoutAttributes: new, withOriginalAttributes: old) {
+                layout.invalidateLayout(with: layout.invalidationContext(forPreferredLayoutAttributes: new, withOriginalAttributes: old))
+            }
+        }
+    }
+}
+
 /// 上下两张卡片之间的空，各页一致
 enum CardSpacing {
     static let plain: CGFloat = 18
