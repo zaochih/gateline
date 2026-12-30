@@ -15,11 +15,9 @@ final class StatisticsViewController: RowsViewController {
 
     init(store: CardStore) {
         self.store = store
-        super.init(title: "统计", sections: [])
+        super.init(title: String(localized: "统计"), sections: [])
         NotificationCenter.default.addObserver(self, selector: #selector(dataDidChange), name: CardStore.didChange, object: store)
-        #if ONLINE_DATA
-        NotificationCenter.default.addObserver(self, selector: #selector(dataDidChange), name: DataUpdater.didInstall, object: nil)
-        #endif
+        NotificationCenter.default.addObserver(self, selector: #selector(languageDidChange), name: NameLanguage.didChange, object: nil)
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: nil, menu: UIMenu(children: [
             UIDeferredMenuElement.uncached { [weak self] completion in completion(self?.periodMenu() ?? []) },
         ]))
@@ -29,6 +27,12 @@ final class StatisticsViewController: RowsViewController {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    @objc private func languageDidChange() {
+        // 点开的页面标题里有站名
+        navigationController?.popToRootViewController(animated: false)
+        day = nil
+    }
 
     @objc private func dataDidChange() {
         cards = nil
@@ -40,22 +44,50 @@ final class StatisticsViewController: RowsViewController {
 
     private func decode() {
         decoding?.cancel()
-        let snapshots = store.cards.map(\.snapshot)
+        // 首页解过的直接用，其余的在后台解
+        let cards = store.cards.map { (snapshot: $0.snapshot, wallets: store.decodedWallets($0)) }
         decoding = Task { [weak self] in
-            let cards = await Task.detached(priority: .userInitiated) {
+            let wallets = await Task.detached(priority: .userInitiated) {
                 let decoder = CardDecoder()
-                return snapshots.map { decoder.wallets($0) }
+                return cards.map { $0.wallets ?? decoder.wallets($0.snapshot) }
             }.value
             // 解的时候又变了，等下一次的
             guard let self, !Task.isCancelled else { return }
-            self.cards = cards
-            if viewIfLoaded?.window != nil { reload() }
+            self.cards = wallets
+            if viewIfLoaded?.window != nil { reload() } else { warmUp() }
+        }
+    }
+
+    /// 图表与排行第一次排版要停一下。没打开时，趁空闲先排好
+    private func warmUp() {
+        RunLoop.main.perform(inModes: [.default]) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.day == nil, self.cards != nil, self.viewIfLoaded?.window == nil,
+                      let window = UIApplication.shared.connectedScenes.lazy.compactMap({ ($0 as? UIWindowScene)?.windows.first }).first else { return }
+                self.view.frame = window.bounds
+                self.reload()
+                self.view.layoutIfNeeded()
+            }
         }
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         if day != ChinaTime.calendar.startOfDay(for: .now) { reload() } // 「今天」会过期
+    }
+
+    /// 「之最」那一块
+    private var best: HighlightsView?
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        fitHighlights()
+    }
+
+    /// 行高由表格先量，所以要在它量之前说好有多宽
+    private func fitHighlights() {
+        let column = isRoomy && canSplit ? view.columns.left.width : view.bounds.width
+        best?.width = column - view.layoutMargins.left - view.layoutMargins.right - 40
     }
 
     private func reload() {
@@ -68,25 +100,30 @@ final class StatisticsViewController: RowsViewController {
         if statistics.rides == 0 {
             sections = []
             var empty = UIContentUnavailableConfiguration.empty()
-            empty.text = "没有乘车记录"
+            empty.text = String(localized: "没有乘车记录")
             contentUnavailableConfiguration = empty
         } else {
             contentUnavailableConfiguration = nil
-            let spent = statistics.spent.sorted { $0.key < $1.key }.map { Format.money($0.value, currency: $0.key) }.joined(separator: "  ")
-            let chart = TripChart(title: interval.map(Self.range), trips: statistics.trips, spent: spent, buckets: statistics.buckets(in: interval))
-            sections = [(nil, [Row(title: "乘车", content: { Self.host(chart) })])]
-            if let highlights = highlights(statistics, in: interval) {
-                sections.append((nil, [Row(title: "之最", content: { highlights })]))
+            let chart = TripChart(title: interval.map(Self.range), trips: statistics.trips, isMixed: Format.isMixed(statistics.spent.keys), buckets: statistics.buckets(in: interval))
+            sections = [(nil, [Row(title: String(localized: "乘车"), content: { Self.host(chart) })])]
+            best = highlights(statistics, in: interval)
+            if let highlights = best {
+                sections.append((nil, [Row(title: String(localized: "之最"), content: { highlights })]))
             }
             leading = sections.count
+            fitHighlights()
 
             let showsCity = statistics.cities.count > 1
             // 点了才去找是哪几趟
             func ranks(_ ranks: [RideStatistics.Rank], _ category: RideStatistics.Category) -> [RankList.Item] {
-                ranks.map { rank in
+                ranks.map { rank -> RankList.Item in
+                    let localized = category == .line || category == .station ? NameLanguage.name(rank.name, city: rank.city) : nil
+                    let name = localized?.text ?? (category == .kind ? rank.name.term : NameLanguage.ofApp(rank.name))
+                    let names = [localized].compactMap(\.self)
+                    let line = category == .line ? StationDatabase.shared.lineColor(rank.name, city: rank.city) : nil
                     // 交通方式与柱状图同色
-                    .init(name: rank.name, caption: showsCity ? rank.city : nil, count: rank.count, color: category == .kind ? RideMode(kind: rank.name).uiColor : .accent) { [weak self] in
-                        self?.open(statistics.trips(category, rank), title: rank.name, showsCity: showsCity && category == .kind)
+                    return .init(name: name, names: names, line: line, caption: showsCity ? rank.city.map(NameLanguage.ofApp) : nil, count: rank.count, color: category == .kind ? RideMode(kind: rank.name).uiColor : .systemGray3) { [weak self] in
+                        self?.open(statistics.trips(category, rank), title: name, names: names, showsCity: showsCity && category == .kind, station: category == .station ? rank : nil)
                     }
                 }
             }
@@ -95,13 +132,15 @@ final class StatisticsViewController: RowsViewController {
                 .sorted { ($1.element.1, $0.offset) < ($0.element.1, $1.offset) }
                 .map { item -> RankList.Item in
                     let ((card, wallets), count) = item.element
-                    let name = card.name ?? wallets.first?.name ?? ""
+                    let name = card.name ?? wallets.first?.name.term ?? ""
                     return .init(name: name, caption: wallets.first?.number.map { "•••• " + $0.suffix(4) }, count: count) { [weak self] in
                         self?.open(statistics.trips.filter { $0.card == item.offset }, title: name, showsCity: showsCity)
                     }
                 }
-            for (title, ranks, unit) in [("线路", ranks(statistics.lines, .line), "趟"), ("车站", ranks(statistics.stations, .station), "次"), ("城市", ranks(statistics.cities, .city), "趟"),
-                                         ("交通方式", ranks(statistics.kinds, .kind), "趟"), ("卡片", used, "趟")] where !ranks.isEmpty {
+            func rides(_ count: Int) -> String { String(localized: "\(count) 趟") }
+            func times(_ count: Int) -> String { String(localized: "\(count) 次") }
+            for (title, ranks, unit) in [(String(localized: "线路"), ranks(statistics.lines, .line), rides), (String(localized: "车站"), ranks(statistics.stations, .station), times), (String(localized: "城市"), ranks(statistics.cities, .city), rides),
+                                         (String(localized: "交通方式"), ranks(statistics.kinds, .kind), rides), (String(localized: "卡片"), used, rides)] where !ranks.isEmpty {
                 // 只多一个就不必另开一页
                 let isLong = ranks.count > 6
                 func list(_ items: [RankList.Item]) -> Row {
@@ -109,7 +148,7 @@ final class StatisticsViewController: RowsViewController {
                 }
                 sections.append((title, [list(isLong ? Array(ranks.prefix(5)) : ranks)]))
                 guard isLong else { continue }
-                sections[sections.count - 1].rows.append(Row(title: "全部", value: "\(ranks.count)", push: {
+                sections[sections.count - 1].rows.append(Row(title: String(localized: "全部"), value: "\(ranks.count)", push: {
                     let page = RowsViewController(title: title, sections: [(nil, [list(ranks)])])
                     page.navigationItem.largeTitleDisplayMode = .never
                     return page
@@ -124,9 +163,9 @@ final class StatisticsViewController: RowsViewController {
         UIHostingConfiguration { view }.margins(.horizontal, 20).margins(.vertical, 18).makeContentView()
     }
 
-    private func open(_ trips: [Trip], title: String, showsCity: Bool) {
+    private func open(_ trips: [Trip], title: String, names: [LocalizedName] = [], showsCity: Bool, station: RideStatistics.Rank? = nil) {
         guard let cards else { return }
-        navigationController?.pushViewController(TripsViewController(title: title, trips: trips, showsCity: showsCity, cards: cards, ids: ids, store: store), animated: true)
+        navigationController?.pushViewController(TripsViewController(title: title, names: names, trips: trips, showsCity: showsCity, station: station, cards: cards, ids: ids, store: store), animated: true)
     }
 
     private func open(_ trip: Trip) {
@@ -142,32 +181,40 @@ final class StatisticsViewController: RowsViewController {
         func day(_ date: Date) -> String { Format.short(date, showsYear: showsYear) }
         let showsCity = statistics.cities.count > 1
         let route = statistics.favoriteRoute.map { route in
-            HighlightsView.Item(title: "最常走", value: "\(route.from.station) – \(route.to.station)", detail: "\(route.count) 趟") { [weak self] in
-                self?.open(statistics.trips(between: route.from, route.to), title: "\(route.from.station) – \(route.to.station)", showsCity: showsCity)
+            HighlightsView.Item(title: String(localized: "最常走"), value: "\(route.from.stationName) – \(route.to.stationName)", detail: String(localized: "\(route.count) 趟"), names: [route.from, route.to].compactMap(\.localizedName)) { [weak self] in
+                self?.open(statistics.trips(between: route.from, route.to), title: "\(route.from.stationName) – \(route.to.stationName)", names: [route.from, route.to].compactMap(\.localizedName), showsCity: showsCity)
             }
         }
         let longest = statistics.longest.map { trip in
-            HighlightsView.Item(title: "最长的一趟", value: Format.duration(from: trip.date, to: trip.last.date), detail: "\(trip.start.stop.station) → \(trip.last.stop.station)") { [weak self] in self?.open(trip) }
+            HighlightsView.Item(title: String(localized: "最长的一趟"), value: Format.duration(from: trip.date, to: trip.last.date), detail: "\(trip.start.stop.stationName) → \(trip.last.stop.stationName)", names: [trip.start.stop, trip.last.stop].compactMap(\.localizedName)) { [weak self] in self?.open(trip) }
         }
         var items: [HighlightsView.Item] = []
-        func place(_ trip: Trip, _ event: Event) -> String { "\(day(trip.travelDay))\n\(event.stop.title)" }
+        func place(_ trip: Trip, _ event: Event) -> String { "\(day(trip.travelDay))\n\(event.stop.name)" }
         // 同时刻表，过了零点的写「次日」
-        func clock(_ trip: Trip, _ event: Event) -> String { (trip.isPastMidnight(event) ? "次日 " : "") + Format.clock(event.date) }
-        if let trip = statistics.earliest { items.append(.init(title: "最早的一趟", value: clock(trip, trip.start), detail: place(trip, trip.start)) { [weak self] in self?.open(trip) }) }
-        if let trip = statistics.latest { items.append(.init(title: "最晚的一趟", value: clock(trip, trip.last), detail: place(trip, trip.last)) { [weak self] in self?.open(trip) }) }
+        func departure(_ trip: Trip, _ event: Event) -> String {
+            let time = Format.clock(event.date)
+            return trip.isPastMidnight(event) ? String(localized: "次日 \(time) 出发") : time
+        }
+        func arrival(_ trip: Trip) -> String {
+            guard let end = trip.end else { return departure(trip, trip.start) }
+            let time = Format.clock(end.date)
+            return trip.isPastMidnight(end) ? String(localized: "次日 \(time) 到达") : time
+        }
+        if let trip = statistics.earliest { items.append(.init(title: String(localized: "最早的一趟"), value: departure(trip, trip.start), detail: place(trip, trip.start), names: [trip.start.stop.localizedName].compactMap(\.self)) { [weak self] in self?.open(trip) }) }
+        if let trip = statistics.latest { items.append(.init(title: String(localized: "最晚的一趟"), value: arrival(trip), detail: place(trip, trip.last), names: [trip.last.stop.localizedName].compactMap(\.self)) { [weak self] in self?.open(trip) }) }
         if let busiest = statistics.busiestDay, busiest.count > 1 {
-            items.append(.init(title: "最忙的一天", value: "\(busiest.count) 趟", detail: day(busiest.day)) { [weak self] in
+            items.append(.init(title: String(localized: "最忙的一天"), value: String(localized: "\(busiest.count) 趟"), detail: day(busiest.day)) { [weak self] in
                 self?.open(statistics.trips(from: busiest.day, to: busiest.day), title: day(busiest.day), showsCity: showsCity)
             })
         }
         if let streak = statistics.longestStreak, streak.days > 1 {
-            items.append(.init(title: "连续乘车", value: "\(streak.days) 天", detail: "\(day(streak.from))至\(day(streak.to))") { [weak self] in
-                self?.open(statistics.trips(from: streak.from, to: streak.to), title: "连续 \(streak.days) 天", showsCity: showsCity)
+            items.append(.init(title: String(localized: "连续乘车"), value: String(localized: "\(streak.days) 天"), detail: String(localized: "\(day(streak.from))至\(day(streak.to))")) { [weak self] in
+                self?.open(statistics.trips(from: streak.from, to: streak.to), title: String(localized: "连续 \(streak.days) 天"), showsCity: showsCity)
             })
         }
         if statistics.railDuration >= 60 {
             let total = Format.duration(from: Date(timeIntervalSince1970: 0), to: Date(timeIntervalSince1970: statistics.railDuration))
-            items.append(.init(title: "轨道交通用时", value: total))
+            items.append(.init(title: String(localized: "轨道交通用时"), value: total))
         }
         return HighlightsView(route: route, longest: longest, items: items)
     }
@@ -185,7 +232,7 @@ final class StatisticsViewController: RowsViewController {
             }
         }
         let isCustom = if case .custom = period { true } else { false }
-        let custom = UIAction(title: "自选…", state: isCustom ? .on : .off) { [weak self] _ in self?.pickDates() }
+        let custom = UIAction(title: String(localized: "自选…"), state: isCustom ? .on : .off) { [weak self] _ in self?.pickDates() }
         return [UIMenu(options: .displayInline, children: fixed), UIMenu(options: .displayInline, children: [custom])]
     }
 
@@ -209,15 +256,15 @@ final class StatisticsViewController: RowsViewController {
 extension StatisticsPeriod {
     fileprivate var title: String {
         switch self {
-        case .today: "今天"
-        case .week: "本周"
-        case .month: "本月"
-        case .quarter: "本季度"
-        case .halfYear: "近半年"
-        case .lastYear: "去年"
-        case .year: "今年"
-        case .all: "全部"
-        case .custom: "自选"
+        case .today: String(localized: "今天")
+        case .week: String(localized: "本周")
+        case .month: String(localized: "本月")
+        case .quarter: String(localized: "本季度")
+        case .halfYear: String(localized: "近半年")
+        case .lastYear: String(localized: "去年")
+        case .year: String(localized: "今年")
+        case .all: String(localized: "全部")
+        case .custom: String(localized: "自选")
         }
     }
 }
@@ -231,18 +278,18 @@ private final class DateRangeViewController: RowsViewController {
             picker.preferredDatePickerStyle = .compact
             picker.calendar = ChinaTime.calendar
             picker.timeZone = ChinaTime.zone
-            picker.locale = Locale(identifier: "zh_Hans_CN")
+            picker.locale = .app
             picker.maximumDate = .now
             picker.date = date
             picker.accessibilityLabel = label
             return picker
         }
-        let (start, end) = (picker(from, "开始"), picker(to, "结束"))
+        let (start, end) = (picker(from, String(localized: "开始")), picker(to, String(localized: "结束")))
         start.addAction(UIAction { _ in end.date = max(start.date, end.date) }, for: .valueChanged)
         end.addAction(UIAction { _ in start.date = min(start.date, end.date) }, for: .valueChanged)
-        super.init(title: "时间段", sections: [(nil, [
-            Row(title: "开始", content: { Self.row("开始", start) }),
-            Row(title: "结束", content: { Self.row("结束", end) }),
+        super.init(title: String(localized: "时间段"), sections: [(nil, [
+            Row(title: String(localized: "开始"), content: { Self.row(String(localized: "开始"), start) }),
+            Row(title: String(localized: "结束"), content: { Self.row(String(localized: "结束"), end) }),
         ])])
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })

@@ -16,18 +16,18 @@ final class Toast: UIView {
         current = toast
         toast.translatesAutoresizingMaskIntoConstraints = false
         tabs.view.addSubview(toast)
-        let (contentWidth, contentBottom) = if #available(iOS 26, *) {
-            (tabs.contentLayoutGuide.widthAnchor, tabs.contentLayoutGuide.bottomAnchor)
-        } else {
-            (tabs.view.safeAreaLayoutGuide.widthAnchor, tabs.tabBar.topAnchor)
-        }
+        let isPhone = CardScanner.isPhone
+        let content: UILayoutGuide = if #available(iOS 26, *) { tabs.contentLayoutGuide } else { tabs.view.safeAreaLayoutGuide }
+        // iOS 26 之前的安全区不含底部的标签栏；iPad 的标签不在底部
+        let contentBottom = if #unavailable(iOS 26), isPhone { tabs.tabBar.topAnchor } else { content.bottomAnchor }
         // 横着时不跟着拉满
-        let width = toast.widthAnchor.constraint(equalTo: contentWidth, constant: -40)
+        let width = toast.widthAnchor.constraint(equalTo: content.widthAnchor, constant: -40)
         width.priority = .required - 1
         NSLayoutConstraint.activate([
             width,
             toast.widthAnchor.constraint(lessThanOrEqualToConstant: 420),
-            toast.centerXAnchor.constraint(equalTo: tabs.view.layoutMarginsGuide.centerXAnchor),
+            // 有侧边栏时，只在它右边居中
+            toast.centerXAnchor.constraint(equalTo: (isPhone ? tabs.view.layoutMarginsGuide : content).centerXAnchor),
             toast.bottomAnchor.constraint(equalTo: contentBottom, constant: -8 - clearance),
         ])
         tabs.view.layoutIfNeeded()
@@ -70,7 +70,7 @@ final class Toast: UIView {
         label.text = text
 
         var configuration = UIButton.Configuration.plain()
-        configuration.title = "撤销"
+        configuration.title = String(localized: "撤销")
         configuration.baseForegroundColor = .label
         configuration.contentInsets = .init(top: 14, leading: 12, bottom: 14, trailing: 18)
         configuration.titleTextAttributesTransformer = .init { attributes in

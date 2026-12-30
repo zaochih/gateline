@@ -3,7 +3,7 @@ import UIKit
 
 /// 一条记录：上面是金额与站点，下面是行程与其他信息，卡内原文另放一页。
 final class EventViewController: RowsViewController {
-    private let hero: UIView
+    private var hero: EventHeroView
     private let wash = WashView()
 
     private let wallet: Wallet
@@ -21,6 +21,14 @@ final class EventViewController: RowsViewController {
         sections = makeSections(card)
         navigationItem.largeTitleDisplayMode = .never
         if let store { NotificationCenter.default.addObserver(self, selector: #selector(refresh), name: CardStore.didChange, object: store) }
+        NotificationCenter.default.addObserver(self, selector: #selector(languageDidChange), name: NameLanguage.didChange, object: nil)
+    }
+
+    @objc private func languageDidChange() {
+        hero = EventHeroView(event: wallet.events[index], currency: wallet.currency)
+        sections = makeSections(cardID.flatMap { store?.card($0) })
+        reloadTables()
+        viewIfLoaded?.setNeedsLayout()
     }
 
     @objc private func refresh() {
@@ -33,22 +41,26 @@ final class EventViewController: RowsViewController {
         let (event, otherEnd, transfer, currency) = (wallet.events[index], wallet.otherEnd(of: index), wallet.transfer(of: index), wallet.currency)
         let note = card?.note(event)
         // 顶部已有的不再列
-        var rows: [Row] = event.amount == 0 ? [.stacked("金额", Format.noCharge(isTransfer: transfer != nil))] : []
-        if event.amount > 0, let discount = transfer?.discount { rows.append(.stacked("换乘优惠", "-" + Format.money(discount, currency: currency))) }
-        if let stop = transfer?.origin.stop { rows.append(.stacked("换乘自", [stop.title, stop.secondaryLine].compactMap(\.self).joined(separator: "  "))) }
-        if let balance = event.balance { rows.append(.stacked("余额", Format.money(balance, currency: currency))) }
-        if let city = event.cityName { rows.append(.stacked("城市", city)) }
-        if let channel = event.channel { rows.append(.stacked("扣款渠道", channel.name)) }
+        var rows: [Row] = event.amount == 0 && event.isAmountKnown ? [.stacked(String(localized: "金额"), Format.noCharge(isTransfer: transfer != nil))] : []
+        if event.amount > 0, let discount = transfer?.discount { rows.append(.stacked(String(localized: "换乘优惠"), "-" + Format.money(discount, currency: currency))) }
+        if let stop = transfer?.origin.stop { rows.append(.stacked(String(localized: "换乘自"), [stop.name, stop.secondaryLine].compactMap(\.self).joined(separator: "  "), names: [stop.localizedName, stop.localizedSecondaryLine].compactMap(\.self))) }
+        if let balance = event.balance { rows.append(.stacked(String(localized: "余额"), Format.money(balance, currency: currency))) }
+        if let city = event.cityName { rows.append(.stacked(String(localized: "城市"), city)) }
+        if let name = event.operatorName, name != event.stop.title {
+            let company = NameLanguage.name(name, city: event.stop.city)
+            rows.append(.stacked(String(localized: "运营公司"), company.text, names: [company]))
+        }
+        if let channel = event.channel { rows.append(.stacked(String(localized: "扣款渠道"), channel.name.term)) }
         // 同名的卡靠尾号分清
-        if let owner { rows.append(.stacked("卡片", [card?.name ?? owner.name, owner.number.map { "•••• " + $0.suffix(4) }].compactMap(\.self).joined(separator: "  "))) }
-        var noteRow = note.map { Row.stacked("备注", $0) } ?? Row(title: "添加备注")
+        if let owner { rows.append(.stacked(String(localized: "卡片"), [card?.name ?? owner.name.term, owner.number.map { "•••• " + $0.suffix(4) }].compactMap(\.self).joined(separator: "  "))) }
+        var noteRow = note.map { Row.stacked(String(localized: "备注"), $0) } ?? Row(title: String(localized: "添加备注"))
         if let cardID, let store { noteRow.action = { [unowned self] _ in present(NoteViewController.sheet(event, of: cardID, in: store), animated: true) } }
         if note != nil || noteRow.action != nil { rows.append(noteRow) }
-        rows.append(Row(title: "原始数据", push: { [wallet] in RawEventViewController(event: event, wallet: wallet) }))
+        rows.append(Row(title: String(localized: "原始数据"), push: { [wallet] in RawEventViewController(event: event, wallet: wallet) }))
         var sections: [(title: String?, rows: [Row])] = [(nil, rows)]
         if let otherEnd {
             let (entry, exit) = event.direction == .entry ? (event, otherEnd) : (otherEnd, event)
-            sections.insert((nil, [Row(title: "行程", content: { TripView(entry: entry, exit: exit) })]), at: 0)
+            sections.insert((nil, [Row(title: String(localized: "行程"), content: { TripView(entry: entry, exit: exit) })]), at: 0)
         }
         return sections
     }
@@ -74,9 +86,9 @@ final class EventViewController: RowsViewController {
             hero.frame.size.width = width
             table.tableHeaderView = hero
         }
-        let height = hero.systemLayoutSizeFitting(CGSize(width: width, height: 0), withHorizontalFittingPriority: .required,
-                                                  verticalFittingPriority: .fittingSizeLevel).height.rounded(.up)
-        if hero.frame.size != CGSize(width: width, height: height) {
+        let oldSize = hero.frame.size
+        let height = hero.height(width: width)
+        if oldSize != CGSize(width: width, height: height) {
             hero.frame.size = CGSize(width: width, height: height)
             table.tableHeaderView = hero // 重新赋值才会按新高度排
         }
@@ -87,13 +99,30 @@ final class EventViewController: RowsViewController {
 }
 
 private final class EventHeroView: UIView {
+    /// 不与底边相连：改系统字号后内容照自己的高度排，不会被旧高度压扁或撑开
+    private let stack = UIStackView()
+    private var contentHeight: CGFloat { (stack.frame.maxY + 20).rounded(.up) }
+
+    func height(width: CGFloat) -> CGFloat {
+        frame.size.width = width
+        layoutIfNeeded()
+        return contentHeight
+    }
+
+    /// 表头的高度由页面定，内容高度变了要它重排
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        stack.layoutIfNeeded()
+        if contentHeight != bounds.height { superview?.superview?.setNeedsLayout() }
+    }
+
     init(event: Event, currency: String) {
         super.init(frame: CGRect(x: 0, y: 0, width: 320, height: 240))
-        func label(_ text: String, _ font: UIFont, _ color: UIColor = .label) -> UILabel {
+        func label(_ text: String, _ font: UIFont, _ color: UIColor = .label, names: [LocalizedName] = []) -> UILabel {
             let label = UILabel()
-            label.text = text
             label.font = font
             label.textColor = color
+            label.show(text, names: names)
             label.textAlignment = .center
             label.numberOfLines = 0
             label.adjustsFontForContentSizeCategory = true
@@ -101,26 +130,35 @@ private final class EventHeroView: UIView {
         }
         let stop = event.stop
         let isFree = event.amount == 0
-        let emoji = label(stop.emoji, UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: .systemFont(ofSize: 56)))
-        emoji.isAccessibilityElement = false
-        // 没有收支时，站点才是重点
-        let headline = label(isFree ? stop.title : Format.signedMoney(event, currency: currency),
-                             UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: .rounded(isFree ? 34 : 48, weight: .semibold)),
-                             event.isTopUp ? .systemGreen : .label)
+        let icon = UIImageView(image: stop.icon(width: 76))
+        // 没有收支时，站点才是重点。一行放不下的小一号，免得「Chongqing North Station」这样的从中间断开
+        let isLong = event.placeName.size(withAttributes: [.font: UIFont.rounded(34, weight: .semibold)]).width > 340
+        let headline = label(isFree ? event.placeName : Format.signedMoney(event, currency: currency),
+                             UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: .rounded(!isFree ? 48 : isLong ? 28 : 34, weight: .semibold)),
+                             event.isTopUp ? .systemGreen : .label, names: isFree ? event.placeNames : [])
         headline.accessibilityTraits = .header
-        let stack = UIStackView(arrangedSubviews: [emoji, headline])
+        for view in [icon, headline] { stack.addArrangedSubview(view) }
+        stack.setCustomSpacing(8, after: icon)
         var titled = headline
         if !isFree {
-            titled = label(stop.title, UIFontMetrics(forTextStyle: .title3).scaledFont(for: .systemFont(ofSize: 20, weight: .semibold)))
+            titled = label(event.placeName, UIFontMetrics(forTextStyle: .title3).scaledFont(for: .systemFont(ofSize: 20, weight: .semibold)), names: event.placeNames)
             stack.addArrangedSubview(titled)
         }
+        func showPlace(_ label: UILabel) {
+            label.show(event.placeName, names: event.placeNames)
+            label.textAlignment = .center
+            if !label.traitCollection.preferredContentSizeCategory.isAccessibilityCategory { label.keepLastWords() }
+        }
+        showPlace(titled)
+        titled.registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (label: UILabel, _) in showPlace(label) }
         // 线路另起一行，站名再长也摆得下
         var details: [UIView] = []
-        if let line = stop.secondaryLine { details.append(label(line, .preferredFont(forTextStyle: .body), .secondaryLabel)) }
-        if let direction = event.direction {
-            let badge = BadgeView(font: UIFontMetrics(forTextStyle: .subheadline).scaledFont(for: .systemFont(ofSize: 15, weight: .semibold)),
-                                  inset: CGSize(width: 10, height: 4))
-            badge.show(direction)
+        let badges = LineBadges(font: .preferredFont(forTextStyle: .body), badge: BadgeView.large)
+        badges.show([event.origin, stop].compactMap(\.self))
+        if !badges.isHidden { details.append(badges) } else if let line = event.secondaryLine { details.append(label(line, .preferredFont(forTextStyle: .body), .secondaryLabel, names: event.lineNames)) }
+        if event.direction != nil {
+            let badge = BadgeView.large()
+            badge.show(event)
             details.append(badge)
         }
         if !details.isEmpty {
@@ -131,7 +169,7 @@ private final class EventHeroView: UIView {
             stack.addArrangedSubview(row)
             stack.setCustomSpacing(10, after: row)
         }
-        stack.addArrangedSubview(label(Format.long(event.date), .preferredFont(forTextStyle: .subheadline), .secondaryLabel))
+        stack.addArrangedSubview(label(Format.long(event), .preferredFont(forTextStyle: .subheadline), .secondaryLabel))
         stack.axis = .vertical
         stack.alignment = .center
         stack.spacing = 4
@@ -139,13 +177,10 @@ private final class EventHeroView: UIView {
         addSubview(stack)
         // iPhone Duo 两侧边距不等，跟着列表的边距才能和下面的卡片对齐
         preservesSuperviewLayoutMargins = true
-        let bottom = stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -20)
-        bottom.priority = .defaultHigh
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: topAnchor, constant: 4),
             stack.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor, constant: 8),
             stack.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor, constant: -8),
-            bottom,
         ])
     }
 
@@ -180,44 +215,46 @@ final class RawEventViewController: RowsViewController {
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         // 分栏与否一变，接着就会整个重排
-        sections = view.fitsColumns ? orders.double : orders.single
+        sections = isRoomy ? orders.double : orders.single
     }
 
     init(event: Event, wallet: Wallet) {
-        var rows = [Row(title: "时间", value: Format.full(event.date), isCode: true)]
-        if !event.terminal.isEmpty { rows.append(Row(title: "终端", value: event.terminal, isCode: true)) }
-        if let dataRow = event.dataRow { rows.append(Row(title: "站点数据行", value: dataRow, isCode: true)) }
+        var rows = [Row(title: String(localized: "时间"), value: event.hasTime ? Format.full(event.date) : Format.day(event.date), isCode: true)]
+        if !event.terminal.isEmpty { rows.append(Row(title: String(localized: "终端"), value: event.terminal, isCode: true)) }
+        if let dataRow = event.dataRow { rows.append(Row(title: String(localized: "站点数据行"), value: dataRow, isCode: true)) }
         var sections: [(title: String?, rows: [Row])] = [(nil, rows)]
         for record in event.raw + event.related {
-            let fields = record.fields(in: wallet.application, city: wallet.info?.city).map { field in
-                Row(title: field.name, value: [field.hex, field.money.map { Format.money($0, currency: wallet.currency) }].compactMap(\.self).joined(separator: "  "))
+            let fields = record.fields(in: record.sfi == 0x1E ? .tUnion : wallet.application, city: wallet.info?.city).map { field in
+                // 机构字段带着城市，全卡统一，认得的都写上名称
+                let agency = field.name.hasSuffix("机构") ? StationDatabase.shared.agencyName(field.hex) : nil
+                return Row(title: field.name.term, value: [field.hex, field.money.map { Format.money($0, currency: wallet.currency) }, agency].compactMap(\.self).joined(separator: "  "))
             }
-            sections.append((record.sfi == 0 ? nil : "SFI " + String(format: "%02X", record.sfi), [Row(title: "原文", value: record.hex, isCode: true)] + fields))
+            sections.append((record.sfi == 0 ? nil : "SFI " + String(format: "%02X", record.sfi), [Row(title: String(localized: "原文"), value: record.hex, isCode: true)] + fields))
         }
         let columns = Self.balance(sections)
-        super.init(title: "原始数据", sections: sections, leading: columns.left.count)
+        super.init(title: String(localized: "原始数据"), sections: sections, leading: columns.left.count)
         orders = (sections, (columns.left + columns.right).map { sections[$0] })
         navigationItem.largeTitleDisplayMode = .never
         // 反馈时整条贴出去就够用，不带卡号
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        let shown = [event.isTopUp ? "充值" : event.direction == .entry ? "进站" : event.direction == .exit ? "出站" : nil,
-                     event.cityName, event.stop.secondaryLine, event.stop.title].compactMap(\.self).joined(separator: " ")
-        var summary = ["过闸 \(version)，数据 \(StationDatabase.shared.date)", "卡片 \(wallet.name)", "显示为 \(shown)",
-                       "金额 \(Format.signedMoney(event, currency: wallet.currency))"]
-        if let balance = event.balance { summary.append("余额 \(Format.money(balance, currency: wallet.currency))") }
-        if let channel = event.channel { summary.append("扣款渠道 \(channel.name)") }
+        let shown = [event.isTopUp ? String(localized: "充值") : event.directionName,
+                     event.cityName, event.secondaryLine, event.placeName].compactMap(\.self).joined(separator: " ")
+        var summary = [String(localized: "过闸 \(version)，数据 \(StationDatabase.shared.date)"), String(localized: "卡片 \(wallet.name.term)"), String(localized: "显示为 \(shown)"),
+                       String(localized: "金额 \(Format.signedMoney(event, currency: wallet.currency))")]
+        if let balance = event.balance { summary.append(String(localized: "余额 \(Format.money(balance, currency: wallet.currency))")) }
+        if let channel = event.channel { summary.append(String(localized: "扣款渠道 \(channel.name.term)")) }
         let text = ([summary.joined(separator: "\n")] + sections.map { section in
             ([section.title].compactMap(\.self) + section.rows.map { "\($0.title) \($0.value ?? "")" }).joined(separator: "\n")
         }).joined(separator: "\n\n")
-        let copy = UIBarButtonItem(primaryAction: UIAction(title: "拷贝") { action in
+        let copy = UIBarButtonItem(primaryAction: UIAction(title: String(localized: "拷贝")) { action in
             UIPasteboard.general.string = text
             UINotificationFeedbackGenerator().notificationOccurred(.success)
-            UIAccessibility.post(notification: .announcement, argument: "已拷贝")
+            UIAccessibility.post(notification: .announcement, argument: String(localized: "已拷贝"))
             guard let button = action.sender as? UIBarButtonItem else { return }
-            button.title = "已拷贝"
+            button.title = String(localized: "已拷贝")
             Task {
                 try? await Task.sleep(for: .seconds(2))
-                button.title = "拷贝"
+                button.title = String(localized: "拷贝")
             }
         })
         navigationItem.rightBarButtonItem = copy

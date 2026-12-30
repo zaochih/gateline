@@ -18,7 +18,7 @@ final class NoteViewController: UIViewController, UITextViewDelegate {
         original = note
         self.save = save
         super.init(nibName: nil, bundle: nil)
-        title = "备注"
+        title = String(localized: "备注")
         navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
         navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { [weak self] _ in self?.finish() })
         navigationItem.rightBarButtonItem?.tintColor = .accentFill
@@ -36,7 +36,7 @@ final class NoteViewController: UIViewController, UITextViewDelegate {
         textView.backgroundColor = .clear
         textView.alwaysBounceVertical = true
         textView.textContainerInset = UIEdgeInsets(top: 12, left: 16, bottom: 12, right: 16)
-        textView.accessibilityLabel = "备注"
+        textView.accessibilityLabel = String(localized: "备注")
         textView.delegate = self
         textView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(textView)
@@ -58,7 +58,7 @@ final class NoteViewController: UIViewController, UITextViewDelegate {
             if textView.text != original { try save(textView.text) }
             dismiss(animated: true)
         } catch {
-            present(error: error.localizedDescription, title: "没能保存")
+            present(error: error.localizedDescription, title: String(localized: "没能保存"))
         }
     }
 }

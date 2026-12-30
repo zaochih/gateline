@@ -1,0 +1,3963 @@
+{
+  "sourceLanguage" : "zh-Hans",
+  "strings" : {
+    "%@ %@" : {
+      "comment" : "日期与时刻，如「今天 22:16」\n用在：卡片页、新卡、行程列表、记录详情（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ %lld 趟" : {
+      "comment" : "旁白读柱状图的一段：交通方式、趟数，如「公交 5 趟」\n用在：统计（TripChart.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %#@trips@"
+          },
+          "substitutions" : {
+            "trips" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg trip"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg trips"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$lld 趟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld 趟"
+          }
+        }
+      }
+    },
+    "%@ → 本站" : {
+      "comment" : "统计里点开一个车站，坐到这一站的行程。占位符是起点站名，「本站」是正在看的车站\n用在：卡片页、新卡、行程列表（CardViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ → Here"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ → 本站"
+          }
+        }
+      }
+    },
+    "%@ 折" : {
+      "comment" : "乘车折扣。中文里占位符是折后占原价的十分之几：8 折即原价的 80%，8.5 折即 85%。其他语言里占位符是减去的百分比，已带百分号，如 20%\n用在：本月累计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ off"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 折"
+          }
+        }
+      }
+    },
+    "%@地铁仅在交通卡 1A 区域记录线路与站点信息。这些信息不会被写入行程记录，且会在每次进站后被覆写。若要保留可解析的完整记录，请在行程结束后、下次进站前读卡。" : {
+      "comment" : "提示的正文。占位符是城市名，多个城市已按语言连好，如「福州」「福州和武汉」。1A 是卡内文件的编号\n用在：首页、卡片页、新卡（LimitedParsingHint.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metros in %@ keep station details on the card only until your next trip. Scan your card after each trip to save them."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@地鐵僅在交通卡 1A 區域記錄路線與車站資訊。這些資訊不會寫入行程記錄，且會在每次進站後被覆寫。若要保留可解析的完整記錄，請在行程結束後、下次進站前讀卡。"
+          }
+        }
+      }
+    },
+    "%@年第%lld季度" : {
+      "comment" : "柱状图上选中的季度：年份、第几季度（1 到 4）\n用在：统计（TripChart.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Q%2$lld %1$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@年第%2$lld季"
+          }
+        }
+      }
+    },
+    "%@至%@" : {
+      "comment" : "日期范围：开始日期、结束日期，如「2026年1月1日至12月31日」。两个日期都已按语言排好，后一个可能不带年份\n用在：统计（StatisticsViewController.swift、Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@至%2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@至%2$@"
+          }
+        }
+      }
+    },
+    "%lld / %lld 张卡" : {
+      "comment" : "导入进度：已导入的张数、总张数\n用在：设置、从别的 App 打开文件时（CardImporter.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld cards"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld 张卡"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld 張卡"
+          }
+        }
+      }
+    },
+    "%lld 个文件无法读取，未作改动" : {
+      "comment" : "提示的正文，标题是「有卡片没能打开」。文件指 App 里存着的卡片\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file couldn’t be read and was left unchanged."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files couldn’t be read and were left unchanged."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個檔案無法讀取，未作更動"
+          }
+        }
+      }
+    },
+    "%lld 分钟" : {
+      "comment" : "不到一小时的乘车用时\n用在：卡片页、新卡、行程列表、记录详情、统计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 分鐘"
+          }
+        }
+      }
+    },
+    "%lld 天" : {
+      "comment" : "统计页「连续乘车」的天数\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 天"
+          }
+        }
+      }
+    },
+    "%lld 小时 %lld 分钟" : {
+      "comment" : "乘车用时：小时、分钟\n用在：卡片页、新卡、行程列表、记录详情、统计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld hr %2$lld min"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld 小时 %2$lld 分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 小時 %2$lld 分鐘"
+          }
+        }
+      }
+    },
+    "%lld 条" : {
+      "comment" : "首页一张卡里的记录数\n用在：首页（CardCell.swift）",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld record"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld records"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 筆"
+          }
+        }
+      }
+    },
+    "%lld 条记录" : {
+      "comment" : "导入完成后的说明：记录数\n用在：设置、从别的 App 打开文件时（CardImporter.swift）",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld record"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld records"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 筆記錄"
+          }
+        }
+      }
+    },
+    "%lld 条记录，另有 %lld 张暂不支持" : {
+      "comment" : "导入完成后的说明：记录数、没能导入的卡片张数\n用在：设置、从别的 App 打开文件时（CardImporter.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records: %1$lld. Unsupported cards: %2$lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld 条记录，另有 %2$lld 张暂不支持"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 筆記錄，另有 %2$lld 張暫不支援"
+          }
+        }
+      }
+    },
+    "%lld 次" : {
+      "comment" : "统计页「车站」排行里进出这座车站的次数\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld time"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld times"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 次"
+          }
+        }
+      }
+    },
+    "%lld 趟" : {
+      "comment" : "乘车趟数，进站到出站算一趟。统计页顶上那处数字用大字\n用在：统计（StatisticsViewController.swift、TripChart.swift）",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld trip"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld trips"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 趟"
+          }
+        }
+      }
+    },
+    "%lld日" : {
+      "comment" : "柱状图横轴，几号\n用在：统计（TripChart.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld日"
+          }
+        }
+      }
+    },
+    "HaoTian22 维护分支" : {
+      "comment" : "用在：致谢（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fork maintained by HaoTian22"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HaoTian22 維護分支"
+          }
+        }
+      }
+    },
+    "iCloud 储存空间不足" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Storage Is Full"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 儲存空間不足"
+          }
+        }
+      }
+    },
+    "iCloud 同步" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Sync"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 同步"
+          }
+        }
+      }
+    },
+    "iCloud 暂时不可用" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Unavailable"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 暫時無法使用"
+          }
+        }
+      }
+    },
+    "iPhone 背面摄像头那一角" : {
+      "comment" : "iPhone Duo 展开时贴卡的位置，会填进读卡面板的句子里\n用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the camera corner on the back of iPhone"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 背面相機那一角"
+          }
+        }
+      }
+    },
+    "iPhone 顶部" : {
+      "comment" : "贴卡的位置，会填进读卡面板的句子里\n用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the top of iPhone"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 頂部"
+          }
+        }
+      }
+    },
+    "M月" : {
+      "comment" : "日期格式，不是普通文字：柱状图横轴，M 是月。按该语言的写法改，要短，字母不能译，如英语的 MMM 显示成「May」\n用在：统计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MMM"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M月"
+          }
+        }
+      }
+    },
+    "M月d日" : {
+      "comment" : "日期格式，不是普通文字：M 是月，d 是日。按该语言的写法改，字母不能译\n用在：卡片页、新卡、行程列表、首页、统计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MMM d"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M月d日"
+          }
+        }
+      }
+    },
+    "M月d日 EEE" : {
+      "comment" : "日期格式，不是普通文字：M 是月，d 是日，EEE 是星期。按该语言的写法改，字母不能译\n用在：记录详情（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EEE, MMM d"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M月d日 EEE"
+          }
+        }
+      }
+    },
+    "QQ 群" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QQ Group"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QQ 群"
+          }
+        }
+      }
+    },
+    "TU-Reader 行旅录" : {
+      "comment" : "用在：致谢（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TU-Reader 行旅录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TU-Reader 行旅录"
+          }
+        }
+      }
+    },
+    "yyyy年M月" : {
+      "comment" : "日期格式，不是普通文字：yyyy 是年，M 是月。按该语言的写法改，字母不能译\n用在：卡片页、新卡、行程列表、统计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MMMM yyyy"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yyyy年M月"
+          }
+        }
+      }
+    },
+    "yyyy年M月d日" : {
+      "comment" : "日期格式，不是普通文字：yyyy 是年，M 是月，d 是日。按该语言的写法改，字母不能译\n用在：首页、统计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MMM d, yyyy"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yyyy年M月d日"
+          }
+        }
+      }
+    },
+    "yyyy年M月d日 EEE" : {
+      "comment" : "日期格式，不是普通文字：yyyy 是年，M 是月，d 是日，EEE 是星期。按该语言的写法改，字母不能译\n用在：记录详情（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EEE, MMM d, yyyy"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yyyy年M月d日 EEE"
+          }
+        }
+      }
+    },
+    "上次同步：%@" : {
+      "comment" : "%@ 是时间：当天写时刻，如「12:03」，往后写「昨天」或日期\n用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Synced: %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步：%@"
+          }
+        }
+      }
+    },
+    "上车" : {
+      "comment" : "公交上车刷卡，标在记录上\n用在：卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Board"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上車"
+          }
+        }
+      }
+    },
+    "下次乘车" : {
+      "comment" : "小标题，下面是下次乘车的折扣，如「8 折」\n用在：本月累计（MonthlyTotalViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Ride"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下次乘車"
+          }
+        }
+      }
+    },
+    "下车" : {
+      "comment" : "公交下车刷卡，标在记录上\n用在：卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下車"
+          }
+        }
+      }
+    },
+    "不保存" : {
+      "comment" : "用在：新卡（ScannedCardViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don’t Save"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不儲存"
+          }
+        }
+      }
+    },
+    "不少于 %@" : {
+      "comment" : "本月累计的金额。卡里的旧记录可能已被覆盖，实际只多不少\n用在：卡片页、本月累计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@+"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不少於 %@"
+          }
+        }
+      }
+    },
+    "不能导入" : {
+      "comment" : "用在：设置、从别的 App 打开文件时（CardImporter.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Import"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法匯入"
+          }
+        }
+      }
+    },
+    "不能读卡" : {
+      "comment" : "用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t Scan Cards"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀卡"
+          }
+        }
+      }
+    },
+    "之最" : {
+      "comment" : "统计页的一组：最早、最晚、最长的一趟等\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highlights"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之最"
+          }
+        }
+      }
+    },
+    "乘车" : {
+      "comment" : "统计页的一组：总趟数与柱状图\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trips"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "乘車"
+          }
+        }
+      }
+    },
+    "交通方式" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transport"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交通方式"
+          }
+        }
+      }
+    },
+    "今天" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）；首页、卡片页、新卡、行程列表、记录详情（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        }
+      }
+    },
+    "今年" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Year"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今年"
+          }
+        }
+      }
+    },
+    "以上为新记录" : {
+      "comment" : "这次读卡新读到的与原来的之间的分隔线\n用在：卡片页（CardViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Records Above"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以上為新記錄"
+          }
+        }
+      }
+    },
+    "优惠政策核对日期" : {
+      "comment" : "用在：本月累计（MonthlyTotalViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discounts Last Checked"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "優惠政策核對日期"
+          }
+        }
+      }
+    },
+    "余额" : {
+      "comment" : "用在：首页（CardCell.swift）；卡片信息（CardInfoViewController.swift）；卡片页、新卡（CardViewController.swift）；记录详情（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "餘額"
+          }
+        }
+      }
+    },
+    "余额 %@" : {
+      "comment" : "记录后面的余额，占位符是金额，如「余额 86.40」。拷贝原始数据时也用\n用在：卡片页、新卡、行程列表（CardViewController.swift）；原始数据（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "餘額 %@"
+          }
+        }
+      }
+    },
+    "保存" : {
+      "comment" : "用在：新卡（ScannedCardViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存"
+          }
+        }
+      }
+    },
+    "保存这张卡？" : {
+      "comment" : "用在：新卡（ScannedCardViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save This Card?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要儲存這張卡嗎？"
+          }
+        }
+      }
+    },
+    "充值" : {
+      "comment" : "记录的种类：往卡里存钱。拷贝原始数据时用\n用在：原始数据（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Up"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加值"
+          }
+        }
+      }
+    },
+    "全国互联互通" : {
+      "comment" : "用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nationwide"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全國互聯互通"
+          }
+        }
+      }
+    },
+    "全选" : {
+      "comment" : "导出时选中所有卡片\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select All"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全選"
+          }
+        }
+      }
+    },
+    "全部" : {
+      "comment" : "两处：统计的时间段（不限时间），与排行后面的「查看全部」\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部"
+          }
+        }
+      }
+    },
+    "公交" : {
+      "comment" : "柱状图图例，交通方式\n用在：统计（TripChart.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bus"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "巴士"
+          }
+        }
+      }
+    },
+    "关于" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於"
+          }
+        }
+      }
+    },
+    "关于「过闸」" : {
+      "comment" : "用在：Mac 与 iPad 的菜单栏（AppDelegate.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About Gateline"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於「過閘」"
+          }
+        }
+      }
+    },
+    "关闭" : {
+      "comment" : "用在：首页、卡片页、新卡（LimitedParsingHint.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
+        }
+      }
+    },
+    "其他" : {
+      "comment" : "两处：柱状图图例里公交与轨道以外的，与首页按城市分组时不知道城市的\n用在：首页（CardsViewController.swift）；统计（TripChart.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他"
+          }
+        }
+      }
+    },
+    "最常走" : {
+      "comment" : "小标题，下面是去得最多的两站之间\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Route"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最常走"
+          }
+        }
+      }
+    },
+    "最忙的一天" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busiest Day"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最忙的一天"
+          }
+        }
+      }
+    },
+    "最早的一趟" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earliest Start"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最早的一趟"
+          }
+        }
+      }
+    },
+    "最晚的一趟" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest Finish"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最晚的一趟"
+          }
+        }
+      }
+    },
+    "最长的一趟" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longest Trip"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長的一趟"
+          }
+        }
+      }
+    },
+    "出站" : {
+      "comment" : "地铁出站，标在记录上\n用在：卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出站"
+          }
+        }
+      }
+    },
+    "删除" : {
+      "comment" : "用在：卡片页（CardViewController.swift）；首页（CardsViewController.swift）；首页、卡片页（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除"
+          }
+        }
+      }
+    },
+    "删除这张卡和全部记录？" : {
+      "comment" : "用在：首页、卡片页（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete This Card?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要刪除這張卡和全部記錄嗎？"
+          }
+        }
+      }
+    },
+    "升序" : {
+      "comment" : "首页的排序方向\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascending"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遞增"
+          }
+        }
+      }
+    },
+    "卡内已被覆盖的旧记录无法再读回" : {
+      "comment" : "用在：首页、卡片页（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its records will be deleted too. Older ones no longer on the card can’t be recovered."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡內已被覆寫的舊記錄無法再讀回"
+          }
+        }
+      }
+    },
+    "卡内文件" : {
+      "comment" : "调试用：从卡里读出的全部文件\n用在：卡片信息、卡内文件（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card Files"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡內檔案"
+          }
+        }
+      }
+    },
+    "卡号" : {
+      "comment" : "用在：首页（CardCell.swift）；卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card Number"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡號"
+          }
+        }
+      }
+    },
+    "卡名" : {
+      "comment" : "首页的排序方式\n用在：首页（CardCell.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡名"
+          }
+        }
+      }
+    },
+    "卡片" : {
+      "comment" : "首页的标题与标签，也用作统计排行和详情页里的「哪张卡」\n用在：Mac 与 iPad 的菜单栏、标签栏（AppDelegate.swift）；首页（CardsViewController.swift）；记录详情（EventViewController.swift）；统计（StatisticsViewController.swift）；首页、卡片页（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡片"
+          }
+        }
+      }
+    },
+    "卡片 %@" : {
+      "comment" : "拷贝原始数据时的一行：卡名\n用在：原始数据（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡片 %@"
+          }
+        }
+      }
+    },
+    "卡片信息" : {
+      "comment" : "用在：卡片信息（CardInfoViewController.swift）；卡片页、新卡（CardViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card Details"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡片資訊"
+          }
+        }
+      }
+    },
+    "卡片数据" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card Data"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡片資料"
+          }
+        }
+      }
+    },
+    "卡种" : {
+      "comment" : "普通卡、学生卡、老人卡等\n用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card Type"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡種"
+          }
+        }
+      }
+    },
+    "原价" : {
+      "comment" : "没有折扣\n用在：本月累计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full Fare"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原價"
+          }
+        }
+      }
+    },
+    "原名" : {
+      "comment" : "站名语言的选项：照当地站牌，中国卡是中文，日本卡是日文\n用在：设置、站名语言（NameLanguage.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local Names"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原名"
+          }
+        }
+      }
+    },
+    "原始数据" : {
+      "comment" : "用在：记录详情、原始数据（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raw Data"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原始資料"
+          }
+        }
+      }
+    },
+    "原文" : {
+      "comment" : "从卡里读出的十六进制数据\n用在：原始数据（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raw"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原文"
+          }
+        }
+      }
+    },
+    "去年" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Year"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "去年"
+          }
+        }
+      }
+    },
+    "发卡地" : {
+      "comment" : "用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Issued In"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "發卡地"
+          }
+        }
+      }
+    },
+    "取消" : {
+      "comment" : "用在：新卡（ScannedCardViewController.swift）；首页、卡片页（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "取消全选" : {
+      "comment" : "导出时取消选中所有卡片\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deselect All"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消全選"
+          }
+        }
+      }
+    },
+    "取消置顶" : {
+      "comment" : "用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpin"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消置頂"
+          }
+        }
+      }
+    },
+    "取消进站" : {
+      "comment" : "地铁进站后没乘车，在同一站取消，标在记录上\n用在：卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entry Canceled"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消進站"
+          }
+        }
+      }
+    },
+    "受限的解析方式" : {
+      "comment" : "提示的标题，说明有些地铁的车站要趁早读卡才认得出\n用在：首页、卡片页、新卡（LimitedParsingHint.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan After Every Trip"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受限的解析方式"
+          }
+        }
+      }
+    },
+    "名称" : {
+      "comment" : "卡的名字，可以改\n用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名稱"
+          }
+        }
+      }
+    },
+    "启用" : {
+      "comment" : "「全国互联互通」的状态，不是按钮\n用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enabled"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用"
+          }
+        }
+      }
+    },
+    "启用日期" : {
+      "comment" : "这张卡从哪天起有效\n用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valid From"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用日期"
+          }
+        }
+      }
+    },
+    "在系统设置里更改语言" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Language in Settings"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在系統設定裡更改語言"
+          }
+        }
+      }
+    },
+    "城市" : {
+      "comment" : "统计排行、首页排序方式和详情页的小标题\n用在：首页（CardCell.swift）；记录详情（EventViewController.swift）；统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "City"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "城市"
+          }
+        }
+      }
+    },
+    "备注" : {
+      "comment" : "用在：记录详情（EventViewController.swift）；备注（NoteViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備註"
+          }
+        }
+      }
+    },
+    "好" : {
+      "comment" : "提示框的确认按钮\n用在：首页、新卡、卡片信息、备注、设置、从别的 App 打开文件时（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
+          }
+        }
+      }
+    },
+    "完成" : {
+      "comment" : "用在：首页（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
+    },
+    "导入" : {
+      "comment" : "用在：Mac 与 iPad 的菜单栏（AppDelegate.swift）；设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入"
+          }
+        }
+      }
+    },
+    "导出" : {
+      "comment" : "导出一张或选中的几张卡片\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯出"
+          }
+        }
+      }
+    },
+    "导出全部" : {
+      "comment" : "设置里的一项，导出所有卡片\n用在：Mac 与 iPad 的菜单栏（AppDelegate.swift）；设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export All"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯出全部"
+          }
+        }
+      }
+    },
+    "导出原始数据" : {
+      "comment" : "卡片页菜单：给出存着的 JSON，调试用\n用在：卡片页（CardViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Raw Data"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯出原始資料"
+          }
+        }
+      }
+    },
+    "将交通卡贴近 %@\n\n若要读取另一台 iPhone 上的 Apple Pay 交通卡，请先在“钱包”App 中选择该卡，轻点右上角的“更多”按钮，再轻点“卡片详细信息”，然后打开“服务模式”。" : {
+      "comment" : "系统读卡面板上的说明。占位符是贴卡的位置，即「iPhone 顶部」或「iPhone 背面摄像头那一角」。引号里的是系统界面文字，须与该语言的 iOS 一致\n用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold your transit card near %@.\n\nTo read an Apple Pay transit card on another iPhone, open that card in Wallet, tap the More button at the top right, tap Card Details, then turn on Service Mode."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將交通卡靠近 %@\n\n若要讀取另一部 iPhone 上的 Apple Pay 交通卡，請先在「錢包」App 中選擇該卡，點一下右上角的「更多」按鈕，再點一下「卡片詳細資訊」，然後開啟「服務模式」。"
+          }
+        }
+      }
+    },
+    "尚未感应到交通卡\n请将卡片贴紧 %@" : {
+      "comment" : "系统读卡面板上的提示。占位符是贴卡的位置，即「iPhone 顶部」或「iPhone 背面摄像头那一角」\n用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No card detected yet.\nHold the card against %@."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未感應到交通卡\n請將卡片貼緊 %@"
+          }
+        }
+      }
+    },
+    "尾号 %@" : {
+      "comment" : "旁白读的卡号末四位\n用在：首页（CardCell.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ending in %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尾號 %@"
+          }
+        }
+      }
+    },
+    "已停用" : {
+      "comment" : "「电子现金」的状态\n用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disabled"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已停用"
+          }
+        }
+      }
+    },
+    "已删除 %@" : {
+      "comment" : "删除卡片后的提示，占位符是卡名，旁边有「撤销」按钮\n用在：首页、卡片页（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已刪除 %@"
+          }
+        }
+      }
+    },
+    "已导入 %lld 张卡" : {
+      "comment" : "导入完成的提示标题\n用在：设置、从别的 App 打开文件时（CardImporter.swift）",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Imported %lld Card"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Imported %lld Cards"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已匯入 %lld 張卡"
+          }
+        }
+      }
+    },
+    "已拷贝" : {
+      "comment" : "用在：原始数据（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷貝"
+          }
+        }
+      }
+    },
+    "已拷贝群号 %@" : {
+      "comment" : "没能打开 QQ 时的说明：QQ 群号已拷贝\n用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group number %@ has been copied."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷貝群號 %@"
+          }
+        }
+      }
+    },
+    "开始" : {
+      "comment" : "时间段的开始日期\n用在：时间段（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始"
+          }
+        }
+      }
+    },
+    "开源组件" : {
+      "comment" : "用在：致谢（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Source"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開源元件"
+          }
+        }
+      }
+    },
+    "扣款渠道" : {
+      "comment" : "从卡里哪个钱包扣款，如「交通联合」\n用在：记录详情（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid With"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扣款管道"
+          }
+        }
+      }
+    },
+    "扣款渠道 %@" : {
+      "comment" : "拷贝原始数据时的一行：从哪个钱包扣款，如「交通联合」\n用在：原始数据（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid with %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扣款管道 %@"
+          }
+        }
+      }
+    },
+    "拷贝" : {
+      "comment" : "复制到剪贴板\n用在：卡内文件（CardInfoViewController.swift）；原始数据（EventViewController.swift）；卡片信息、记录详情、原始数据、设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝"
+          }
+        }
+      }
+    },
+    "换乘优惠" : {
+      "comment" : "因换乘而少收或不收的车费\n用在：记录详情（EventViewController.swift）；卡片页、新卡、行程列表、记录详情（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉乘優惠"
+          }
+        }
+      }
+    },
+    "换乘自" : {
+      "comment" : "小标题，下面是从哪一站或哪条线路换过来\n用在：记录详情（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer From"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉乘自"
+          }
+        }
+      }
+    },
+    "撤销" : {
+      "comment" : "删除卡片后，点它恢复\n用在：首页、卡片页（Toast.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還原"
+          }
+        }
+      }
+    },
+    "数据日期" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Updated"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料日期"
+          }
+        }
+      }
+    },
+    "日本" : {
+      "comment" : "按城市分组时，日本交通卡不分城市\n用在：首页（CardCell.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japan"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日本"
+          }
+        }
+      }
+    },
+    "时间" : {
+      "comment" : "原始数据里的刷卡时间，也是旁白读柱状图时的横轴\n用在：原始数据（EventViewController.swift）；统计（TripChart.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間"
+          }
+        }
+      }
+    },
+    "时间段" : {
+      "comment" : "选开始与结束日期的页面标题\n用在：时间段（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date Range"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時段"
+          }
+        }
+      }
+    },
+    "昨天" : {
+      "comment" : "用在：首页、卡片页、新卡、行程列表、记录详情（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昨天"
+          }
+        }
+      }
+    },
+    "显示为 %@" : {
+      "comment" : "拷贝原始数据时的一行：App 里这条记录显示成什么，依次是进出站、城市、线路、车站，供反馈问题时对照\n用在：原始数据（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown as %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示為 %@"
+          }
+        }
+      }
+    },
+    "显示秒" : {
+      "comment" : "开关：记录的时间要不要带秒\n用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Seconds"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示秒數"
+          }
+        }
+      }
+    },
+    "更多" : {
+      "comment" : "用在：卡片页（CardViewController.swift）；首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多"
+          }
+        }
+      }
+    },
+    "有" : {
+      "comment" : "「电子现金」的值：卡里有这项功能，但读不出余额\n用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有"
+          }
+        }
+      }
+    },
+    "有卡片没能打开" : {
+      "comment" : "用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some Cards Couldn’t Be Opened"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有卡片無法打開"
+          }
+        }
+      }
+    },
+    "有效期至" : {
+      "comment" : "用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expires"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有效期至"
+          }
+        }
+      }
+    },
+    "未启用" : {
+      "comment" : "「全国互联互通」的状态\n用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Enabled"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未啟用"
+          }
+        }
+      }
+    },
+    "未扣费" : {
+      "comment" : "这一笔没有收钱，如进站\n用在：卡片页、新卡、行程列表、记录详情（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Charge"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未扣款"
+          }
+        }
+      }
+    },
+    "未知车站" : {
+      "comment" : "日本的卡：编号查不到站名的一头，如「未知车站 → 新大阪」\n用在：卡片页、新卡、行程列表（CardViewController.swift）；卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown Station"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知車站"
+          }
+        }
+      }
+    },
+    "未能读取" : {
+      "comment" : "用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Read"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取"
+          }
+        }
+      }
+    },
+    "本周" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Week"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本週"
+          }
+        }
+      }
+    },
+    "本季度" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Quarter"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本季"
+          }
+        }
+      }
+    },
+    "本月" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Month"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月"
+          }
+        }
+      }
+    },
+    "本月累计" : {
+      "comment" : "用在：卡片页、新卡（CardViewController.swift）；本月累计（MonthlyTotalViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spent This Month"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月累計"
+          }
+        }
+      }
+    },
+    "本站 → %@" : {
+      "comment" : "统计里点开一个车站，从这一站出发的行程。占位符是终点站名，「本站」是正在看的车站\n用在：卡片页、新卡、行程列表（CardViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here → %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本站 → %@"
+          }
+        }
+      }
+    },
+    "次日 %@ 出发" : {
+      "comment" : "统计页的时刻：过了零点才上车，但算前一天的行程。占位符是时刻，如 00:12\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (+1 day)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翌日 %@ 出發"
+          }
+        }
+      }
+    },
+    "次日 %@ 到达" : {
+      "comment" : "统计页的时刻：过了零点才到，但算前一天的行程。占位符是时刻，如 00:12\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (+1 day)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翌日 %@ 抵達"
+          }
+        }
+      }
+    },
+    "正在同步" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在同步"
+          }
+        }
+      }
+    },
+    "正在导入…" : {
+      "comment" : "用在：设置、从别的 App 打开文件时（CardImporter.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importing…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在匯入⋯"
+          }
+        }
+      }
+    },
+    "正在读取，请勿移动" : {
+      "comment" : "用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold still…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在讀取，請勿移動"
+          }
+        }
+      }
+    },
+    "正在读取全部文件，请勿移动" : {
+      "comment" : "用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading all files. Hold still…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在讀取全部檔案，請勿移動"
+          }
+        }
+      }
+    },
+    "正在读取文件" : {
+      "comment" : "用在：设置、从别的 App 打开文件时（CardImporter.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading file"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在讀取檔案"
+          }
+        }
+      }
+    },
+    "此设备不支持 NFC 读卡" : {
+      "comment" : "用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device doesn’t support NFC."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置不支援 NFC 讀卡"
+          }
+        }
+      }
+    },
+    "此设备不能读卡" : {
+      "comment" : "用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t scan cards."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置無法讀卡"
+          }
+        }
+      }
+    },
+    "没有乘车记录" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Trips"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有乘車記錄"
+          }
+        }
+      }
+    },
+    "没有登录 iCloud" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Signed In to iCloud"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未登入 iCloud"
+          }
+        }
+      }
+    },
+    "没能保存" : {
+      "comment" : "用在：卡片信息（CardInfoViewController.swift）；首页（CardsViewController.swift、Style.swift）；备注（NoteViewController.swift）；新卡（ScannedCardViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Save"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存"
+          }
+        }
+      }
+    },
+    "没能删除" : {
+      "comment" : "用在：首页、卡片页（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Delete"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法刪除"
+          }
+        }
+      }
+    },
+    "没能同步" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Sync"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法同步"
+          }
+        }
+      }
+    },
+    "没能导入完" : {
+      "comment" : "用在：设置、从别的 App 打开文件时（CardImporter.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Incomplete"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能完成匯入"
+          }
+        }
+      }
+    },
+    "没能导出" : {
+      "comment" : "用在：首页、设置（CardExporter.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Export"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法匯出"
+          }
+        }
+      }
+    },
+    "没能打开 iCloud 同步" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Turn On iCloud Sync"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法開啟 iCloud 同步"
+          }
+        }
+      }
+    },
+    "没能打开 QQ" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Open QQ"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法打開 QQ"
+          }
+        }
+      }
+    },
+    "没能撤销" : {
+      "comment" : "用在：首页、卡片页（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Undo"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法還原"
+          }
+        }
+      }
+    },
+    "添加备注" : {
+      "comment" : "用在：卡片页（CardViewController.swift）；记录详情（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Note"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入備註"
+          }
+        }
+      }
+    },
+    "版本" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
+          }
+        }
+      }
+    },
+    "电子现金" : {
+      "comment" : "卡内的一种小额钱包，与交通余额分开\n用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Cash"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電子現金"
+          }
+        }
+      }
+    },
+    "界面" : {
+      "comment" : "设置里「语言」一组，App 界面用的语言\n用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "介面"
+          }
+        }
+      }
+    },
+    "福州地铁、武汉地铁等运营商仅在交通卡 1A 区域记录线路与站点信息。这些信息不会被写入行程记录，且会在每次进站后被覆写。若要保留可解析的完整记录，请在行程结束后、下次进站前读卡。" : {
+      "comment" : "提示的正文，不知道用户坐过哪座城市的地铁时用。1A 是卡内文件的编号\n用在：首页、卡片页、新卡（LimitedParsingHint.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some metros, including Fuzhou and Wuhan, keep station details on the card only until your next trip. Scan your card after each trip to save them."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "福州地鐵、武漢地鐵等營運商僅在交通卡 1A 區域記錄路線與車站資訊。這些資訊不會寫入行程記錄，且會在每次進站後被覆寫。若要保留可解析的完整記錄，請在行程結束後、下次進站前讀卡。"
+          }
+        }
+      }
+    },
+    "站名语言" : {
+      "comment" : "设置项：车站与线路的名称用哪种语言显示\n用在：站名语言（NameLanguageViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Station Names"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "站名語言"
+          }
+        }
+      }
+    },
+    "站点数据" : {
+      "comment" : "用在：致谢（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Station Data"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "車站資料"
+          }
+        }
+      }
+    },
+    "站点数据行" : {
+      "comment" : "站点数据里对应的那一行，供反馈问题时对照\n用在：原始数据（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Station Data Row"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "車站資料列"
+          }
+        }
+      }
+    },
+    "第 %lld 站" : {
+      "comment" : "北京公交上下车的站序，从起点站数起\n用在：卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop %lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 站"
+          }
+        }
+      }
+    },
+    "等待同步" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting to Sync"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待同步"
+          }
+        }
+      }
+    },
+    "简体中文" : {
+      "comment" : "站名语言的选项，写在「简体中文」旁边；译文与它相同时不显示\n用在：站名语言（NameLanguage.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simplified Chinese"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "簡體中文"
+          }
+        }
+      }
+    },
+    "类型" : {
+      "comment" : "卡片属于哪种应用，如「交通联合」\n用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "類型"
+          }
+        }
+      }
+    },
+    "累计满 ¥%lld，打 %@ 折" : {
+      "comment" : "旁白读的折扣档位：起始金额、折扣。折扣在中文里是折数，如 8；其他语言里是减去的百分比，已带百分号，如 20%\n用在：本月累计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ off from ¥%1$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "累计满 ¥%1$lld，打 %2$@ 折"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "累計滿 ¥%1$lld，打 %2$@ 折"
+          }
+        }
+      }
+    },
+    "累计满 ¥%lld，按原价" : {
+      "comment" : "旁白读的折扣档位：本月累计达到这个金额后按原价\n用在：本月累计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full fare from ¥%lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "累計滿 ¥%lld，按原價"
+          }
+        }
+      }
+    },
+    "线路" : {
+      "comment" : "统计排行的标题\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lines"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "路線"
+          }
+        }
+      }
+    },
+    "线路与站名" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lines and Stations"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "路線與站名"
+          }
+        }
+      }
+    },
+    "终端" : {
+      "comment" : "刷卡机的编号\n用在：原始数据（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終端機"
+          }
+        }
+      }
+    },
+    "结束" : {
+      "comment" : "时间段的结束日期\n用在：时间段（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束"
+          }
+        }
+      }
+    },
+    "统计" : {
+      "comment" : "用在：Mac 与 iPad 的菜单栏、标签栏（AppDelegate.swift）；统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stats"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "統計"
+          }
+        }
+      }
+    },
+    "编辑备注" : {
+      "comment" : "用在：卡片页（CardViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Note"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯備註"
+          }
+        }
+      }
+    },
+    "繁体中文" : {
+      "comment" : "站名语言的选项，写在「繁體中文」旁边\n用在：站名语言（NameLanguage.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traditional Chinese"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繁體中文"
+          }
+        }
+      }
+    },
+    "置顶" : {
+      "comment" : "把卡片固定在首页最上面\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "置頂"
+          }
+        }
+      }
+    },
+    "自选" : {
+      "comment" : "统计的时间段：用户自己选的日期\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自選"
+          }
+        }
+      }
+    },
+    "自选…" : {
+      "comment" : "菜单项，点了去选开始与结束日期\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自選⋯"
+          }
+        }
+      }
+    },
+    "致谢" : {
+      "comment" : "页面标题：用到的数据与开源组件\n用在：设置、致谢（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acknowledgments"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "致謝"
+          }
+        }
+      }
+    },
+    "英语" : {
+      "comment" : "站名语言的选项，写在「English」旁边\n用在：站名语言（NameLanguage.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英文"
+          }
+        }
+      }
+    },
+    "行程" : {
+      "comment" : "详情页的一组：从哪站到哪站\n用在：记录详情（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trip"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行程"
+          }
+        }
+      }
+    },
+    "记录数" : {
+      "comment" : "首页的排序方式\n用在：首页（CardCell.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄數"
+          }
+        }
+      }
+    },
+    "许可全文" : {
+      "comment" : "用在：致谢（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full License Texts"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授權條款全文"
+          }
+        }
+      }
+    },
+    "许可声明" : {
+      "comment" : "用在：致谢、许可声明（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licenses"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授權聲明"
+          }
+        }
+      }
+    },
+    "设置" : {
+      "comment" : "用在：Mac 与 iPad 的菜单栏、标签栏（AppDelegate.swift）；设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
+        }
+      }
+    },
+    "设置 → App → 过闸 → 语言" : {
+      "comment" : "系统「设置」App 里的路径，各级名称照 iOS 在该语言下的写法。「过闸」是 App 名\n用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings → Apps → Gateline → Language"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 → App → 過閘 → 語言"
+          }
+        }
+      }
+    },
+    "语言" : {
+      "comment" : "站名语言页的小标题，下面列出可选的语言\n用在：站名语言（NameLanguageViewController.swift）；设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語言"
+          }
+        }
+      }
+    },
+    "请选择过闸的 .gateline 或 .json，或读卡识途导出的 .sqlite" : {
+      "comment" : "用在：设置、从别的 App 打开文件时（CardImporter.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a .gateline or .json file from Gateline, or a .sqlite file exported from 读卡识途."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請選擇過閘的 .gateline 或 .json，或讀卡識途匯出的 .sqlite"
+          }
+        }
+      }
+    },
+    "读卡" : {
+      "comment" : "用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan Card"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讀卡"
+          }
+        }
+      }
+    },
+    "读卡后自动保存" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Automatically"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讀卡後自動儲存"
+          }
+        }
+      }
+    },
+    "读卡识途 domosekai 与贡献者" : {
+      "comment" : "「读卡识途」是另一个 App，domosekai 是作者\n用在：致谢（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读卡识途 by domosekai and contributors"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读卡识途 domosekai 與貢獻者"
+          }
+        }
+      }
+    },
+    "读取中断，请重试\n请让卡片紧贴 %@，直到读取完成。Apple Pay 交通卡需要先打开“服务模式”。" : {
+      "comment" : "系统读卡面板上的错误。占位符是贴卡的位置，即「iPhone 顶部」或「iPhone 背面摄像头那一角」。引号里的是系统界面文字，须与该语言的 iOS 一致\n用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan interrupted. Try again.\nKeep the card against %@ until the scan finishes. For Apple Pay transit cards, turn on Service Mode first."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讀取中斷，請重試\n請讓卡片緊貼 %@，直到讀取完成。Apple Pay 交通卡需要先開啟「服務模式」。"
+          }
+        }
+      }
+    },
+    "读取全部文件" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read All Files"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讀取全部檔案"
+          }
+        }
+      }
+    },
+    "读取完成" : {
+      "comment" : "用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讀取完成"
+          }
+        }
+      }
+    },
+    "读取时间" : {
+      "comment" : "用在：首页（CardCell.swift）；卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Scanned"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讀取時間"
+          }
+        }
+      }
+    },
+    "调试" : {
+      "comment" : "只在测试版里有的一组设置\n用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debug"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "除錯"
+          }
+        }
+      }
+    },
+    "贴这里" : {
+      "comment" : "画在屏幕上，指出卡片贴在哪里\n用在：读卡时的贴卡提示（PlacementHintView.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold Here"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "貼這裡"
+          }
+        }
+      }
+    },
+    "趟数" : {
+      "comment" : "旁白读柱状图时的纵轴\n用在：统计（TripChart.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trips"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "趟數"
+          }
+        }
+      }
+    },
+    "距 %@ 折还差 %@" : {
+      "comment" : "离下一档折扣还差多少：折扣、带货币符号的金额。折扣在中文里是折数，如 8；其他语言里是减去的百分比，已带百分号，如 20%\n用在：卡片页、本月累计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ more for %1$@ off"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "距 %1$@ 折还差 %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距 %1$@ 折還差 %2$@"
+          }
+        }
+      }
+    },
+    "距恢复原价还差 %@" : {
+      "comment" : "再花这么多就不再打折。占位符是带货币符号的金额\n用在：卡片页、本月累计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ until full fare"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距恢復原價還差 %@"
+          }
+        }
+      }
+    },
+    "跟随应用语言" : {
+      "comment" : "站名语言的选项\n用在：设置、站名语言（NameLanguage.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as App"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟隨 App 語言"
+          }
+        }
+      }
+    },
+    "车站" : {
+      "comment" : "统计排行的标题\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stations"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "車站"
+          }
+        }
+      }
+    },
+    "车站、线路、城市或备注" : {
+      "comment" : "用在：卡片页（CardViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Station, line, city, or note"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "車站、路線、城市或備註"
+          }
+        }
+      }
+    },
+    "轨道交通" : {
+      "comment" : "用在：统计（TripChart.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rail"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "軌道交通"
+          }
+        }
+      }
+    },
+    "轨道交通用时" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time on Trains"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "軌道交通用時"
+          }
+        }
+      }
+    },
+    "过闸 %@" : {
+      "comment" : "导出文件的文件名，占位符是日期。「过闸」是 App 名\n用在：首页、设置（CardFile.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gateline %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過閘 %@"
+          }
+        }
+      }
+    },
+    "过闸 %@，数据 %@" : {
+      "comment" : "拷贝原始数据时的第一行：App 版本号、站点数据日期。「过闸」是 App 名\n用在：原始数据（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gateline %1$@, data %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "过闸 %1$@，数据 %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過閘 %1$@，資料 %2$@"
+          }
+        }
+      }
+    },
+    "运营公司" : {
+      "comment" : "日本的铁路或巴士公司\n用在：记录详情（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Operator"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "營運公司"
+          }
+        }
+      }
+    },
+    "近半年" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 6 Months"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近半年"
+          }
+        }
+      }
+    },
+    "还没有卡片" : {
+      "comment" : "用在：首页（CardsViewController.swift）；设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Cards"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有卡片"
+          }
+        }
+      }
+    },
+    "这张卡里没有可识别的交通卡数据" : {
+      "comment" : "用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No recognizable transit data was found on this card."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這張卡裡沒有可辨識的交通卡資料"
+          }
+        }
+      }
+    },
+    "进站" : {
+      "comment" : "地铁进站，标在记录上\n用在：卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entry"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進站"
+          }
+        }
+      }
+    },
+    "连续 %lld 天" : {
+      "comment" : "页面标题：连续乘车那几天的全部记录\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Day in a Row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Days in a Row"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連續 %lld 天"
+          }
+        }
+      }
+    },
+    "连续乘车" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longest Streak"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連續乘車"
+          }
+        }
+      }
+    },
+    "选择" : {
+      "comment" : "首页菜单里的一项，点了之后可以选几张卡导出\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇"
+          }
+        }
+      }
+    },
+    "重命名" : {
+      "comment" : "用在：首页（CardsViewController.swift、Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新命名"
+          }
+        }
+      }
+    },
+    "金额" : {
+      "comment" : "用在：记录详情（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額"
+          }
+        }
+      }
+    },
+    "金额 %@" : {
+      "comment" : "拷贝原始数据时的一行：带正负号的金额\n用在：原始数据（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額 %@"
+          }
+        }
+      }
+    },
+    "降序" : {
+      "comment" : "首页的排序方向\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descending"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遞減"
+          }
+        }
+      }
+    },
+    "隐私政策" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私權政策"
+          }
+        }
+      }
+    },
+    "香港" : {
+      "comment" : "按城市分组时八达通的地方\n用在：首页（CardCell.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hong Kong"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "香港"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

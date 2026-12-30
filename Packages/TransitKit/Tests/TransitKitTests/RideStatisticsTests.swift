@@ -44,6 +44,37 @@ import Testing
         #expect(statistics.spent == ["CNY": 300])
     }
 
+    /// 上海实卡：进站四分钟后在同一站取消
+    @Test func 取消进站不算乘车() throws {
+        let records = [
+            "080000000018441802010018004400000000000000000009C420260210213414290012002900FFFFFFFF000000000000",
+            "030000000018441A56010018004400000000000000000009C420260210213015290012002900FFFFFFFF000000000000",
+        ].map { RawRecord(sfi: 0x1E, hex: $0) }
+        let wallet = try #require(CardDecoder().wallets(CardSnapshot(readAt: Date(), wallets: [RawWallet(application: .tUnion, balance: 2500, records: records)])).first)
+        #expect(wallet.events.map(\.direction) == [.cancelledEntry, .entry])
+        #expect(wallet.events.map(\.stop.station) == ["上海财经大学", "上海财经大学"])
+        #expect(wallet.otherEnd(of: 0) == wallet.events[1] && wallet.otherEnd(of: 1) == wallet.events[0])
+        var elsewhere = wallet
+        elsewhere.events[0].stop.station = "复旦大学"
+        #expect(elsewhere.otherEnd(of: 0) == nil && elsewhere.otherEnd(of: 1) == nil)
+        let statistics = RideStatistics([[wallet]], in: nil)
+        #expect(statistics.rides == 0 && statistics.stations.isEmpty)
+    }
+
+    @Test func 取消进站只抵消同站的那次() {
+        let statistics = RideStatistics([[wallet([
+            event("20261201080000", "地铁", "1号线", "甲", .entry),
+            event("20261201090000", "地铁", "2号线", "乙", .cancelledEntry), // 前面那次没读到
+            event("20261201100000", "地铁", "2号线", "乙", .entry),
+            event("20261201100400", "地铁", "2号线", "乙", .cancelledEntry),
+            event("20261201101000", "地铁", "2号线", "乙", .entry),
+            event("20261201103000", "地铁", "1号线", "丙", .exit, amount: 300),
+        ])]], in: nil)
+        #expect(statistics.rides == 2)
+        #expect(Set(statistics.stations.map(\.name)) == ["甲", "乙", "丙"])
+        #expect(statistics.stations.map(\.count) == [1, 1, 1])
+    }
+
     @Test func 点开排名的趟数对得上() {
         let first = wallet([
             event("20261201080000", "地铁", "1号线", "甲", .entry), event("20261201083000", "地铁", "2号线", "乙", .exit, amount: 300),
@@ -58,6 +89,10 @@ import Testing
         for (category, ranks) in [(RideStatistics.Category.line, statistics.lines), (.station, statistics.stations), (.city, statistics.cities), (.kind, statistics.kinds)] {
             #expect(!ranks.isEmpty)
             for rank in ranks { #expect(statistics.trips(category, rank).count == rank.count) }
+        }
+        // 每一趟都认得出哪一头是本站
+        for rank in statistics.stations {
+            #expect(statistics.trips(.station, rank).allSatisfy { rank.isStation($0.start.stop) || rank.isStation($0.last.stop) })
         }
         #expect(statistics.lines.filter { $0.name == "1号线" }.count == 2)
         #expect(statistics.trips.map(\.card) == [0, 0, 0, 0, 0, 1])

@@ -11,20 +11,22 @@ struct CardSummary: Hashable {
     var count: Int
     /// 发卡城市，用来排序
     var city: String?
+    /// 车站只写在 1A 里、又没赶上读卡，认不出车站的
+    var lostRides: [Event]
 
-    init?(_ card: SavedCard, decoder: CardDecoder) {
-        let wallets = decoder.wallets(card.snapshot)
+    init?(_ card: SavedCard, _ wallets: [Wallet]) {
         guard let wallet = wallets.first else { return nil }
-        name = card.name ?? wallet.name
+        name = card.name ?? wallet.name.term
         number = wallet.number
         balance = wallet.balance
         currency = wallet.currency
         readAt = card.snapshot.readAt
         count = wallets.reduce(0) { $0 + $1.events.count }
+        lostRides = wallets.flatMap(\.events).filter { $0.isStationOverwritten && $0.stop.station.isEmpty }
         if let feliCa = card.snapshot.feliCa {
-            city = feliCa.currency == "JPY" ? "日本" : feliCa.currency == "HKD" ? "香港" : nil
+            city = feliCa.currency == "JPY" ? String(localized: "日本") : feliCa.currency == "HKD" ? String(localized: "香港") : nil
         } else {
-            city = wallet.homeCity.flatMap(StationDatabase.shared.cityName)
+            city = wallet.homeCity.flatMap(StationDatabase.shared.cityName).map(NameLanguage.ofApp)
         }
     }
 }
@@ -34,12 +36,12 @@ enum CardOrder: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .name: "卡名"
-        case .city: "城市"
-        case .number: "卡号"
-        case .readAt: "读取时间"
-        case .count: "记录数"
-        case .balance: "余额"
+        case .name: String(localized: "卡名")
+        case .city: String(localized: "城市")
+        case .number: String(localized: "卡号")
+        case .readAt: String(localized: "读取时间")
+        case .count: String(localized: "记录数")
+        case .balance: String(localized: "余额")
         }
     }
 
@@ -60,7 +62,8 @@ enum CardOrder: String, CaseIterable {
         case .count: order = Self.compare(a.count, b.count)
         case .balance:
             guard let x = a.balance, let y = b.balance else { return a.balance == nil && b.balance == nil ? a.readAt > b.readAt : a.balance != nil }
-            order = Self.compare(x, y)
+            // 币种不同的不比大小，各自排在一起
+            order = a.currency == b.currency ? Self.compare(x, y) : a.currency.compare(b.currency)
         }
         return order == .orderedSame ? a.readAt > b.readAt : order == (ascending ? .orderedAscending : .orderedDescending)
     }
@@ -84,6 +87,7 @@ final class CardCell: UICollectionViewListCell {
     private let number = UILabel()
     private let count = UILabel()
     private let readAt = UILabel()
+    private var leading = NSLayoutConstraint()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -111,13 +115,15 @@ final class CardCell: UICollectionViewListCell {
         contentView.addSubview(stack)
         let bottom = stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -14)
         bottom.priority = .defaultHigh
+        leading = stack.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor)
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 14),
-            stack.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
+            leading,
             stack.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
             bottom,
             separatorLayoutGuide.leadingAnchor.constraint(equalTo: stack.leadingAnchor),
         ])
+        accessories = [.multiselect()]
         isAccessibilityElement = true
         accessibilityTraits = .button
     }
@@ -125,6 +131,7 @@ final class CardCell: UICollectionViewListCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
+    static let tileMargin: CGFloat = 20
     /// 分两列时每张卡单独一块，圆角要自己给；在列表里为零，由系统决定
     var cornerRadius: CGFloat = 0 { didSet { setNeedsUpdateConfiguration() } }
 
@@ -137,19 +144,24 @@ final class CardCell: UICollectionViewListCell {
             // 不在分组列表里，系统给的底色在深色下是纯黑，与页面分不开
             if !state.isHighlighted { background.backgroundColor = .secondarySystemGroupedBackground }
         }
-        if state.isSelected, !state.isHighlighted { background.backgroundColor = .systemGray5 }
+        if state.isSelected, !state.isHighlighted {
+            // 选卡时有勾就够了
+            background.backgroundColor = state.isEditing ? .secondarySystemGroupedBackground : .systemGray5
+        }
+        // 选卡时与左边的圆圈隔开
+        leading.constant = state.isEditing ? (cornerRadius > 0 ? 12 - Self.tileMargin : 12) : 0
         backgroundConfiguration = background
     }
 
-    func show(_ card: CardSummary) {
+    func show(_ card: CardSummary, isMixed: Bool) {
         name.text = card.name
         balance.textColor = card.balance == 0 ? .secondaryLabel : .label
-        balance.text = Format.money(card.balance, currency: card.currency)
+        balance.text = Format.money(card.balance, currency: card.currency, isMixed: isMixed)
         // 没读到卡号的用与数字等宽的短横占位
         number.text = "•••• " + (card.number?.suffix(4) ?? "\u{2012}\u{2012}\u{2012}\u{2012}")
-        count.text = "\(card.count) 条"
+        count.text = String(localized: "\(card.count) 条")
         readAt.text = Format.read(card.readAt)
-        accessibilityLabel = [name.text, card.city, balance.text, card.number.map { "尾号 " + $0.suffix(4) }, count.text, readAt.text]
+        accessibilityLabel = [name.text, card.city, balance.text, card.number.map { String(localized: "尾号 \(String($0.suffix(4)))") }, count.text, readAt.text]
             .compactMap(\.self).joined(separator: ", ")
     }
 }

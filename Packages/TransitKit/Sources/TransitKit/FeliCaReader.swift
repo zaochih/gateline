@@ -6,8 +6,8 @@ import Foundation
 public protocol FeliCaChannel: Sendable {
     var identifier: Bytes { get }
     var systemCode: Bytes { get }
-    /// 服务代码按小端写
-    func hasService(_ service: Bytes) async throws -> Bool
+    /// 卡里有没有这些服务，次序与 `services` 相同。服务代码按小端写
+    func hasServices(_ services: [Bytes]) async throws -> [Bool]
     /// 免加密读一块；卡拒绝时返回 nil
     func readBlock(_ number: UInt8, service: Bytes) async throws -> Bytes?
 }
@@ -22,21 +22,40 @@ public struct FeliCaReader: Sendable {
 
     public func read(now: Date = Date()) async throws -> CardSnapshot {
         switch channel.systemCode {
-        case Self.japan: return snapshot(name: "日本交通 IC 卡", balance: try await japanBalance(), currency: "JPY", entries: try await japanHistory(), now)
+        case Self.japan:
+            let (balance, entries) = (try await japanBalance(), try await japanHistory())
+            var result = snapshot(name: "日本交通 IC 卡", brand: await japanBrand(), balance: balance, currency: "JPY", entries: entries, now)
+            result.feliCa?.gates = await japanGates()
+            return result
         case Self.octopus: return snapshot(name: "八达通", balance: try await octopusBalance(), currency: "HKD", entries: [], now)
         default: throw CardReadError.unsupportedCard
         }
     }
 
-    private func snapshot(name: String, balance: Int, currency: String, entries: [FeliCaWallet.Entry], _ now: Date) -> CardSnapshot {
+    private func snapshot(name: String, brand: String? = nil, balance: Int, currency: String, entries: [FeliCaWallet.Entry], _ now: Date) -> CardSnapshot {
         CardSnapshot(readAt: now, wallets: [], feliCa: FeliCaWallet(
-            name: name, number: channel.identifier.hex, balance: balance, currency: currency, entries: entries))
+            name: name, brand: brand, number: channel.identifier.hex, balance: balance, currency: currency, entries: entries))
     }
 
     private func balanceBlock(_ service: Bytes) async throws -> Bytes {
-        guard try await channel.hasService(service), let block = try await channel.readBlock(0, service: service), block.count >= 13
+        guard try await channel.hasServices([service]) == [true], let block = try await channel.readBlock(0, service: service), block.count >= 13
         else { throw CardReadError.unsupportedCard }
         return block
+    }
+
+    /// 各品牌独有的服务，取自 iebb/TransitICReader（BSD-3-Clause）；除 PiTaPa 外与 kormax/felica-tool 的实卡清单核对过。
+    /// 与 Suica 合一的各地联名卡也有 Suica 的服务。
+    static let brands: [(service: UInt16, key: String)] = [
+        (0x1808, "suica"), (0x1CC8, "pasmo"), (0x1A48, "icoca"), (0x2088, "kitaca"), (0x1E08, "toica"), (0x9888, "manaca"),
+        (0x1B88, "pitapa"), (0x228A, "sugoca"), (0x1FC8, "nimoca"), (0x254A, "hayakaken"), (0xBD48, "icsca"),
+    ]
+
+    /// 恰好对上一家才算。问不到不影响已读出的余额与记录。
+    private func japanBrand() async -> String? {
+        let services = Self.brands.map { [UInt8($0.service & 0xFF), UInt8($0.service >> 8)] as Bytes }
+        guard let found = try? await channel.hasServices(services), found.count == services.count else { return nil }
+        let keys = zip(Self.brands, found).filter(\.1).map(\.0.key)
+        return keys.count == 1 ? keys[0] : nil
     }
 
     private func japanBalance() async throws -> Int {
@@ -59,11 +78,22 @@ public struct FeliCaReader: Sendable {
         return entries
     }
 
+    /// 检票机另记的最近三次进出站，带时刻。现在只存原文，读不到不影响别的。
+    private func japanGates() async -> [String] {
+        var gates: [String] = []
+        for number in UInt8(0)..<3 {
+            guard let block = try? await channel.readBlock(number, service: [0x8F, 0x10]), block.count == 16 else { break }
+            if block.contains(where: { $0 != 0 }) { gates.append(block.hex) }
+        }
+        return gates
+    }
+
+    public static func entry(hex: String) -> FeliCaWallet.Entry? { Bytes(hex: hex).flatMap(entry) }
+
     /// 日期为零的是空位。
     static func entry(_ block: Bytes) -> FeliCaWallet.Entry? {
         guard block.count == 16, block[4] != 0 || block[5] != 0 else { return nil }
-        let isTopUp = [0x02, 0x07, 0x14, 0x15, 0x17, 0x1F, 0x48, 0x49].contains(block[1] & 0x7F)
-        return .init(date: date(block), amount: nil, balance: Int(block[10]) | Int(block[11]) << 8, isTopUp: isTopUp, raw: nil)
+        return .init(date: date(block), amount: nil, balance: Int(block[10]) | Int(block[11]) << 8, isTopUp: JapanRecord.topUps.contains(block[1] & 0x7F), raw: block.hex)
     }
 
     /// 年 7 位、月 4 位、日 5 位；售货机与收银台另有时 5 位、分 6 位。

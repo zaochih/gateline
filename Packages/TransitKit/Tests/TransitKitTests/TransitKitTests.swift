@@ -320,7 +320,7 @@ private struct FakeCard: CardChannel {
     }
 }
 
-@Suite struct 重庆畅通卡 {
+@Suite struct 宜居畅通卡 {
     /// 记录结构取自实卡，日期与机具号已改。
     @Test func 区分地铁公交与柜面() {
         let records = [
@@ -335,7 +335,7 @@ private struct FakeCard: CardChannel {
         let info = "0001400020200101209912310000000000000000000000000000000000000000"
         let raw = RawWallet(application: .cityUnion, balance: 0, files: [RawWallet.key(0x15): info], records: records)
         let wallet = CardDecoder(database: database).wallets(CardSnapshot(readAt: .now, wallets: [raw]))[0]
-        #expect(wallet.name == "重庆畅通卡")
+        #expect(wallet.name == "宜居畅通卡")
         #expect(wallet.issued == ChinaTime.date("20200101"))
         #expect(wallet.events.map(\.stop.kind) == ["「卡码一体」余额转移", "地铁", "地铁", "公交", "公交", "地铁", "地铁"])
         #expect(wallet.events.map(\.direction) == [nil, .exit, .entry, nil, nil, .exit, .entry])
@@ -414,7 +414,7 @@ private struct MasterFileCard: CardChannel {
     }
 }
 
-@Suite struct 重庆畅通卡站点 {
+@Suite struct 宜居畅通卡站点 {
     /// 19 文件第 02 条，时间为 yyMMddHHmmss
     private func ride(_ entry: String, _ entryTime: String, _ exit: String, _ exitTime: String) -> String {
         "022E0000" + entry + "4009" + entryTime + exit + "4107" + exitTime + "0000021C02002A0300002024010000000000000000000000"
@@ -641,10 +641,52 @@ private struct MasterFileCard: CardChannel {
             return try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [wallet])).first).events.map(\.balance)
         }
         #expect(try balances() == [700, 800, 1000, 1500, 1500, 500])
-        // 差一笔、序号断开、当前余额对不上，都不补
+        // 差一笔、序号断开，都不补
         #expect(try balances(topUp: 900) == [700, 800, nil, nil, nil, 500])
         #expect(try balances(rideSequence: 4) == [700, 800, nil, nil, nil, 500])
-        #expect(try balances(current: 600) == [nil, 800, 1000, 1500, 1500, 500])
+        // 与前面对不上，最新一笔之后仍是现在的余额
+        #expect(try balances(current: 600) == [600, 800, 1000, 1500, 1500, 500])
+    }
+
+    /// 重庆区县公交按原价写余额，实际扣的是折后价
+    @Test func 区县公交打折后的余额() throws {
+        func rides(_ acquirer: String) throws -> [Int?] {
+            // 1.60 扣 1.80 之前还有 1.80：写成 -0.20，其实是零
+            let trips: [(String, Int, String, Int, String)] = [
+                ("06", 180, "FFFFFFEC", 180, "20250612103015"), ("06", 180, "000000A0", 179, "20250611143515"),
+                ("04", 180, "00000154", 178, "20250610104512"), ("03", 0, "000000A0", 177, "20250610102712"), ("06", 180, "00000208", 176, "20250609102433"),
+            ]
+            let records = trips.flatMap { kind, amount, balance, sequence, time in
+                let hex = journey(kind: kind, terminal: "413101764514", subtype: "02", code: "0126", amount: amount, balance: 0, time: time, city: "6900")
+                return [RawRecord(sfi: 0x1E, hex: hex.prefix(42) + balance + hex.dropFirst(50).prefix(18) + acquirer + "6900FFFFFFFF" + hex.dropFirst(84)),
+                        RawRecord(sfi: 0x18, hex: fare(sequence: sequence, amount: amount, kind: "09", terminal: "413101764514", time: time))]
+            }
+            let wallet = RawWallet(application: .tUnion, balance: 0, files: [:], records: records)
+            return try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [wallet])).first).events.map(\.balance)
+        }
+        #expect(try rides("1139") == [0, 180, 360, 540, 540])
+        #expect(try rides("1165") == [-20, 160, 340, 160, 520])
+    }
+
+    /// 前面没有已知余额时，靠交易序号与第一次充值
+    @Test func 补上最早的余额() throws {
+        func balances(_ application: Application = .tUnion, current: Int, _ records: [(sequence: Int, amount: Int, kind: String)]) throws -> [Int?] {
+            let records = records.enumerated().map { index, record in
+                RawRecord(sfi: 0x18, hex: fare(sequence: record.sequence, amount: record.amount, kind: record.kind, terminal: "200011012407",
+                                               time: "202507\(20 - index)090000"))
+            }
+            let wallet = RawWallet(application: application, balance: current, files: [:], records: records)
+            return try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [wallet])).first).events.map(\.balance)
+        }
+        // 上海的消费与充值合在一起数，两个钱包都推得出
+        let shared = [(6, 300, "09"), (5, 1000, "02"), (4, 500, "09"), (3, 1000, "02")]
+        for application in [Application.tUnion, .cityUnion] {
+            #expect(try balances(application, current: 1200, shared) == [1200, 1500, 500, 1000])
+        }
+        // 各数各的
+        #expect(try balances(current: 700, [(2, 300, "09"), (1, 0, "09"), (1, 1000, "02")]) == [700, 1000, 1000])
+        // 序号断开之后的不补
+        #expect(try balances(current: 700, [(9, 300, "09"), (8, 0, "09"), (5, 200, "09"), (1, 5000, "02")]) == [700, 1000, nil, nil])
     }
 
     /// 上海写 07，厦门与重庆写 19；按时间对到各自的记录上
@@ -734,6 +776,16 @@ private struct MasterFileCard: CardChannel {
         #expect(stop.line == line)
     }
 
+    /// 线路码与终端号前两位取自实卡，其余是编的
+    @Test(arguments: [("24", "0E25", "362"), ("31", "1291", "M475"), ("24", "0E99", "M373")])
+    func 深圳公交(company: String, code: String, line: String) throws {
+        let hex = "0600000002\(company)00000002\(code)000000001F000000780000100020260601120000518002215840FFFFFFFF000000000000"
+        let wallet = RawWallet(application: .tUnion, balance: 100, records: [RawRecord(sfi: 0x1E, hex: hex)])
+        let stop = try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [wallet])).first?.events.first?.stop)
+        #expect(stop.city == "5840")
+        #expect(stop.line == line)
+    }
+
     @Test func 按省份区分() {
         let database = StationDatabase.shared
         #expect(!database.devices(inCity: "3910").isEmpty) // 福州，不是江西抚州
@@ -759,6 +811,36 @@ private struct MasterFileCard: CardChannel {
         let expected: [Application?] = [.tUnion, .cityUnion, nil]
         #expect(channels([RawWallet(application: .tUnion, balance: 600, records: records),
                           RawWallet(application: .cityUnion, balance: 600, records: records)]) == [expected, expected])
+    }
+
+    /// 行程记录只在交通联合里，另一个钱包的同一笔也要有线路。记录结构取自实卡，时间已改
+    @Test func 双钱包共用行程() throws {
+        let fare = RawRecord(sfi: 0x18, hex: "0028000320000000C80941310623211920250610074520")
+        let ride = RawRecord(sfi: 0x1E, hex: "0600004131062321190201260000690000000000C80000025820250610074520690011396900FFFFFFFF000000000000")
+        let wallets = CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [
+            RawWallet(application: .tUnion, balance: 600, records: [ride, fare]), RawWallet(application: .cityUnion, balance: 600, records: [fare])]))
+        for wallet in wallets {
+            let event = try #require(wallet.events.first)
+            #expect(event.stop.title == "126路")
+            #expect(event.chongqingArea == .county)
+            #expect(event.balance == 600)
+            #expect(event.channel == .tUnion)
+        }
+        #expect(RideStatistics([wallets], in: nil).rides == 1)
+    }
+
+    /// 上海地铁没写行程记录，进站后还充过值。记录结构取自实卡，时间已改，两个钱包都要分出进出站，配成一趟
+    @Test func 双钱包都有进出站() throws {
+        let records = ["0027000320000001900920001102520320250512103517", "00260004B0000003E80220009500104620250512102608", "00250000C8000000000920001101245420250512100512"]
+            .map { RawRecord(sfi: 0x18, hex: $0) }
+        func wallets(_ applications: [Application]) -> [Wallet] {
+            CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: applications.map { RawWallet(application: $0, balance: 800, records: records) }))
+        }
+        for wallet in wallets([.tUnion, .cityUnion]) + wallets([.cityUnion]) {
+            #expect(wallet.events.map(\.direction) == [.exit, nil, .entry])
+            #expect(wallet.events.map(\.stop.title) == ["龙阳路", "充值", "新闸路"])
+            #expect(wallet.otherEnd(of: 0) == wallet.events[2])
+        }
     }
 
     /// 只有一个钱包时，本地终端号也是按这个钱包扣的
@@ -986,6 +1068,7 @@ private struct MasterFileCard: CardChannel {
             bus("0560", amount: 180, balance: 2000, time: "20260715140713"),
         ])
         #expect(wallet.events[0].stop.title == "凯旋路电梯")
+        #expect(wallet.events[0].labeledArea == nil && wallet.events[1].labeledArea == .urban)
         #expect(wallet.transfer(of: 0)?.origin.stop.title == "560路")
     }
 
@@ -1060,11 +1143,11 @@ private struct MasterFileCard: CardChannel {
     @Test func 交通联合管理信息() throws {
         let card = try info(["15": basic, "17": "00000156" + "6900" + "6900" + "0001" + "01" + "00"])
         #expect(card.city == "6900")
-        #expect(card.kindName == "普通卡 (01)")
+        #expect(card.kindName == "普通卡" && card.kindCode == "01")
         #expect(card.isInteroperable == true)
         let closed = try info(["15": basic, "17": "00000156" + "6900" + "6900" + "0000" + "03" + "00"])
-        #expect(closed.kindName == "老人卡 (03)")
-        #expect(try info(["15": basic, "17": "00000156" + "6900" + "6900" + "0001" + "0A" + "00"]).kindName == "0A")
+        #expect(closed.kindName == "老人卡" && closed.kindCode == "03")
+        #expect(try info(["15": basic, "17": "00000156" + "6900" + "6900" + "0001" + "0A" + "00"]).kindCode == "0A")
         #expect(closed.isInteroperable == false)
     }
 
@@ -1116,5 +1199,93 @@ private struct MasterFileCard: CardChannel {
         let url = try database("CREATE TABLE other (id);")
         defer { try? FileManager.default.removeItem(at: url) }
         #expect(throws: TripReaderExport.Failure.self) { try TripReaderExport(url: url) }
+    }
+}
+
+@Suite struct 充值地点 {
+    private func topUp(_ issuer: String, _ terminal: String) throws -> Stop {
+        let files = ["15": issuer + "6900FFFFFFFF0201" + "03104920012345678901" + "2024010120341231" + "0000"]
+        let record = RawRecord(sfi: 0x18, hex: fare(amount: 3000, kind: "02", terminal: terminal, time: "20260312184543"))
+        let wallet = RawWallet(application: .tUnion, balance: 3000, files: files, records: [record])
+        let event = try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [wallet])).first?.events.first)
+        #expect(event.isTopUp)
+        return event.stop
+    }
+
+    @Test func 宜居畅通卡() throws {
+        #expect(try topUp("0165", "400011032001").title == "手机充值")
+        let station = try topUp("0165", "000006152004")
+        #expect(station == Stop(city: "6900", kind: "充值", line: "6号线", station: "冉家坝"))
+        #expect(try topUp("0165", "000001222003").station == "陈家桥")
+        #expect(try topUp("0165", "000000001023").title == "Apple 钱包充值")
+        #expect(try topUp("0139", "000000001023").title == "充值")
+    }
+
+    @Test func 交运通与别的卡() throws {
+        #expect(try topUp("0139", "999999999999").title == "手机充值")
+        #expect(try topUp("0139", "000006152004").title == "充值")
+        #expect(try topUp("0165", "999999999999").title == "充值")
+        #expect(try topUp("0365", "400011032001").title == "充值")
+    }
+}
+
+@Suite struct 只在1A里的车站 {
+    private func marks(_ journeys: [String], amounts: (Int, Int) = (0, 300)) throws -> [Bool] {
+        let records = [(6, "413199000002", amounts.1, "20260812120109"), (5, "413199000001", amounts.0, "20260812113611")].map {
+            RawRecord(sfi: 0x18, hex: fare(sequence: $0.0, amount: $0.2, kind: "09", terminal: $0.1, time: $0.3))
+        } + journeys.map { RawRecord(sfi: 0x1E, hex: journey(code: "0316", time: $0, city: "6900")) }
+        let wallet = RawWallet(application: .tUnion, balance: 700, records: records)
+        return try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [wallet])).first?.events).map(\.isStationOverwritten)
+    }
+
+    @Test func 七十二小时内提醒() throws {
+        // 之后又坐了公交，仍要提醒
+        let records = [RawRecord(sfi: 0x18, hex: fare(sequence: 7, amount: 200, kind: "09", terminal: "413199000003", time: "20260812180000")),
+                       RawRecord(sfi: 0x1E, hex: journey(code: "0316", time: "20260812180000", city: "6900")),
+                       RawRecord(sfi: 0x1E, hex: journey(code: "0316", time: "20260801080000", city: "6900")),
+                       RawRecord(sfi: 0x18, hex: fare(sequence: 6, amount: 300, kind: "09", terminal: "413199000002", time: "20260812120109")),
+                       RawRecord(sfi: 0x18, hex: fare(sequence: 5, amount: 0, kind: "09", terminal: "413199000001", time: "20260812113611"))]
+        let wallet = try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [RawWallet(application: .tUnion, balance: 700, records: records)])).first)
+        #expect(wallet.events.first?.isStationOverwritten == false)
+        #expect(wallet.overwrittenRide(now: ChinaTime.date("20260815120000")!)?.terminal == "413199000002")
+        #expect(wallet.overwrittenRide(now: ChinaTime.date("20260815120200")!) == nil)
+    }
+
+    @Test func 闸机没写行程记录() throws {
+        #expect(try marks([]) == [true, true])
+        #expect(try marks(["20260801080000"]) == [true, true, false])
+        // 行程记录都比它新，可能只是被轮换掉了
+        #expect(try marks(["20260901080000"]) == [false, false, false])
+        // 不像地铁
+        #expect(try marks([], amounts: (100, 300)) == [false, false])
+    }
+}
+
+@Suite struct 北京公交 {
+    private func events(_ agency: String, _ stops: [String], kind: String = "03") throws -> [Event] {
+        let records = stops.enumerated().map { index, code in
+            let hex = journey(kind: kind, subtype: "02", code: code, time: "2026062808430\(index)", city: "1000")
+            return RawRecord(sfi: 0x1E, hex: hex.prefix(68) + agency + hex.dropFirst(76))
+        }
+        return try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [RawWallet(application: .tUnion, balance: 100, records: records)])).first?.events)
+    }
+
+    /// 线路与站序取自实卡
+    @Test func 站序() throws {
+        let event = try events("11011000", ["0176000E0001"])[0]
+        #expect(event.stop.title == "374路")
+        #expect(event.stopNumber == 14)
+        #expect(event.isOnBoard && event.direction == .entry)
+        #expect(try events("11011000", ["01760014000100"], kind: "04")[0].stopNumber == 20)
+        #expect(try events("11011000", ["01760000000100"])[0].stopNumber == nil)
+        #expect(try events("00000000", ["0176000E0001"])[0].stopNumber == nil)
+        #expect(try events("11011000", ["04430001"])[0].isOnBoard == false) // BRT 在站台刷
+    }
+
+    @Test func 机构() throws {
+        let database = StationDatabase.shared
+        #expect(try events("11011000", ["0176000E0001"])[0].agency.flatMap(database.agencyName) == "北京公交")
+        #expect(database.agencyName("01011000FFFFFFFF") == "北京地铁")
+        #expect(database.agencyName("0000000000000000") == nil)
     }
 }

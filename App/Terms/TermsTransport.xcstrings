@@ -1,0 +1,348 @@
+{
+  "sourceLanguage" : "zh-Hans",
+  "strings" : {
+    "BRT" : {
+      "comment" : "快速公交\n用在：卡片页、新卡、行程列表、记录详情、统计（StationDatabase.swift、Data 里的 10 份表）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BRT"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BRT"
+          }
+        }
+      }
+    },
+    "公交" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（Decoder.swift、JapanDecoder.swift、RideStatistics.swift、StationDatabase.swift、Data 里的 58 份表）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "巴士"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bus"
+          }
+        }
+      }
+    },
+    "公共交通" : {
+      "comment" : "看不出是地铁还是公交时用\n用在：卡片页、新卡、行程列表、记录详情、统计（Decoder.swift、RideStatistics.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大眾運輸"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public Transit"
+          }
+        }
+      }
+    },
+    "出租车" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（RideStatistics.swift、Data/stations/Shanghai/cu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計程車"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taxi"
+          }
+        }
+      }
+    },
+    "单轨" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（Data/stations/Chongqing/metro-tu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "單軌"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monorail"
+          }
+        }
+      }
+    },
+    "地铁" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（Decoder.swift、RideStatistics.swift、StationDatabase.swift、Data 里的 58 份表）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地鐵"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metro"
+          }
+        }
+      }
+    },
+    "城际" : {
+      "comment" : "城际铁路\n用在：卡片页、新卡、行程列表、记录详情、统计（StationDatabase.swift、Data 里的 5 份表）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "城際"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intercity Rail"
+          }
+        }
+      }
+    },
+    "定制公交" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（Decoder.swift、StationDatabase.swift、Data/stations/Shanghai/cu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "定製巴士"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customized Bus"
+          }
+        }
+      }
+    },
+    "快轨" : {
+      "comment" : "市域快速轨道交通\n用在：卡片页、新卡、行程列表、记录详情、统计（Data/stations/Liaoning/Dalian/metro-tu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快軌"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapid Rail"
+          }
+        }
+      }
+    },
+    "扶梯" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（Decoder.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扶梯"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escalator"
+          }
+        }
+      }
+    },
+    "有轨电车" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（StationDatabase.swift、Data 里的 10 份表）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有軌電車"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tram"
+          }
+        }
+      }
+    },
+    "电梯" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（Decoder.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電梯"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevator"
+          }
+        }
+      }
+    },
+    "磁浮" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（StationDatabase.swift、Data 里的 4 份表）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "磁浮"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maglev"
+          }
+        }
+      }
+    },
+    "索道" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（Decoder.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "纜車"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cableway"
+          }
+        }
+      }
+    },
+    "自行车" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（RideStatistics.swift、Data/stations/Jiangsu/Nanjing/bike-tu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自行車"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bicycle"
+          }
+        }
+      }
+    },
+    "轮渡" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（RideStatistics.swift、Data 里的 4 份表）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "渡輪"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferry"
+          }
+        }
+      }
+    },
+    "轻轨" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（Data/stations/Jilin/Changchun/metro-tu.csv、Data/stations/Tianjin/metro-tu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輕軌"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light Rail"
+          }
+        }
+      }
+    },
+    "铁路" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（JapanDecoder.swift、StationDatabase.swift、Data 里的 4 份表）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鐵路"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Railway"
+          }
+        }
+      }
+    },
+    "高速公路" : {
+      "comment" : "用在：卡片页、新卡、行程列表、记录详情、统计（Data/stations/Shanghai/cu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高速公路"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expressway"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

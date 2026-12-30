@@ -26,7 +26,19 @@ extension Array where Element == UInt8 {
         self = bytes
     }
 
-    public var hex: String { map { String(format: "%02X", $0) }.joined() }
+    /// 解析一张卡要转几千次，不用 `String(format:)`，它慢几十倍
+    public var hex: String {
+        String(unsafeUninitializedCapacity: count * 2) { buffer in
+            func digit(_ nibble: UInt8) -> UInt8 { nibble < 10 ? 0x30 + nibble : 0x41 + nibble - 10 }
+            var index = 0
+            for byte in self {
+                buffer[index] = digit(byte >> 4)
+                buffer[index + 1] = digit(byte & 15)
+                index += 2
+            }
+            return index
+        }
+    }
 
     /// 越界返回 nil。
     func slice(_ range: Range<Int>) -> Bytes? {

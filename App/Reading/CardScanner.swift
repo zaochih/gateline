@@ -1,6 +1,6 @@
 import CoreNFC
-import Foundation
 import TransitKit
+import UIKit
 
 private struct ISO7816Channel: CardChannel, @unchecked Sendable {
     let tag: any NFCISO7816Tag
@@ -18,8 +18,8 @@ private struct FeliCaTagChannel: FeliCaChannel, @unchecked Sendable {
     var identifier: Bytes { Bytes(tag.currentIDm) }
     var systemCode: Bytes { Bytes(tag.currentSystemCode) }
 
-    func hasService(_ service: Bytes) async throws -> Bool {
-        try await tag.requestService(nodeCodeList: [Data(service)]).first.map { $0 != Data([0xFF, 0xFF]) } ?? false
+    func hasServices(_ services: [Bytes]) async throws -> [Bool] {
+        try await tag.requestService(nodeCodeList: services.map { Data($0) }).map { $0 != Data([0xFF, 0xFF]) }
     }
 
     func readBlock(_ number: UInt8, service: Bytes) async throws -> Bytes? {
@@ -35,6 +35,8 @@ private struct FeliCaTagChannel: FeliCaChannel, @unchecked Sendable {
 @MainActor
 final class CardScanner: NSObject {
     static var isAvailable: Bool { NFCTagReaderSession.readingAvailable }
+    /// 只有 iPhone 有 NFC，别的设备不出现读卡
+    static var isPhone: Bool { UIDevice.current.userInterfaceIdiom == .phone }
 
     private var session: NFCTagReaderSession?
     private var waiting: CheckedContinuation<NFCTag, any Error>?
@@ -51,14 +53,14 @@ final class CardScanner: NSObject {
     func scan(isUnfolded: Bool) async throws -> CardSnapshot? {
         guard session == nil, let session = NFCTagReaderSession(pollingOption: [.iso14443, .iso18092], delegate: self, queue: .main)
         else { throw NFCReaderError(.readerErrorUnsupportedFeature) }
-        let spot = isUnfolded ? "iPhone 背面摄像头那一角" : "iPhone 顶部"
+        let spot = isUnfolded ? String(localized: "iPhone 背面摄像头那一角") : String(localized: "iPhone 顶部")
         self.session = session
         isCanceled = false
         // 没感应到卡时系统不会回调，只能计时
         let reminder = Task { [weak self] in
             try await Task.sleep(for: .seconds(10))
             guard let self, session === self.session, waiting != nil else { return }
-            session.alertMessage = "尚未感应到交通卡\n请将卡片贴紧 \(spot)"
+            session.alertMessage = String(localized: "尚未感应到交通卡\n请将卡片贴紧 \(spot)")
         }
         defer {
             reminder.cancel()
@@ -67,17 +69,17 @@ final class CardScanner: NSObject {
         do {
             let tag = try await withCheckedThrowingContinuation { continuation in
                 waiting = continuation
-                session.alertMessage = """
+                session.alertMessage = String(localized: """
                     将交通卡贴近 \(spot)
 
                     若要读取另一台 iPhone 上的 Apple Pay 交通卡，请先在“钱包”App 中选择该卡，轻点右上角的“更多”按钮，再轻点“卡片详细信息”，然后打开“服务模式”。
-                    """
+                    """)
                 session.begin()
             }
             try await session.connect(to: tag)
-            session.alertMessage = readsEverything ? "正在读取全部文件，请勿移动" : "正在读取，请勿移动"
+            session.alertMessage = readsEverything ? String(localized: "正在读取全部文件，请勿移动") : String(localized: "正在读取，请勿移动")
             let snapshot = try await read(tag)
-            session.alertMessage = "读取完成"
+            session.alertMessage = String(localized: "读取完成")
             session.invalidate()
             return snapshot
         } catch {
@@ -100,11 +102,11 @@ final class CardScanner: NSObject {
     }
 
     static func message(for error: any Error, spot: String) -> String {
-        if error as? CardReadError == .unsupportedCard { return "这张卡里没有可识别的交通卡数据" }
+        if error as? CardReadError == .unsupportedCard { return String(localized: "这张卡里没有可识别的交通卡数据") }
         return switch (error as? NFCReaderError)?.code {
-        case .readerErrorUnsupportedFeature, .readerErrorRadioDisabled: "此设备不能读卡"
+        case .readerErrorUnsupportedFeature, .readerErrorRadioDisabled: String(localized: "此设备不能读卡")
         // 没开服务模式的 Apple Pay 交通卡读到一半会断开
-        default: "读取中断，请重试\n请让卡片紧贴 \(spot)，直到读取完成。Apple Pay 交通卡需要先打开“服务模式”。"
+        default: String(localized: "读取中断，请重试\n请让卡片紧贴 \(spot)，直到读取完成。Apple Pay 交通卡需要先打开“服务模式”。")
         }
     }
 }

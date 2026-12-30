@@ -4,9 +4,9 @@ import UIKit
 /// 本月累计与各档折扣。
 final class MonthlyTotalViewController: RowsViewController {
     init(_ total: MonthlyTotal) {
-        super.init(title: total.discount.name, sections: [
-            (nil, [Row(title: "本月累计", content: { TierView(total) })]),
-            (nil, [Row(title: "优惠政策核对日期", value: total.discount.checked)]),
+        super.init(title: NameLanguage.ofApp(total.discount.name), sections: [
+            (nil, [Row(title: String(localized: "本月累计"), content: { TierView(total) })]),
+            (nil, [Row(title: String(localized: "优惠政策核对日期"), value: total.discount.checked)]),
         ], leading: 1)
         navigationItem.largeTitleDisplayMode = .never
     }
@@ -36,9 +36,9 @@ private final class TierView: UIView {
     private func arrange() {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let isLarge = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
-        let figures = UIStackView(arrangedSubviews: [Self.figure("本月累计", Format.total(total), .leading)])
+        let figures = UIStackView(arrangedSubviews: [Self.figure(String(localized: "本月累计"), Format.total(total), .leading)])
         // 记录不全就不知道到了哪一档
-        if total.isComplete { figures.addArrangedSubview(Self.figure("下次乘车", Format.discount(total.tier.percent), isLarge ? .leading : .trailing)) }
+        if total.isComplete { figures.addArrangedSubview(Self.figure(String(localized: "下次乘车"), Format.discount(total.tier.percent), isLarge ? .leading : .trailing)) }
         figures.axis = isLarge ? .vertical : .horizontal
         figures.distribution = isLarge ? .fill : .equalSpacing
         figures.spacing = 12
@@ -61,7 +61,7 @@ private final class TierView: UIView {
             step.distribution = isLarge ? .equalSpacing : .fill
             step.spacing = 6
             step.isAccessibilityElement = true
-            step.accessibilityLabel = "满 \(from.text ?? "") \(name.text ?? "")"
+            step.accessibilityLabel = Format.tier(from: tiers[index].from, tiers[index].percent)
             if isCurrent { step.accessibilityTraits = .selected }
             return step
         })

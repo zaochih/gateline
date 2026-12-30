@@ -1,0 +1,150 @@
+{
+  "sourceLanguage" : "zh-Hans",
+  "strings" : {
+    "交通联合" : {
+      "comment" : "全国通用的交通卡标准，China T-Union\n用在：首页、卡片页、新卡、卡片信息、记录详情、统计（Snapshot.swift、StationDatabase.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交通聯合"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "China T-Union"
+          }
+        }
+      }
+    },
+    "军人卡" : {
+      "comment" : "用在：卡片信息（Snapshot.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "軍人卡"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Military Card"
+          }
+        }
+      }
+    },
+    "城市一卡通" : {
+      "comment" : "住建部的城市通用卡标准，China City Union\n用在：首页、卡片页、新卡、卡片信息、记录详情、统计（Snapshot.swift、StationDatabase.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "城市一卡通"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "China City Union"
+          }
+        }
+      }
+    },
+    "学生卡" : {
+      "comment" : "用在：卡片信息（Snapshot.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "學生卡"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Student Card"
+          }
+        }
+      }
+    },
+    "日本交通 IC 卡" : {
+      "comment" : "用在：首页、卡片页、新卡、卡片信息、记录详情、统计（FeliCaReader.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日本交通 IC 卡"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japan Transit IC Card"
+          }
+        }
+      }
+    },
+    "普通卡" : {
+      "comment" : "用在：卡片信息（Snapshot.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "普通卡"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regular Card"
+          }
+        }
+      }
+    },
+    "测试卡" : {
+      "comment" : "用在：卡片信息（Snapshot.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "測試卡"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test Card"
+          }
+        }
+      }
+    },
+    "老人卡" : {
+      "comment" : "用在：卡片信息（Snapshot.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "敬老卡"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senior Card"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

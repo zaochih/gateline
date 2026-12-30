@@ -1,6 +1,7 @@
+import TransitKit
 import UIKit
 
-/// 「卡片」标签。平时是一层层打开的页面；iPhone Duo 展开横放时同「通讯录」，左边一直是列表，右边是打开的卡。
+/// 「卡片」标签。平时是一层层打开的页面；iPad、Mac 与横放展开的 iPhone Duo 同「通讯录」，左边一直是列表，右边是打开的卡。
 final class CardsPaneViewController: UIViewController {
     let list: CardsViewController
     private let store: CardStore
@@ -35,18 +36,27 @@ final class CardsPaneViewController: UIViewController {
         NotificationCenter.default.addObserver(self, selector: #selector(cardsDidChange), name: CardStore.didChange, object: store)
     }
 
-    @objc private func cardsDidChange() { view.setNeedsLayout() }
+    @objc private func cardsDidChange() {
+        view.setNeedsLayout()
+        // 停在别的标签时同步来了第一张卡，要换成两栏。趁空闲先排好，切过来才不停一下
+        guard view.window == nil else { return }
+        RunLoop.main.perform(inModes: [.default]) { [weak self] in
+            MainActor.assumeIsolated { self?.view.layoutIfNeeded() }
+        }
+    }
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
-        let wide = view.fitsColumns && view.bounds.height > 500 && !store.cards.isEmpty
+        let isPhone = CardScanner.isPhone
+        let wide = (isPhone ? view.fitsColumns && view.bounds.height > 500 : view.bounds.width >= 700) && !store.cards.isEmpty
         if wide != isWide {
             isWide = wide
             arrange()
         }
         guard isWide else { return main.view.frame = view.bounds }
-        // 分界对着折痕
-        let (left, right) = view.bounds.divided(atDistance: view.bounds.midX.rounded(), from: .minXEdge)
+        // iPhone Duo 的分界对着折痕；iPad 与 Mac 的列表窄些，记录占得宽
+        let edge = isPhone ? view.bounds.midX : min(max(view.bounds.width * 0.38, 320), 400)
+        let (left, right) = view.bounds.divided(atDistance: edge.rounded(), from: .minXEdge)
         (main.view.frame, detail.view.frame) = (left, right)
     }
 

@@ -1,33 +1,37 @@
 import TransitKit
 import UIKit
 
-/// 首页：存过的卡，置顶的单独一组，按城市排序时一城一组，底部是读卡按钮。
-final class CardsViewController: UIViewController, UICollectionViewDelegate {
+/// 首页：存过的卡，置顶的单独一组，按城市排序时一城一组，iPhone 上底部是读卡按钮。
+final class CardsViewController: UIViewController, UICollectionViewDelegate, UIGestureRecognizerDelegate {
     private enum Section: Hashable {
-        case pinned, all, city(String?)
+        case hint, pinned, all, city(String?)
 
         var title: String {
             switch self {
-            case .pinned: "置顶"
-            case .all: ""
-            case let .city(name): name ?? "其他"
+            case .pinned: String(localized: "置顶")
+            case .hint, .all: ""
+            case let .city(name): name ?? String(localized: "其他")
             }
         }
     }
 
     /// 置顶与否算两个条目：换组时旧行收起、新行出现。只移动的话，左滑还没收回的那一行会飞错地方。
     private struct Item: Hashable {
-        var id: String
-        var isPinned: Bool
+        /// 提示那一条没有
+        var id: String?
+        var isPinned = false
+        var hint: LimitedParsingHint?
     }
 
     private let store: CardStore
-    private var decoder = CardDecoder()
     private let scanner = CardScanner()
     /// iPhone Duo 是否展开，展开后贴卡的位置不同
     private var isUnfolded = false { didSet { hint?.isUnfolded = isUnfolded } }
     private weak var hint: PlacementHintView?
-    private lazy var scanButton = UIButton(configuration: Self.scanConfiguration, primaryAction: UIAction { [weak self] _ in self?.scan() })
+    /// iPad 与 Mac 没有 NFC，不显示
+    private lazy var scanButton = UIButton(configuration: Self.configuration(String(localized: "读卡"), "wave.3.right"), primaryAction: UIAction { [weak self] _ in self?.scan() })
+    /// 选卡时顶替读卡按钮
+    private lazy var exportButton = UIButton(configuration: Self.configuration(String(localized: "导出"), "square.and.arrow.up"), primaryAction: UIAction { [weak self] _ in self?.export() })
     private var collectionView: UICollectionView!
     private var dataSource: UICollectionViewDiffableDataSource<Section, Item>!
     /// 够宽时卡片排成两列。没有左滑，长按菜单里都有
@@ -36,18 +40,22 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
     private var wasAtTop = true
     /// 只在卡片变动后重算
     private var summaries: [String: (card: SavedCard, summary: CardSummary)] = [:]
-    private lazy var orderButton: UIBarButtonItem = {
-        let button = UIBarButtonItem(image: UIImage(systemName: "arrow.up.arrow.down"), menu: UIMenu(children: [
-            UIDeferredMenuElement.uncached { [weak self] completion in completion(self?.orderMenu() ?? []) },
+    private lazy var moreButton: UIBarButtonItem = {
+        let button = UIBarButtonItem(image: UIImage(systemName: "ellipsis"), menu: UIMenu(children: [
+            UIDeferredMenuElement.uncached { [weak self] completion in
+                guard let self else { return completion([]) }
+                let select = UIAction(title: String(localized: "选择"), image: UIImage(systemName: "checkmark.circle")) { [weak self] _ in self?.setEditing(true, animated: true) }
+                completion([UIMenu(options: .displayInline, children: [select])] + orderMenu())
+            },
         ]))
-        button.accessibilityLabel = "排序"
+        button.accessibilityLabel = String(localized: "更多")
         return button
     }()
 
     init(store: CardStore) {
         self.store = store
         super.init(nibName: nil, bundle: nil)
-        title = "卡片"
+        title = String(localized: "卡片")
     }
 
     @available(*, unavailable)
@@ -62,21 +70,33 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
         collectionView.backgroundColor = .clear
         collectionView.alwaysBounceVertical = true
         collectionView.delegate = self
+        collectionView.allowsMultipleSelectionDuringEditing = true
         collectionView.softenEdges()
         view.addSubview(collectionView)
+        // 列表自己的按下要等它分清是不是滚动，太晚
+        let press = UILongPressGestureRecognizer(target: self, action: #selector(pressed))
+        press.minimumPressDuration = 0.03
+        press.allowableMovement = 4
+        press.cancelsTouchesInView = false
+        press.delegate = self
+        collectionView.addGestureRecognizer(press)
 
+        let hint = UICollectionView.CellRegistration<LimitedParsingCell, LimitedParsingHint> { cell, _, hint in cell.show(hint) }
         let cell = UICollectionView.CellRegistration<CardCell, Item> { [unowned self] cell, _, item in
-            if let summary = summaries[item.id]?.summary { cell.show(summary) }
+            if let summary = item.id.flatMap({ summaries[$0] })?.summary { cell.show(summary, isMixed: Format.isMixed(summaries.values.map(\.summary.currency))) }
         }
         // 分两列时不是列表，圆角底和边距要自己给
         let tile = UICollectionView.CellRegistration<CardCell, Item> { [unowned self] cell, _, item in
-            if let summary = summaries[item.id]?.summary { cell.show(summary) }
-            cell.contentView.directionalLayoutMargins = .init(top: 0, leading: 20, bottom: 0, trailing: 20)
+            if let summary = item.id.flatMap({ summaries[$0] })?.summary { cell.show(summary, isMixed: Format.isMixed(summaries.values.map(\.summary.currency))) }
+            let margins = NSDirectionalEdgeInsets(top: 0, leading: CardCell.tileMargin, bottom: 0, trailing: CardCell.tileMargin)
+            cell.directionalLayoutMargins = margins // 勾选圈按这个留边
+            cell.contentView.directionalLayoutMargins = margins
             // 与系统列表的圆角一致
             cell.cornerRadius = if #available(iOS 26, *) { 26 } else { 10 }
         }
         dataSource = .init(collectionView: collectionView) { [unowned self] collectionView, indexPath, item in
-            collectionView.dequeueConfiguredReusableCell(using: isGrid ? tile : cell, for: indexPath, item: item)
+            if let value = item.hint { return collectionView.dequeueConfiguredReusableCell(using: hint, for: indexPath, item: value) }
+            return collectionView.dequeueConfiguredReusableCell(using: isGrid ? tile : cell, for: indexPath, item: item)
         }
         let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(elementKind: UICollectionView.elementKindSectionHeader) { [unowned self] view, _, indexPath in
             var content = UIListContentConfiguration.header()
@@ -87,24 +107,26 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
             collectionView.dequeueConfiguredReusableSupplementary(using: header, for: indexPath)
         }
 
-        scanButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(scanButton)
-        NSLayoutConstraint.activate([
-            scanButton.centerXAnchor.constraint(equalTo: view.layoutMarginsGuide.centerXAnchor),
-            scanButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12),
-        ])
-        // 列表滚到按钮下面时渐隐
-        if #available(iOS 26, *) {
-            let edge = UIScrollEdgeElementContainerInteraction()
-            edge.scrollView = collectionView
-            edge.edge = .bottom
-            scanButton.addInteraction(edge)
+        for button in [scanButton, exportButton] {
+            button.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(button)
+            NSLayoutConstraint.activate([
+                button.centerXAnchor.constraint(equalTo: view.layoutMarginsGuide.centerXAnchor),
+                button.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12),
+            ])
+            // 列表滚到按钮下面时渐隐
+            if #available(iOS 26, *) {
+                let edge = UIScrollEdgeElementContainerInteraction()
+                edge.scrollView = collectionView
+                edge.edge = .bottom
+                button.addInteraction(edge)
+            }
         }
+        exportButton.isHidden = true
+        scanButton.isHidden = !CardScanner.isPhone
 
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: CardStore.didChange, object: store)
-        #if ONLINE_DATA
-        NotificationCenter.default.addObserver(self, selector: #selector(dataDidChange), name: DataUpdater.didInstall, object: nil)
-        #endif
+        NotificationCenter.default.addObserver(self, selector: #selector(reload), name: LimitedParsingHint.didDismiss, object: nil)
         if #available(iOS 27.1, *) {
             view.addInteraction(UIHingeInteraction { [weak self] _, update in
                 self?.isUnfolded = update.hinge.map { $0.status == .partiallyOpen || $0.status == .fullyOpen } ?? false
@@ -113,28 +135,25 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
         reload()
     }
 
-    #if ONLINE_DATA
-    /// 换了站点数据，全部重算
-    @objc private func dataDidChange() {
-        decoder = CardDecoder()
-        summaries = [:]
-        reload()
-    }
-    #endif
-
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        reload() // 「今天」「昨天」会过期
+        // 「今天」「昨天」会过期，城市名随站名的语言变。都没变就不重画，切换标签才不卡
+        let now = (ChinaTime.calendar.startOfDay(for: .now), NameLanguage.current)
+        if let drawn, drawn == now { return }
+        drawn = now
+        reload()
     }
+    private var drawn: (Date, NameLanguage)?
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        warmUp()
         #if DEBUG
         _ = demoOnce
         #endif
         if store.failedFiles > 0, !didReportFailures {
             didReportFailures = true
-            present(error: "\(store.failedFiles) 个文件无法读取，未作改动", title: "有卡片没能打开")
+            present(error: String(localized: "\(store.failedFiles) 个文件无法读取，未作改动"), title: String(localized: "有卡片没能打开"))
         }
     }
     private var didReportFailures = false
@@ -149,8 +168,11 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
         if isGrid != view.fitsColumns {
             isGrid.toggle()
             collectionView.setCollectionViewLayout(layout(), animated: false)
+            let picked = isEditing ? (collectionView.indexPathsForSelectedItems ?? []).compactMap(dataSource.itemIdentifier) : []
             dataSource.applySnapshotUsingReloadData(dataSource.snapshot())
             highlight()
+            // 重新载入会丢掉勾选
+            for path in picked.compactMap(dataSource.indexPath) { collectionView.selectItem(at: path, animated: false, scrollPosition: []) }
             if wasAtTop {
                 collectionView.layoutIfNeeded()
                 collectionView.contentOffset.y = -collectionView.adjustedContentInset.top
@@ -161,23 +183,23 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
         collectionView.verticalScrollIndicatorInsets.bottom = bottom
     }
 
-    /// 读卡按钮连同上下间距的高度
-    var buttonClearance: CGFloat { scanButton.bounds.height + 24 }
+    /// 底部按钮连同上下间距的高度，没有按钮时为零
+    var buttonClearance: CGFloat { CardScanner.isPhone || isEditing ? exportButton.bounds.height + 24 : 0 }
 
     // MARK: 置顶与排序
 
     private func isPinned(_ id: String) -> Bool { store.card(id)?.isPinned ?? false }
 
     private func pinTitle(_ id: String) -> (String, UIImage?) {
-        isPinned(id) ? ("取消置顶", UIImage(systemName: "pin.slash")) : ("置顶", UIImage(systemName: "pin"))
+        isPinned(id) ? (String(localized: "取消置顶"), UIImage(systemName: "pin.slash")) : (String(localized: "置顶"), UIImage(systemName: "pin"))
     }
 
     private func rename(_ id: String) {
-        rename(id, placeholder: store.card(id).flatMap { decoder.wallets($0.snapshot).first?.name }, in: store)
+        rename(id, placeholder: store.card(id).flatMap { store.wallets($0).first?.name.term }, in: store)
     }
 
     private func togglePin(_ id: String) {
-        do { try store.setPinned(id, !isPinned(id)) } catch { present(error: error.localizedDescription, title: "没能保存") }
+        do { try store.setPinned(id, !isPinned(id)) } catch { present(error: error.localizedDescription, title: String(localized: "没能保存")) }
     }
 
     private func orderMenu() -> [UIMenuElement] {
@@ -187,7 +209,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
                 self?.reload()
             }
         }
-        let directions = [("升序", "arrow.up", true), ("降序", "arrow.down", false)].map { title, image, ascending in
+        let directions = [(String(localized: "升序"), "arrow.up", true), (String(localized: "降序"), "arrow.down", false)].map { title, image, ascending in
             UIAction(title: title, image: UIImage(systemName: image), state: CardOrder.isAscending == ascending ? .on : .off) { [weak self] _ in
                 CardOrder.isAscending = ascending
                 self?.reload()
@@ -196,14 +218,96 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
         return [orders, directions].map { UIMenu(options: [.displayInline, .singleSelection], children: $0) }
     }
 
+    // MARK: 选几张导出
+
+    private lazy var doneButton = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { [weak self] _ in self?.setEditing(false, animated: true) })
+    private lazy var allButton = UIBarButtonItem(primaryAction: UIAction { [weak self] _ in self?.toggleAll() })
+
+    private var cardPaths: [IndexPath] { dataSource.snapshot().itemIdentifiers.filter { $0.id != nil }.compactMap(dataSource.indexPath) }
+    private var chosen: [SavedCard] {
+        (collectionView.indexPathsForSelectedItems ?? []).sorted().compactMap { dataSource.itemIdentifier(for: $0)?.id.flatMap(store.card) }
+    }
+
+    override func setEditing(_ editing: Bool, animated: Bool) {
+        super.setEditing(editing, animated: animated)
+        for path in collectionView.indexPathsForSelectedItems ?? [] { collectionView.deselectItem(at: path, animated: false) }
+        collectionView.isEditing = editing
+        highlight()
+        updateBar()
+        swapButtons(animated: animated)
+        view.setNeedsLayout() // 列表底下留的空
+    }
+
+    private func toggleAll() {
+        let isAll = chosen.count == cardPaths.count
+        for path in cardPaths {
+            if isAll { collectionView.deselectItem(at: path, animated: false) } else { collectionView.selectItem(at: path, animated: false, scrollPosition: []) }
+        }
+        updateBar()
+    }
+
+    private func updateBar() {
+        let count = isEditing ? chosen.count : 0
+        navigationItem.rightBarButtonItem = isEditing ? doneButton : store.cards.count > 1 ? moreButton : nil
+        navigationItem.leftBarButtonItem = isEditing ? allButton : nil
+        allButton.title = count > 0 && count == cardPaths.count ? String(localized: "取消全选") : String(localized: "全选")
+        let canExport = count > 0
+        guard exportButton.isEnabled != canExport else { return }
+        let change = { [exportButton] in
+            exportButton.isEnabled = canExport
+            exportButton.layoutIfNeeded()
+        }
+        // 露着的时候才过渡颜色
+        if isEditing, view.window != nil, !exportButton.isHidden {
+            UIView.animate(springDuration: 0.3, bounce: 0, options: [.beginFromCurrentState, .allowUserInteraction], animations: change)
+        } else {
+            change()
+        }
+    }
+
+    /// 旧的缩下去，新的弹出来
+    private func swapButtons(animated: Bool) {
+        let (new, old) = isEditing ? (exportButton, scanButton) : (scanButton, exportButton)
+        let small = CGAffineTransform(scaleX: 0.7, y: 0.7)
+        if new.isHidden, isEditing || CardScanner.isPhone { (new.alpha, new.transform, new.isHidden) = (0, small, false) }
+        old.isUserInteractionEnabled = false
+        new.isUserInteractionEnabled = true
+        let hide = {
+            old.alpha = 0
+            old.transform = small
+        }
+        let show = {
+            new.alpha = 1
+            new.transform = .identity
+        }
+        let finish = { [weak self] (_: Bool) in
+            // 中途又切回来的，留给后一次收尾
+            guard let self else { return }
+            (isEditing ? scanButton : exportButton).isHidden = true
+        }
+        guard animated, view.window != nil, !UIAccessibility.isReduceMotionEnabled else {
+            hide()
+            show()
+            return finish(true)
+        }
+        UIView.animate(springDuration: 0.3, bounce: 0, options: .beginFromCurrentState, animations: hide)
+        UIView.animate(springDuration: 0.5, bounce: 0.4, options: [.beginFromCurrentState, .allowUserInteraction], animations: show, completion: finish)
+    }
+
+    private func export() {
+        CardExporter.share(chosen, from: self, source: { $0.sourceView = exportButton }) { [weak self] done in
+            if done { self?.setEditing(false, animated: true) }
+        }
+    }
+
     // MARK: 读卡
 
-    private static var scanConfiguration: UIButton.Configuration {
+    private static func configuration(_ title: String, _ image: String) -> UIButton.Configuration {
         var configuration = if #available(iOS 26, *) { UIButton.Configuration.prominentGlass() } else { UIButton.Configuration.filled() }
-        configuration.title = "读卡"
+        configuration.title = title
         configuration.baseBackgroundColor = .accentFill
         configuration.baseForegroundColor = .white
-        configuration.image = UIImage(systemName: "wave.3.right")
+        configuration.image = UIImage(systemName: image)
         configuration.imagePadding = 6
         configuration.preferredSymbolConfigurationForImage = .init(textStyle: .subheadline)
         configuration.contentInsets = .init(top: 11, leading: 22, bottom: 11, trailing: 22)
@@ -212,7 +316,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
     }
 
     private func scan() {
-        guard CardScanner.isAvailable else { return present(error: "此设备不支持 NFC 读卡", title: "不能读卡") }
+        guard CardScanner.isAvailable else { return present(error: String(localized: "此设备不支持 NFC 读卡"), title: String(localized: "不能读卡")) }
         scanButton.isEnabled = false
         let hint = view.window.map { PlacementHintView.show(in: $0, isUnfolded: isUnfolded) }
         hint?.dismissWithPanel()
@@ -234,7 +338,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
             return
         }
         let seen = store.match(snapshot).map { CardViewController.newest($0.snapshot) } ?? [:]
-        do { open(try store.add(snapshot).id, seen: seen) } catch { present(error: error.localizedDescription, title: "没能保存") }
+        do { open(try store.add(snapshot).id, seen: seen) } catch { present(error: error.localizedDescription, title: String(localized: "没能保存")) }
     }
 
     #if DEBUG
@@ -246,7 +350,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
         guard let card = store.cards.first, arguments.contains("-DemoRead") || arguments.contains("-DemoReread") || arguments.contains("-DemoNew") else { return }
         if arguments.contains("-DemoRead") { try? store.delete(card.id) }
         // 当作最新三条是刚读到的
-        if arguments.contains("-DemoNew"), let wallet = decoder.wallets(card.snapshot).first, wallet.events.count > 3 {
+        if arguments.contains("-DemoNew"), let wallet = store.wallets(card).first, wallet.events.count > 3 {
             return open(card.id, seen: [wallet.application: wallet.events[3].date])
         }
         didRead(card.snapshot)
@@ -266,7 +370,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
             }
             pin.image = image
             pin.backgroundColor = .systemOrange
-            let rename = UIContextualAction(style: .normal, title: "重命名") { [unowned self] _, _, done in
+            let rename = UIContextualAction(style: .normal, title: String(localized: "重命名")) { [unowned self] _, _, done in
                 done(true)
                 self.rename(id)
             }
@@ -276,7 +380,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
         }
         list.trailingSwipeActionsConfigurationProvider = { [unowned self] indexPath in
             guard let id = dataSource.itemIdentifier(for: indexPath)?.id else { return nil }
-            let delete = UIContextualAction(style: .destructive, title: "删除") { [unowned self] _, _, done in
+            let delete = UIContextualAction(style: .destructive, title: String(localized: "删除")) { [unowned self] _, _, done in
                 confirmDelete(id, in: store, completion: done)
             }
             delete.image = UIImage(systemName: "trash")
@@ -284,14 +388,30 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
             actions.performsFirstActionWithFullSwipe = false
             return actions
         }
-        return UICollectionViewCompositionalLayout { _, environment in
+        return UICollectionViewCompositionalLayout { [unowned self] index, environment in
+            if isHint(index) { return hintSection(environment) }
             list.headerMode = CardOrder.current == .city ? .supplementary : .none
-            return .list(using: list, layoutEnvironment: environment)
+            let section = NSCollectionLayoutSection.list(using: list, layoutEnvironment: environment)
+            if CardOrder.current == .city { section.contentInsets.bottom = CardSpacing.beforeTitle }
+            return section
         }
     }
 
+    var showsHint: Bool { isViewLoaded && dataSource.snapshot().sectionIdentifiers.contains(.hint) }
+
+    private func isHint(_ section: Int) -> Bool { dataSource.sectionIdentifier(for: section) == .hint }
+
+    private func hintSection(_ environment: NSCollectionLayoutEnvironment) -> NSCollectionLayoutSection {
+        let section = NSCollectionLayoutSection.list(using: .init(appearance: .insetGrouped), layoutEnvironment: environment)
+        // 没有小标题时，下一组上方自带的空就是 `CardSpacing.plain`
+        section.contentInsets.bottom = CardOrder.current == .city ? CardSpacing.beforeTitle : 0
+        return section
+    }
+
     private func grid() -> UICollectionViewLayout {
-        UICollectionViewCompositionalLayout { [unowned self] _, environment in
+        UICollectionViewCompositionalLayout { [unowned self] index, environment in
+            // 提示占满两列
+            if isHint(index) { return hintSection(environment) }
             let hasHeader = CardOrder.current == .city
             // 左右边距与列表的一致
             var list = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
@@ -309,6 +429,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
             section.contentInsets = insets // 已含安全区
             section.contentInsetsReference = .none
             if hasHeader {
+                section.contentInsets.bottom = CardSpacing.beforeTitle
                 section.boundarySupplementaryItems = [.init(layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .estimated(38)),
                                                             elementKind: UICollectionView.elementKindSectionHeader, alignment: .top)]
             }
@@ -316,21 +437,47 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
         }
     }
 
+    /// 启动后第一次打开卡片，系统要现准备搜索框、玻璃按钮与各种字体，会停一下。趁空闲先在后面排好一张，用完就丢
+    private func warmUp() {
+        guard !isWarm, let id = firstID else { return }
+        isWarm = true
+        RunLoop.main.perform(inModes: [.default]) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                let page = CardViewController(id: id, store: self.store)
+                page.view.frame = self.view.bounds
+                page.view.layoutIfNeeded()
+                // 垫在最底下画一次，字形与玻璃才真正备好。界面盖着，看不见
+                guard let window = self.view.window else { return }
+                page.view.accessibilityElementsHidden = true
+                window.insertSubview(page.view, at: 0)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { page.view.removeFromSuperview() }
+            }
+        }
+    }
+    private var isWarm = false
+
     @objc private func reload() {
         var latest: [String: (card: SavedCard, summary: CardSummary)] = [:]
         for card in store.cards {
             if let known = summaries[card.id], known.card == card {
                 latest[card.id] = known
-            } else if let summary = CardSummary(card, decoder: decoder) {
+            } else if let summary = CardSummary(card, store.wallets(card)) {
                 latest[card.id] = (card, summary)
             }
         }
         summaries = latest
+        prepared = nil // 可能是没点开的那张，卡已经变了
         let (order, ascending) = (CardOrder.current, CardOrder.isAscending)
         let ids = latest.sorted { order.precedes($0.value.summary, $1.value.summary, ascending: ascending) }.map(\.key)
-        navigationItem.rightBarButtonItem = ids.count > 1 ? orderButton : nil
+        if isEditing, ids.isEmpty { setEditing(false, animated: false) }
+        updateBar()
 
         var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()
+        if let hint = LimitedParsingHint(ids.flatMap { latest[$0]?.summary.lostRides ?? [] }) {
+            snapshot.appendSections([.hint])
+            snapshot.appendItems([Item(hint: hint)])
+        }
         for id in ids.filter(isPinned) + ids.filter({ !isPinned($0) }) {
             let section: Section = isPinned(id) ? .pinned : order == .city ? .city(latest[id]?.summary.city) : .all
             if snapshot.sectionIdentifiers.last != section { snapshot.appendSections([section]) }
@@ -345,7 +492,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
         if store.cards.isEmpty {
             var empty = UIContentUnavailableConfiguration.empty()
             empty.image = UIImage(systemName: "creditcard")
-            empty.text = "还没有卡片"
+            empty.text = String(localized: "还没有卡片")
             collectionView.backgroundView = UIContentUnavailableView(configuration: empty)
         } else {
             collectionView.backgroundView = nil
@@ -354,10 +501,27 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
 
     /// `seen` 是读卡前各钱包最新一条的时间
     private func open(_ id: String, seen: [Application?: Date] = [:]) {
-        let page = CardViewController(id: id, store: store)
+        let ready = prepared
+        prepared = nil
+        let page = seen.isEmpty && ready?.id == id ? ready! : CardViewController(id: id, store: store)
         page.seen = seen
         pane?.open(page)
     }
+
+    /// 手指刚按下时就排好的那一页
+    private var prepared: CardViewController?
+
+    /// 排一屏记录要二三十毫秒，等松手再做，推入动画就晚一拍。按下到松手有几十毫秒，先做好。一碰就划走的不做
+    @objc private func pressed(_ press: UILongPressGestureRecognizer) {
+        guard press.state == .began, !isEditing, pane?.isWide == false, !collectionView.isDragging, !collectionView.isDecelerating,
+              let id = collectionView.indexPathForItem(at: press.location(in: collectionView)).flatMap(dataSource.itemIdentifier)?.id else { return }
+        let page = CardViewController(id: id, store: store)
+        page.view.frame = view.bounds
+        page.view.layoutIfNeeded()
+        prepared = page
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
     private var pane: CardsPaneViewController? { navigationController?.parent as? CardsPaneViewController }
 
@@ -365,7 +529,8 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
     var selectedID: String? { didSet { highlight() } }
 
     private func highlight() {
-        guard isViewLoaded else { return }
+        // 正在选卡时，选中的是要导出的
+        guard isViewLoaded, !isEditing else { return }
         let path = selectedID.flatMap { id in dataSource.snapshot().itemIdentifiers.first { $0.id == id } }.flatMap(dataSource.indexPath)
         for old in collectionView.indexPathsForSelectedItems ?? [] where old != path { collectionView.deselectItem(at: old, animated: false) }
         if let path { collectionView.selectItem(at: path, animated: false, scrollPosition: []) }
@@ -375,7 +540,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
     var firstID: String? {
         loadViewIfNeeded()
         reload()
-        return dataSource.snapshot().itemIdentifiers.first?.id
+        return dataSource.snapshot().itemIdentifiers.lazy.compactMap(\.id).first
     }
 
     /// 转动之前在顶部的，转完仍在顶部，大标题也展开
@@ -392,14 +557,20 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
     // MARK: 长按预览
 
     func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath], point: CGPoint) -> UIContextMenuConfiguration? {
-        guard let id = indexPaths.first.flatMap(dataSource.itemIdentifier)?.id, summaries[id] != nil else { return nil }
+        guard !isEditing, let id = indexPaths.first.flatMap(dataSource.itemIdentifier)?.id, summaries[id] != nil else { return nil }
         return UIContextMenuConfiguration(identifier: id as NSString) { [store] in
             CardViewController(id: id, store: store)
         } actionProvider: { [unowned self] _ in
             let (title, image) = pinTitle(id)
             var actions: [UIMenuElement] = [UIAction(title: title, image: image) { [unowned self] _ in togglePin(id) }]
-            actions.append(UIAction(title: "重命名", image: UIImage(systemName: "pencil")) { [unowned self] _ in rename(id) })
-            actions.append(UIAction(title: "删除", image: UIImage(systemName: "trash"), attributes: .destructive) { [unowned self] _ in
+            actions.append(UIAction(title: String(localized: "重命名"), image: UIImage(systemName: "pencil")) { [unowned self] _ in rename(id) })
+            actions.append(UIAction(title: String(localized: "导出"), image: UIImage(systemName: "square.and.arrow.up")) { [unowned self] _ in
+                guard let card = store.card(id) else { return }
+                CardExporter.share([card], from: self, source: { popover in
+                    popover.sourceView = indexPaths.first.flatMap(collectionView.cellForItem) ?? collectionView
+                })
+            })
+            actions.append(UIAction(title: String(localized: "删除"), image: UIImage(systemName: "trash"), attributes: .destructive) { [unowned self] _ in
                 confirmDelete(id, in: store)
             })
             return UIMenu(children: actions)
@@ -413,8 +584,22 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate {
         animator.addCompletion { [weak self] in self?.pane?.open(page, animated: false) }
     }
 
+    /// 提示不能点开，也不能抢走选中
+    func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool {
+        dataSource.itemIdentifier(for: indexPath)?.id != nil
+    }
+
+    func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
+        dataSource.itemIdentifier(for: indexPath)?.id != nil
+    }
+
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        if isEditing { return updateBar() }
         if selectedID == nil { collectionView.deselectItem(at: indexPath, animated: true) }
         if let id = dataSource.itemIdentifier(for: indexPath)?.id { open(id) }
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
+        if isEditing { updateBar() }
     }
 }

@@ -1,6 +1,7 @@
 import Foundation
 
-public enum Direction: Sendable { case entry, exit }
+/// `cancelledEntry`：进站后没乘车，在同一站取消
+public enum Direction: Sendable { case entry, exit, cancelledEntry }
 
 public struct Stop: Hashable, Sendable {
     public var city: String?
@@ -15,6 +16,9 @@ public struct Stop: Hashable, Sendable {
     public var lineName: String {
         TransitFamily.bus.contains(kind) && !line.isEmpty && line.allSatisfy(\.isNumber) ? line + "路" : line
     }
+
+    /// 站点库里归在公交，其实是电梯、扶梯或索道
+    public var facility: String? { ["电梯", "扶梯", "索道"].first(where: line.hasSuffix) }
 }
 
 /// 一笔交易，或一次进出站。
@@ -38,6 +42,16 @@ public struct Event: Hashable, Sendable {
     public var related: [RawRecord] = []
     /// 按哪套卡扣的款。充值不分。
     public var channel: Application?
+    /// 车站只写在 1A 里，下次乘轨道就被覆盖，要在那之前读卡
+    public var isStationOverwritten = false
+    /// 日本的卡一趟只记一条，`stop` 是出站，这里是进站
+    public var origin: Stop?
+    /// 日本的铁路与巴士公司
+    public var operatorName: String?
+    /// 日本的卡只有购物写了时刻，别的只有日期
+    public var hasTime = true
+    /// 日本的卡不写金额，有时推不出
+    public var isAmountKnown = true
 
     public struct Lookup: Hashable, Sendable {
         public var scheme: Scheme
@@ -77,11 +91,12 @@ public struct CardDecoder: Sendable {
     public func wallets(_ snapshot: CardSnapshot) -> [Wallet] {
         var result = snapshot.wallets.map { raw in
             let info = CardInfo(raw)
-            let name = raw.application == .tUnion ? info.number.flatMap(database.cardName(number:)) : nil
-            return Wallet(application: raw.application, name: name ?? info.name ?? raw.application.name, number: info.number, issued: info.issued,
+            let name = raw.application == .tUnion ? info.number.flatMap(database.cardName(number:)) : info.cardKey.flatMap(database.cardName(key:))
+            return Wallet(application: raw.application, name: name ?? raw.application.name, number: info.number, issued: info.issued,
                           expires: info.expires, info: info, balance: raw.balance, currency: "CNY", events: Self.addingBalances(events(raw), raw),
                           statistic: MonthlyStatistic(raw))
         }
+        Self.sharingJourneys(&result)
         for index in result.indices {
             guard let own = result[index].application else { continue }
             let siblings = snapshot.wallets.filter { $0.application != own && $0.application != .tUnion }
@@ -90,16 +105,31 @@ public struct CardDecoder: Sendable {
             }
         }
         if let feliCa = snapshot.feliCa {
-            let events = feliCa.entries.compactMap { entry -> Event? in
-                guard let date = entry.date else { return nil }
-                return Event(date: date, amount: entry.amount ?? 0, balance: entry.balance, isTopUp: entry.isTopUp, direction: nil,
-                             stop: Stop(kind: entry.isTopUp ? "充值" : "消费", line: "", station: ""), isKnown: true, terminal: "",
-                             raw: entry.raw.map { [RawRecord(sfi: 0, hex: $0)] } ?? [])
-            }
-            result.append(Wallet(application: nil, name: feliCa.name, number: feliCa.number, issued: nil, expires: nil,
+            let events = Self.japanEvents(feliCa.entries, database)
+            let key = feliCa.brand ?? (feliCa.currency == "HKD" ? "octopus" : nil)
+            result.append(Wallet(application: nil, name: key.flatMap(database.cardName(key:)) ?? feliCa.name, number: feliCa.number, issued: nil, expires: nil,
                                  balance: feliCa.balance, currency: feliCa.currency, events: events))
         }
         return result
+    }
+
+    /// 双钱包卡的同一笔在两个钱包里各有一条一模一样的交易记录，行程记录却只在交通联合里。
+    /// 按交易记录对上，把线路、车站与进出站补给另一个钱包。
+    private static func sharingJourneys(_ wallets: inout [Wallet]) {
+        guard let source = wallets.first(where: { $0.application == .tUnion }) else { return }
+        let rides = Dictionary(source.events.filter { !$0.isTopUp }.flatMap { event in
+            event.raw.filter { $0.sfi == 0x18 }.map { ($0.hex, event) }
+        }, uniquingKeysWith: { first, _ in first })
+        for wallet in wallets.indices where wallets[wallet].application != .tUnion {
+            for index in wallets[wallet].events.indices {
+                let event = wallets[wallet].events[index]
+                guard let ride = event.raw.lazy.compactMap({ $0.sfi == 0x18 ? rides[$0.hex] : nil }).first,
+                      ride.raw.contains(where: { $0.sfi == 0x1E }) || (ride.isKnown && !event.isKnown) || (ride.direction != nil && event.direction == nil) else { continue }
+                var shared = ride
+                shared.balance = event.balance ?? ride.balance
+                wallets[wallet].events[index] = shared
+            }
+        }
     }
 
     /// 双钱包卡共用余额，同一笔在两个钱包里各记一遍，所以不能只看记在哪。
@@ -113,14 +143,14 @@ public struct CardDecoder: Sendable {
     func events(_ wallet: RawWallet) -> [Event] {
         let events: [Event]
         switch wallet.application {
-        case .tUnion: events = Self.markingTransfer(Self.readingAccountFares(Self.markingRailPairs(addingRailStops(Self.deductingBeijingFares(tUnion(wallet.records)), wallet)), wallet), wallet)
+        case .tUnion: events = Self.markingTransfer(Self.restoringDiscounts(Self.readingAccountFares(Self.markingRailPairs(addingRailStops(Self.deductingBeijingFares(tUnion(wallet.records)), wallet)), wallet)), wallet)
         case .lingnan: events = wallet.records.compactMap(lingnan)
         default:
             let fares = wallet.records.filter { $0.sfi != 0x19 }.compactMap { fare($0, application: wallet.application) }
-            events = wallet.application == .cityUnion ? Self.markingTransfer(addingChongqingStations(fares, wallet), wallet) : fares
+            events = wallet.application == .cityUnion ? Self.markingTransfer(Self.markingRailPairs(addingChongqingStations(fares, wallet), guessesKind: false), wallet) : fares
         }
         // 稳定排序：同一秒的保持卡内次序
-        return Self.addingRelated(events, wallet).enumerated().sorted { ($1.element.date, $0.offset) < ($0.element.date, $1.offset) }.map(\.element)
+        return Self.markingOverwritten(Self.addingRelated(markingTopUps(events, wallet), wallet), wallet).enumerated().sorted { ($1.element.date, $0.offset) < ($0.element.date, $1.offset) }.map(\.element)
     }
 
     /// 每座城市写在哪个文件不一样，所以不挑文件，记着同一时间的都算。
@@ -131,27 +161,69 @@ public struct CardDecoder: Sendable {
         var seen = Set<RawRecord>()
         let records = (files + wallet.records.map { RawRecord(sfi: $0.sfi, hex: $0.hex) })
             .filter { !wallet.application.recordSFIs.contains($0.sfi) && seen.insert($0).inserted }
+            .compactMap { record in Bytes(hex: record.hex).map { (record: record, bytes: $0) } }
         guard !records.isEmpty else { return events }
         return events.map { event in
             var event = event
-            event.related = records.filter { $0.mentions(event.date) }
+            let moment = RawRecord.Moment(event.date)
+            event.related = records.filter { RawRecord.mentions(moment, in: $0.bytes, sfi: $0.record.sfi) }.map(\.record)
             return event
         }
     }
 
-    /// 交易记录不含余额的卡，从当前余额往回推。消费与充值各有连续的交易序号，一断就停。
-    /// 重庆畅通卡与武汉通余额不足时不能出站，推出负数说明缺了记录，也停；别的卡没查到依据，照常往回推。
+    /// 重庆的卡按终端号区分在哪里充值，均依实卡，见 https://github.com/zaochih/gateline/issues/4
+    /// - 畅通卡：400011032001 是手机 App；车站客服中心是线路与车站编号前补 0，如 0000 0615 2004 为 6 号线冉家坝。
+    ///   畅通卡不在外地充值，所以可以直接按重庆的车站编号查。在 Apple 钱包里给手机交通卡充值是 000000001023，前后两次都是它；App 里用 Apple Pay 付款的不算。
+    /// - 交运通：999999999999 是手机 App。
+    private func markingTopUps(_ events: [Event], _ wallet: RawWallet) -> [Event] {
+        let info = CardInfo(wallet)
+        let isChangtong = info.cardKey == CardInfo.changtong || (info.issuer == "0165" && info.city == "6900")
+        guard isChangtong || (info.issuer == "0139" && info.city == "6900") else { return events }
+        let app = isChangtong ? "400011032001" : "999999999999"
+        return events.map { event in
+            guard event.isTopUp else { return event }
+            var event = event
+            if event.terminal == app {
+                event.stop.kind = "手机充值"
+            } else if isChangtong, event.terminal == "000000001023" {
+                event.stop.kind = "Apple 钱包充值"
+            } else if isChangtong, event.terminal.hasPrefix("0000") {
+                let code = event.terminal.dropFirst(4).prefix(4)
+                if let device = database.bucket(.tUnion, prefix: "6900", family: .rail).first(where: { $0.code == code && !$0.station.isEmpty }) {
+                    event.stop = Stop(city: device.city, kind: event.stop.kind, line: device.line, station: device.station)
+                }
+            }
+            return event
+        }
+    }
+
+    /// 标出车站只写在 1A 里、下次乘轨道就被覆盖的，如福州与武汉。不按卡种判断：交通联合的卡哪里都能刷，只看这一笔有没有行程记录。
+    /// 有更早的行程记录，才说明这笔不是被轮换掉，而是闸机没写。
+    private static func markingOverwritten(_ events: [Event], _ wallet: RawWallet) -> [Event] {
+        guard wallet.application == .tUnion else { return events }
+        let journeys = wallet.records.filter { $0.sfi == 0x1E }.compactMap(\.date)
+        let oldest = journeys.min()
+        return events.map { event in
+            var event = event
+            event.isStationOverwritten = !event.isTopUp && TransitFamily.rail.contains(event.stop.kind)
+                && !event.raw.contains { $0.sfi == 0x1E } && oldest.map { $0 < event.date } ?? true
+                && (event.stop.station.isEmpty || event.related.contains { $0.sfi == 0x1A })
+            return event
+        }
+    }
+
+    /// 交易记录不含余额的卡，从当前余额往回推，交易序号一断就停。
+    /// 宜居畅通卡与武汉通余额不足时不能出站，推出负数说明缺了记录，也停；别的卡没查到依据，照常往回推。
+    /// 透支限额也判断不了：规范里它是发卡方给的最大额度，但上海有的记录在这里写交易后的余额。
     static func addingBalances(_ events: [Event], _ wallet: RawWallet) -> [Event] {
         if wallet.application == .tUnion { return fillingBalances(events, wallet) }
         guard var balance = wallet.balance, ![.tUnion, .lingnan].contains(wallet.application) else { return events }
-        let canOverdraw = wallet.application != .wuhan && CardInfo(wallet).name != "重庆畅通卡"
+        let canOverdraw = wallet.application != .wuhan && CardInfo(wallet).cardKey != CardInfo.changtong
         var events = events
-        var previous: [Bool: Int] = [:]
+        var chain = SequenceChain()
         for index in events.indices {
             let event = events[index]
-            guard let sequence = event.raw.first.flatMap({ Bytes(hex: $0.hex)?.slice(0..<2)?.bigEndian }),
-                  previous[event.isTopUp].map({ $0 == sequence + 1 }) ?? true, canOverdraw || balance >= 0 else { break }
-            previous[event.isTopUp] = sequence
+            guard event.sequence != nil, chain.accepts(event), canOverdraw || balance >= 0 else { break }
             events[index].balance = balance
             balance += event.isTopUp ? -event.amount : event.amount
         }
@@ -159,7 +231,7 @@ public struct CardDecoder: Sendable {
     }
 
     /// 交通联合的余额只在行程记录里，充值与没写行程的乘车没有。夹在两个已知余额之间、逐笔加减正好对上的才补，
-    /// 对不上说明中间缺了记录，留空。最新一段用卡里的余额收尾。
+    /// 对不上的留空，除非看得出缺的是更早的记录。最新一段用卡里的余额收尾。
     private static func fillingBalances(_ events: [Event], _ wallet: RawWallet) -> [Event] {
         var events = events
         // 下一笔（更新的那笔）之前的余额
@@ -172,21 +244,28 @@ public struct CardDecoder: Sendable {
                 continue
             }
             let end = events[index...].firstIndex { $0.balance != nil } ?? events.count
-            if var balance = newer, end < events.count {
+            if var balance = newer {
                 var balances: [Int] = []
-                var previous: [Bool: Int] = [:]
+                var (own, linked) = (SequenceChain(), SequenceChain())
+                // 接着更新的那笔往回数，序号连着的有几笔。断开处缺的是更早的记录，不碍事
+                var linkedCount: Int?
+                if index > 0, !linked.accepts(events[index - 1]) || events[index - 1].sequence == nil { linkedCount = 0 }
                 var isWhole = true
                 for event in events[index..<end] {
-                    if let sequence = event.sequence {
-                        if let last = previous[event.isTopUp], last != sequence + 1 { isWhole = false }
-                        previous[event.isTopUp] = sequence
-                    }
-                    if event.isAccountPaid { isWhole = false }
+                    if !own.accepts(event) || event.isAccountPaid { isWhole = false }
+                    if !linked.accepts(event) || event.sequence == nil || event.isAccountPaid { linkedCount = linkedCount ?? balances.count }
                     balances.append(balance)
                     balance += event.isTopUp ? -event.amount : event.amount
                 }
-                if isWhole, balance == events[end].balance {
+                // 对得上更早的余额，或者一直推到第一次充值之前正好是零
+                let isSettled = end < events.count ? balance == events[end].balance : balance == 0 && events[index..<end].contains(where: \.isTopUp)
+                if isWhole, isSettled {
                     for (offset, value) in balances.enumerated() { events[index + offset].balance = value }
+                } else if let linkedCount {
+                    for offset in 0..<linkedCount { events[index + offset].balance = balances[offset] }
+                } else if index == 0, end < events.count, events[0].sequence != nil {
+                    // 交易记录由卡自己写，最新一笔之后就是现在的余额
+                    events[0].balance = balances[0]
                 }
             }
             newer = nil
@@ -251,13 +330,15 @@ public struct CardDecoder: Sendable {
         }
 
         let kind = bytes[0]
+        let amount = fare.flatMap { $0.bytes.slice(5..<9)?.bigEndian } ?? Self.journeyAmount(bytes)
         let direction: Direction? = switch kind {
         case 0x01, 0x03: .entry
         case 0x02, 0x04: .exit
         case 0x06 where stop.kind == "地铁": .entry
+        // 依上海一条实卡记录：进站四分钟后在同一站取消，没有扣款。扣了款的没见过，不认
+        case 0x08 where TransitFamily.rail.contains(stop.kind) && amount == 0: .cancelledEntry
         default: nil
         }
-        let amount = fare.flatMap { $0.bytes.slice(5..<9)?.bigEndian } ?? Self.journeyAmount(bytes)
         return Event(date: date, amount: amount, balance: Self.journeyBalance(bytes, amount: Self.journeyAmount(bytes)), isTopUp: fare?.bytes[9] == 0x02,
                      direction: direction, stop: stop, isKnown: known, terminal: terminal,
                      lookup: .init(scheme: .tUnion, prefix: city, code: TransitFamily.rail.contains(stop.kind) ? String(code.prefix(8)) : code),
@@ -346,7 +427,7 @@ public struct CardDecoder: Sendable {
 
     /// 站点库没有的本地终端号，按号段区分行业。地铁进站记零元，出站扣款。均依实卡推得：
     /// - 武汉通 1027 后一字节：01 公交（单笔八折），02 地铁（零元与九折扣款成对）。
-    /// - 重庆畅通卡 4000 后：0003、80 地铁（零元与扣款成对），0002 公交（扣款前没有进站，其后零元是换乘）。
+    /// - 宜居畅通卡 4000 后：0003、80 地铁（零元与扣款成对），0002 公交（扣款前没有进站，其后零元是换乘）。
     static func industry(_ application: Application, terminal: String, amount: Int) -> (kind: String, direction: Direction?)? {
         let rail = ("地铁", amount == 0 ? Direction.entry : .exit)
         switch application {
@@ -358,7 +439,7 @@ public struct CardDecoder: Sendable {
         }
     }
 
-    /// 重庆畅通卡的交易记录只有终端号，站点只写在 19 文件的第 02 条，且每次乘坐地铁都会覆盖。
+    /// 宜居畅通卡的交易记录只有终端号，站点只写在 19 文件的第 02 条，且每次乘坐地铁都会覆盖。
     /// 终端号固定在一座车站，所以认出一次，同一终端的其他记录也能用。依实卡推得的位置：
     /// 4–5 进站的线路与站点（代码同交通联合），8–13 进站时间；14–15 与 18–23 是出站的。时间为 BCD，年份两位。
     private func addingChongqingStations(_ events: [Event], _ wallet: RawWallet) -> [Event] {
@@ -384,17 +465,22 @@ public struct CardDecoder: Sendable {
     }
 
     /// 没有行程记录的地铁，如武汉与福州 1 号线：零元进站，紧接着扣款出站。
-    /// 须序号相连、终端号不同、四小时以内。有行程记录的不在此列，免费换乘的公交也是零元，但一般都写行程记录。
-    private static func markingRailPairs(_ events: [Event]) -> [Event] {
+    /// 须序号相连、终端号不同、四小时以内；上海的充值也占序号，在站内充过值的跳过去。
+    /// `guessesKind` 为否时，只认已知是轨道的，不把没认出的当成地铁。
+    /// 有行程记录的不在此列，免费换乘的公交也是零元，但一般都写行程记录。
+    private static func markingRailPairs(_ events: [Event], guessesKind: Bool = true) -> [Event] {
         let candidates = events.indices.filter { index in
             let event = events[index]
             return !event.isTopUp && !event.raw.contains { $0.sfi == 0x1E }
-                && (event.stop.kind == "公共交通" || TransitFamily.rail.contains(event.stop.kind))
+                && ((guessesKind && event.stop.kind == "公共交通") || TransitFamily.rail.contains(event.stop.kind))
         }
         let bySequence = Dictionary(candidates.compactMap { index in events[index].sequence.map { ($0, index) } }, uniquingKeysWith: { first, _ in first })
+        let topUps = Dictionary(events.filter(\.isTopUp).compactMap { event in event.sequence.map { ($0, event.date) } }, uniquingKeysWith: { first, _ in first })
         var events = events
         for (sequence, entry) in bySequence where events[entry].amount == 0 {
-            guard let exit = bySequence[sequence + 1], events[exit].amount > 0, events[entry].terminal != events[exit].terminal,
+            var next = sequence + 1
+            while bySequence[next] == nil, let date = topUps[next], date >= events[entry].date { next += 1 }
+            guard let exit = bySequence[next], (sequence + 1..<next).allSatisfy({ topUps[$0]! <= events[exit].date }), events[exit].amount > 0, events[entry].terminal != events[exit].terminal,
                   (0...14400).contains(events[exit].date.timeIntervalSince(events[entry].date)) else { continue }
             for (index, direction) in [(entry, Direction.entry), (exit, .exit)] {
                 if events[index].stop.kind == "公共交通" { events[index].stop.kind = "地铁" }
@@ -475,11 +561,30 @@ public struct CardDecoder: Sendable {
         }
     }
 
+    /// 重庆区县公交（收单机构 1139）的机具拿扣款前的余额减去原价 2.00 写进行程记录，实际只扣折后的 1.80 或 1.50，
+    /// 所以有折扣的卡少写了一截，甚至写成负数。两张实卡两百来笔都对得上，最后与卡里的余额分文不差。
+    /// 分段计价有两种留给前后的记录去推：959 路上车写 03，先减去最高票价；813 路两次都写 06，后一次金额为零，应是下车。
+    private static func restoringDiscounts(_ events: [Event]) -> [Event] {
+        let fullFare = 200
+        return events.map { event in
+            guard let balance = event.balance, !event.isTopUp,
+                  let journey = event.raw.lazy.filter({ $0.sfi == 0x1E }).compactMap({ Bytes(hex: $0.hex) }).first,
+                  journey.slice(32..<38)?.hex == "690011396900" else { return event }
+            var event = event
+            if journey[0] == 0x03 || event.amount == 0 {
+                event.balance = nil
+            } else if event.amount < fullFare {
+                event.balance = balance + fullFare - event.amount
+            }
+            return event
+        }
+    }
+
     /// 重庆的卡换「卡码一体」时余额整笔转走：一笔没有终端号的消费，之后余额一直是零，乘车也不再从卡里扣款。
     /// 新旧两种畅通卡写法相同，见 https://support.domosekai.com/bugs/view.php?id=1092
     private static func markingTransfer(_ events: [Event], _ wallet: RawWallet) -> [Event] {
         let info = CardInfo(wallet)
-        guard wallet.balance == 0, info.name == "重庆畅通卡" || info.city == "6900",
+        guard wallet.balance == 0, info.cardKey == CardInfo.changtong || info.city == "6900",
               let last = events.indices.filter({ events[$0].amount > 0 && !events[$0].isAccountPaid }).max(by: { events[$0].date < events[$1].date }),
               events[last].stop.kind == "消费" else { return events }
         var events = events
@@ -514,20 +619,44 @@ public struct CardDecoder: Sendable {
 }
 
 extension Wallet {
-    /// 同一趟车的另一头：进站对应的出站，或出站对应的进站。
+    /// 72 小时内车站只写在 1A 里的乘车，之后又坐了公交或别处的地铁也算。先取认得出城市的
+    public func overwrittenRide(now: Date = .now) -> Event? {
+        let rides = events.filter { $0.isStationOverwritten && now.timeIntervalSince($0.date) < 72 * 3600 }
+        return rides.first { $0.stop.city != nil } ?? rides.first
+    }
+
+    /// 同一趟车的另一头：进站对应的出站，或出站对应的进站。取消进站算作出站，但须与进站同站。
     /// 两条须相邻、同城，中间只可以充过值。都有交易序号的，序号相连就是，不看余额；
     /// 没有的，余额须只少了这一趟的车费，且不超过两小时（每趟后自动充满的卡，余额看不出中间漏了记录），否则不猜。
     public func otherEnd(of index: Int) -> Event? {
         guard events.indices.contains(index), let direction = events[index].direction else { return nil }
         // 新的在前。中间可以充过值
-        let found = direction == .exit ? events[(index + 1)...].firstIndex { !$0.isTopUp } : events[..<index].lastIndex { !$0.isTopUp }
+        let found = direction != .entry ? events[(index + 1)...].firstIndex { !$0.isTopUp } : events[..<index].lastIndex { !$0.isTopUp }
         guard let other = found else { return nil }
         let topUps = Array(events[(min(index, other) + 1)..<max(index, other)])
-        let (entry, exit) = direction == .exit ? (events[other], events[index]) : (events[index], events[other])
-        guard entry.direction == .entry, exit.direction == .exit, entry.stop.city == exit.stop.city,
+        let (entry, exit) = direction != .entry ? (events[other], events[index]) : (events[index], events[other])
+        guard entry.direction == .entry, exit.direction == .exit || (exit.direction == .cancelledEntry && exit.stop == entry.stop), entry.stop.city == exit.stop.city,
               exit.isPaid(after: entry, topUps: topUps), (0..<86400).contains(exit.date.timeIntervalSince(entry.date)),
               exit.follows(entry, others: topUps) else { return nil }
         return events[other]
+    }
+}
+
+/// 从新到旧看交易序号断没断。多数卡的消费与充值各数各的，上海的合在一起数。
+private struct SequenceChain {
+    private var last: [Bool: Int] = [:]
+    private var newest: Int?
+    private var (isSeparate, isShared) = (true, true)
+
+    mutating func accepts(_ event: Event) -> Bool {
+        guard let sequence = event.sequence else {
+            isShared = false
+            return isSeparate
+        }
+        if let last = last[event.isTopUp], last != sequence + 1 { isSeparate = false }
+        if let newest, newest != sequence + 1 { isShared = false }
+        (last[event.isTopUp], newest) = (sequence, sequence)
+        return isSeparate || isShared
     }
 }
 
@@ -561,18 +690,36 @@ extension Event {
 public enum ChongqingArea: Sendable {
     case urban, county
 
-    public var name: String { self == .urban ? "主城" : "区县" }
+    public var name: String { self == .urban ? "重庆主城" : "重庆区县" }
 }
 
 extension Event {
+    private var journey: Bytes? { raw.first { $0.sfi == 0x1E }.flatMap { Bytes(hex: $0.hex) } }
+
+    /// 行程记录里的收单机构：四位机构、四位城市
+    public var agency: String? { journey?.slice(34..<38)?.hex }
+
+    /// 按收单机构分，换乘优惠要用。显示用 `labeledArea`
     public var chongqingArea: ChongqingArea? {
-        guard stop.city == "6900", TransitFamily.bus.contains(stop.kind),
-              let journey = raw.first(where: { $0.sfi == 0x1E }).flatMap({ Bytes(hex: $0.hex) }) else { return nil }
-        return switch journey.slice(34..<36)?.hex {
+        guard stop.city == "6900", TransitFamily.bus.contains(stop.kind) else { return nil }
+        return switch agency?.prefix(4) {
         case "1165": .urban
         case "1139": .county
         default: nil
         }
+    }
+
+    /// 电梯、扶梯与索道虽由主城的机构收单，但不是公交线路，不必分主城与区县
+    public var labeledArea: ChongqingArea? { stop.facility == nil ? chongqingArea : nil }
+
+    /// 公交刷的是上车与下车。BRT 与有轨电车在站台刷，仍是进出站
+    public var isOnBoard: Bool { ["公交", "定制公交"].contains(stop.kind) }
+
+    /// 北京公交上下车的站序，写在线路号后的两个字节，十六进制。没有站名可查，只知道是第几站
+    public var stopNumber: Int? {
+        guard isOnBoard, stop.station.isEmpty, agency == "11011000",
+              let number = journey?.slice(12..<14)?.bigEndian, number > 0 else { return nil }
+        return number
     }
 }
 
@@ -629,5 +776,5 @@ extension Wallet {
 
 private extension Event {
     /// 上车刷一次的公交，不含 BRT
-    var isBus: Bool { direction == nil && ["公交", "定制公交"].contains(stop.kind) }
+    var isBus: Bool { direction == nil && isOnBoard }
 }

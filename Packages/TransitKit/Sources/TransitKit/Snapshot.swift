@@ -22,10 +22,17 @@ public enum Application: String, Codable, CaseIterable, Sendable {
         switch self {
         case .tUnion: "交通联合"
         case .cityUnion: "城市一卡通"
-        case .shenzhen: "深圳通"
-        case .wuhan: "武汉通"
-        case .tianfu: "天府通"
-        case .lingnan: "岭南通"
+        case .shenzhen, .wuhan, .tianfu, .lingnan: StationDatabase.shared.cardName(key: cardKey) ?? cardKey
+        }
+    }
+
+    /// 在卡名库里的代号
+    private var cardKey: String {
+        switch self {
+        case .shenzhen: "31048704"
+        case .wuhan: "31051400"
+        case .tianfu: "31047800"
+        case .tUnion, .cityUnion, .lingnan: rawValue
         }
     }
 
@@ -95,13 +102,18 @@ public struct FeliCaWallet: Codable, Hashable, Sendable {
     }
 
     public var name: String
+    /// 日本卡的品牌，卡名库里的代号。认不出的为空
+    public var brand: String?
     public var number: String
     public var balance: Int
     public var currency: String
     public var entries: [Entry]
+    /// 日本卡检票机记的最近几次进出站，原文
+    public var gates: [String]?
 
-    public init(name: String, number: String, balance: Int, currency: String, entries: [Entry]) {
+    public init(name: String, brand: String? = nil, number: String, balance: Int, currency: String, entries: [Entry]) {
         self.name = name
+        self.brand = brand
         self.number = number
         self.balance = balance
         self.currency = currency
@@ -163,7 +175,7 @@ public struct CardSnapshot: Codable, Hashable, Sendable {
             }
             result.wallets[index].records = records
             result.wallets[index].balance = result.wallets[index].balance ?? old.balance
-            // 重庆畅通卡 19 文件只留最近一次乘车的站点，旧的转存为记录
+            // 宜居畅通卡 19 文件只留最近一次乘车的站点，旧的转存为记录
             if old.application == .cityUnion, let ride = old.files["19R2"], ride != result.wallets[index].files["19R2"] {
                 let record = RawRecord(sfi: 0x19, hex: ride)
                 if !result.wallets[index].records.contains(record) { result.wallets[index].records.append(record) }
@@ -188,7 +200,18 @@ public struct CardSnapshot: Codable, Hashable, Sendable {
         if let old = older.feliCa {
             if var new = result.feliCa {
                 var seen = Set<FeliCaWallet.Entry>()
-                new.entries = (new.entries + old.entries).filter { seen.insert($0).inserted }
+                // 以前读的没存原文，同一条换成有原文的
+                func bare(_ entry: FeliCaWallet.Entry) -> FeliCaWallet.Entry { .init(date: entry.date, amount: nil, balance: entry.balance, isTopUp: entry.isTopUp, raw: nil) }
+                var replaced = new.entries.filter { $0.raw != nil }.map(bare)
+                let rest = old.entries.filter { entry in
+                    guard entry.raw == nil, let index = replaced.firstIndex(of: bare(entry)) else { return true }
+                    replaced.remove(at: index)
+                    return false
+                }
+                new.entries = (new.entries + rest).filter { seen.insert($0).inserted }
+                let gates = new.gates ?? []
+                new.gates = gates + (old.gates ?? []).filter { !gates.contains($0) }
+                new.brand = new.brand ?? old.brand
                 result.feliCa = new
             } else {
                 result.feliCa = old
@@ -203,8 +226,9 @@ public struct CardInfo: Hashable, Sendable {
     public var number: String?
     public var issued: Date?
     public var expires: Date?
-    /// 卡面信息能认出发卡城市时的卡名
-    var name: String?
+    /// 卡面信息能认出是哪种卡时，在卡名库里的代号
+    var cardKey: String?
+    static let changtong = "chongqing-changtong"
     /// 交通联合发卡机构代码的前四位
     var issuer: String?
     /// 发卡城市代码
@@ -213,12 +237,10 @@ public struct CardInfo: Hashable, Sendable {
     public var kind: Int?
     public var isInteroperable: Bool?
 
-    /// 带上代码，如「普通卡 (01)」；不认得的只写代码
-    public var kindName: String? {
-        guard let kind else { return nil }
-        let code = String(format: "%02X", kind)
-        return [1: "普通卡", 2: "学生卡", 3: "老人卡", 4: "测试卡", 5: "军人卡"][kind].map { "\($0) (\(code))" } ?? code
-    }
+    /// 卡种代码的写法，如 01
+    public var kindCode: String? { kind.map { String(format: "%02X", $0) } }
+    /// 不认得的为空
+    public var kindName: String? { kind.flatMap { [1: "普通卡", 2: "学生卡", 3: "老人卡", 4: "测试卡", 5: "军人卡"][$0] } }
 
     init(_ wallet: RawWallet) {
         let info = wallet.file(wallet.application.infoSFI)
@@ -244,9 +266,9 @@ public struct CardInfo: Hashable, Sendable {
             // 旧布局：起止日期从第 4 字节起，后面没有卡号。见过重庆与厦门的
             if let start = date(4), let end = date(8), start < end {
                 (issued, expires, number, isInteroperable) = (start, end, nil, nil)
-                // 重庆畅通卡：城市代码 4000 在第 2 字节
+                // 宜居畅通卡：城市代码 4000 在第 2 字节
                 if info?.slice(2..<4)?.hex == "4000" {
-                    (name, city) = ("重庆畅通卡", "6900")
+                    (cardKey, city) = (Self.changtong, "6900")
                     // 卡面的 16 位号码在主文件 05，前面是城市代码
                     if let master = wallet.masterFile(0x05), master.slice(10..<12)?.hex == "4000", let digits = usable(12..<20, of: master), digits.isBCD {
                         number = digits.hex
@@ -254,7 +276,7 @@ public struct CardInfo: Hashable, Sendable {
                 }
                 // 厦门 e 通卡：0015 不写城市，主文件 05 与重庆同一位置写着 3610，卡面的 16 位号码在第 20 字节起
                 if let master = wallet.masterFile(0x05), master.slice(2..<4)?.hex == "3610", master.slice(10..<12)?.hex == "3610" {
-                    (name, city) = ("厦门e通卡", "3930")
+                    (cardKey, city) = ("xiamen-etong", "3930")
                     if let digits = usable(20..<28, of: master), digits.isBCD { number = digits.hex }
                 }
             }

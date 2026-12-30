@@ -26,7 +26,7 @@ final class ScannedCardViewController: CardViewController, UIAdaptivePresentatio
     override func updateBar() {
         guard navigationItem.rightBarButtonItem == nil else { return }
         navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.confirmClose() })
-        let save = UIBarButtonItem(title: "保存", primaryAction: UIAction { [weak self] _ in self?.save() })
+        let save = UIBarButtonItem(title: String(localized: "保存"), primaryAction: UIAction { [weak self] _ in self?.save() })
         if #available(iOS 26, *) {
             save.style = .prominent
             save.tintColor = .accentFill
@@ -43,15 +43,15 @@ final class ScannedCardViewController: CardViewController, UIAdaptivePresentatio
             let id = try store.add(scanned.snapshot).id
             navigationController?.dismiss(animated: true) { [didSave] in didSave(id) }
         } catch {
-            present(error: error.localizedDescription, title: "没能保存")
+            present(error: error.localizedDescription, title: String(localized: "没能保存"))
         }
     }
 
     private func confirmClose() {
-        let alert = UIAlertController(title: "保存这张卡？", message: nil, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "保存", style: .default) { [unowned self] _ in save() })
-        alert.addAction(UIAlertAction(title: "不保存", style: .destructive) { [unowned self] _ in navigationController?.dismiss(animated: true) })
-        alert.addAction(UIAlertAction(title: "取消", style: .cancel))
+        let alert = UIAlertController(title: String(localized: "保存这张卡？"), message: nil, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: String(localized: "保存"), style: .default) { [unowned self] _ in save() })
+        alert.addAction(UIAlertAction(title: String(localized: "不保存"), style: .destructive) { [unowned self] _ in navigationController?.dismiss(animated: true) })
+        alert.addAction(UIAlertAction(title: String(localized: "取消"), style: .cancel))
         present(alert, animated: true)
     }
 }

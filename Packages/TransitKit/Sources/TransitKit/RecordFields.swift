@@ -20,20 +20,38 @@ extension RawRecord {
     }
 
     /// 原文里有没有这个时间，精确到秒。多数是 BCD，年份两位或四位；上海的 07 按位压缩。
-    func mentions(_ date: Date) -> Bool {
-        guard let bytes = Bytes(hex: hex) else { return false }
-        let parts = ChinaTime.calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
-        let (year, month, day, hour, minute, second) = (parts.year!, parts.month!, parts.day!, parts.hour!, parts.minute!, parts.second!)
-        if sfi == 0x07, bytes.count == 16 {
-            return Bytes(bytes[10..<12]).bigEndian == year << 4 | month
-                && Bytes(bytes[12..<14]).bigEndian == day << 11 | hour << 6 | minute && Int(bytes[14] >> 2) == second
+    func mentions(_ date: Date) -> Bool { Bytes(hex: hex).map { Self.mentions(.init(date), in: $0, sfi: sfi) } ?? false }
+
+    /// 要找的时间。一笔要对着卡里每条记录找，所以先拆好
+    struct Moment {
+        let year, month, day, hour, minute, second: Int
+        /// 年份取两位的 BCD
+        let digits: Bytes
+
+        init(_ date: Date) {
+            let parts = ChinaTime.calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+            (year, month, day, hour, minute, second) = (parts.year!, parts.month!, parts.day!, parts.hour!, parts.minute!, parts.second!)
+            digits = [year % 100, month, day, hour, minute, second].map { UInt8(($0 / 10) << 4 | $0 % 10) }
         }
-        let time = [year % 100, month, day, hour, minute, second].map { UInt8(($0 / 10) << 4 | $0 % 10) }
-        return bytes.count >= 6 && (0...bytes.count - 6).contains { bytes[$0] == time[0] && Bytes(bytes[$0..<$0 + 6]) == time }
+    }
+
+    static func mentions(_ moment: Moment, in bytes: Bytes, sfi: UInt8) -> Bool {
+        if sfi == 0x07, bytes.count == 16 {
+            return Bytes(bytes[10..<12]).bigEndian == moment.year << 4 | moment.month
+                && Bytes(bytes[12..<14]).bigEndian == moment.day << 11 | moment.hour << 6 | moment.minute && Int(bytes[14] >> 2) == moment.second
+        }
+        let time = moment.digits
+        var rest = bytes[...]
+        while let start = rest.firstIndex(of: time[0]), start + 6 <= bytes.count {
+            if bytes[start..<start + 6].elementsEqual(time) { return true }
+            rest = bytes[(start + 1)...]
+        }
+        return false
     }
 
     /// 按布局逐字节拆开，不漏字节；不认得的布局返回空。
     /// 1E 与 1A 的字段名依《公共交通 IC 卡技术规范 第 1 部分》征求意见稿；1E 的流水号一栏，各地拿来写行业、线路与站点。
+    /// 18 的透支限额只照字段本来的名字标，写的不一定是限额：上海有的记录写交易后的余额。
     /// 07 与 19 各地自定，要知道发卡城市才拆。
     public func fields(in application: Application?, city: String? = nil) -> [RecordField] {
         guard let bytes = Bytes(hex: hex), let layout = Self.layout(sfi, bytes, application, city) else { return [] }
@@ -41,7 +59,7 @@ extension RawRecord {
         var result: [RecordField] = []
         for (name, length, isMoney) in layout + [("其余", bytes.count, false)] where start < bytes.count {
             let slice = Bytes(bytes[start..<min(start + length, bytes.count)])
-            result.append(RecordField(name: name, hex: slice.hex, money: isMoney ? (sfi == 0x07 ? Bytes(slice.reversed()) : slice).signed : nil))
+            result.append(RecordField(name: name, hex: slice.hex, money: isMoney ? (sfi == 0x07 || sfi == 0 ? Bytes(slice.reversed()) : slice).signed : nil))
             start += slice.count
         }
         return result
@@ -51,11 +69,16 @@ extension RawRecord {
 
     private static func layout(_ sfi: UInt8, _ bytes: Bytes, _ application: Application?, _ city: String?) -> [Part]? {
         switch (application, sfi) {
+        case (nil, 0) where bytes.count == 16:
+            // 日本，见 JapanRecord。余额低字节在前
+            [("终端类型", 1, false), ("类型", 1, false), ("未知", 2, false), ("日期", 2, false)]
+                + ([0xC7, 0xC8].contains(bytes[0]) ? [("时间", 2, false), ("未知", 2, false)] : [("进站站点", 2, false), ("出站站点", 2, false)])
+                + [("余额", 2, true), ("序号", 3, false), ("地区", 1, false)]
         case (.tUnion, 0x18) where bytes.count >= 23:
-            [("序号", 2, false), ("透支额", 3, true), ("金额", 4, true), ("类型", 1, false), ("终端号", 6, false), ("时间", 7, false)]
+            [("序号", 2, false), ("透支限额", 3, true), ("金额", 4, true), ("类型", 1, false), ("终端号", 6, false), ("时间", 7, false)]
         case (.cityUnion, 0x18), (.shenzhen, 0x18), (.wuhan, 0x18), (.tianfu, 0x18):
             bytes.count < 23 ? nil
-                : [("序号", 2, false), ("透支额", 3, true), ("未知", 1, false), ("金额", 3, true), ("类型", 1, false), ("终端号", 6, false), ("时间", 7, false)]
+                : [("序号", 2, false), ("透支限额", 3, true), ("未知", 1, false), ("金额", 3, true), ("类型", 1, false), ("终端号", 6, false), ("时间", 7, false)]
         case (.tUnion, 0x1E) where bytes.count >= 42 && bytes[0] == 0x06 && bytes[32] == 0x39 && bytes[33] == 0x30:
             // 在厦门刷的公交。上下行依实卡推得，见厦门的数据说明
             [("类型", 1, false), ("终端号", 8, false), ("行业", 1, false), ("线路", 2, false), ("未知", 3, false), ("上下行", 1, false), ("未知", 1, false),
@@ -92,7 +115,7 @@ extension RawRecord {
             [("记录标识", 2, false), ("未知", 6, false), ("进站终端", 6, false), ("进站站点", 4, false), ("进站时间", 7, false),
              ("未知", 4, false), ("出站终端", 6, false), ("出站站点", 4, false), ("出站时间", 7, false)]
         case (.cityUnion, 0x19) where bytes.count >= 24 && bytes[0] == 0x02 && bytes[1] == 0x2E:
-            // 重庆畅通卡
+            // 宜居畅通卡
             [("记录标识", 2, false), ("未知", 2, false), ("进站站点", 2, false), ("未知", 2, false), ("进站时间", 6, false),
              ("出站站点", 2, false), ("未知", 2, false), ("出站时间", 6, false)]
         default: nil

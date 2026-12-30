@@ -5,17 +5,30 @@ import UIKit
 final class TripsViewController: UIViewController, UICollectionViewDelegate {
     private let trips: [Trip]
     private let showsCity: Bool
+    /// 从车站点开的，站名已在标题里。写不下两个站名的窄屏上，每行写成「本站」
+    private let station: RideStatistics.Rank?
+    /// iPhone 竖着最宽 440；横过来、iPhone Duo 展开后，以及 iPad 与 Mac 都写得下
+    private var isNarrow = true
+    private let isMixed: Bool
     /// 解过的卡与各自的编号，`Trip.card` 按这个顺序
     private let cards: [[Wallet]]
     private let ids: [String]
     private let store: CardStore
     private var dataSource: UICollectionViewDiffableDataSource<String, Int>!
 
-    init(title: String, trips: [Trip], showsCity: Bool, cards: [[Wallet]], ids: [String], store: CardStore) {
+    init(title: String, names: [LocalizedName] = [], trips: [Trip], showsCity: Bool, station: RideStatistics.Rank? = nil, cards: [[Wallet]], ids: [String], store: CardStore) {
         self.trips = trips.reversed()
+        self.station = station
+        isMixed = Format.isMixed(trips.map(\.currency))
         (self.showsCity, self.cards, self.ids, self.store) = (showsCity, cards, ids, store)
         super.init(nibName: nil, bundle: nil)
         self.title = title
+        guard !names.isEmpty else { return }
+        if #available(iOS 26, *) {
+            navigationItem.attributedTitle = AttributedString(title.marking(names))
+        } else {
+            navigationItem.titleView = UILabel.make(title, .preferredFont(forTextStyle: .headline), lines: 1, names: names)
+        }
         navigationItem.largeTitleDisplayMode = .never
     }
 
@@ -41,7 +54,12 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
         view.backgroundColor = .systemGroupedBackground
         var list = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
         list.headerMode = .supplementary
-        let collectionView = UICollectionView(frame: view.bounds, collectionViewLayout: UICollectionViewCompositionalLayout.list(using: list))
+        let collectionView = UICollectionView(frame: view.bounds, collectionViewLayout: UICollectionViewCompositionalLayout { _, environment in
+            let section = NSCollectionLayoutSection.list(using: list, layoutEnvironment: environment)
+            section.contentInsets.bottom = CardSpacing.beforeTitle
+            return section
+        })
+        isNarrow = view.bounds.width < 480
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         collectionView.delegate = self
         collectionView.softenEdges()
@@ -53,7 +71,7 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
             guard let (wallet, place) = Self.find(trip, in: cards) else { return }
             let card = store.card(ids[trip.card])
             let notes = [trip.start, trip.end].compactMap { $0.flatMap { card?.note($0) } }
-            cell.show(trip, currency: wallet.currency, showsCity: showsCity, isTransfer: wallet.transfer(of: place) != nil, note: notes.first)
+            cell.show(trip, currency: wallet.currency, isMixed: isMixed, showsCity: showsCity, isTransfer: wallet.transfer(of: place) != nil, note: notes.first, station: isNarrow ? station : nil)
         }
         let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(elementKind: UICollectionView.elementKindSectionHeader) { [unowned self] view, _, indexPath in
             var content = UIListContentConfiguration.header()
@@ -65,13 +83,24 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
             collectionView.dequeueConfiguredReusableSupplementary(using: header, for: indexPath)
         }
         var snapshot = NSDiffableDataSourceSnapshot<String, Int>()
-        for (index, trip) in trips.enumerated() {
-            let month = Format.month(trip.date)
-            if snapshot.sectionIdentifiers.last != month { snapshot.appendSections([month]) }
-            snapshot.appendItems([index])
+        // 逐条加进快照很慢，按月一次加一组
+        var start = 0
+        while start < trips.count, let month = ChinaTime.calendar.dateInterval(of: .month, for: trips[start].date) {
+            let end = trips[start...].firstIndex { $0.date < month.start || $0.date >= month.end } ?? trips.count
+            let section = Format.month(trips[start].date)
+            if snapshot.sectionIdentifiers.last != section { snapshot.appendSections([section]) }
+            snapshot.appendItems(Array(start..<end))
+            start = end
         }
         dataSource.applySnapshotUsingReloadData(snapshot)
         NotificationCenter.default.addObserver(self, selector: #selector(redraw), name: CardStore.didChange, object: store)
+    }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        guard station != nil, isNarrow != (view.bounds.width < 480) else { return }
+        isNarrow.toggle()
+        redraw()
     }
 
     /// 备注可能改了

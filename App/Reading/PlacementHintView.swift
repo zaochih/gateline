@@ -61,7 +61,7 @@ final class PlacementHintView: UIView {
         arrow.sizeToFit()
         pointer.addSubview(arrow)
         addSubview(pointer)
-        label.text = "贴这里"
+        label.text = String(localized: "贴这里")
         label.textColor = .white
         label.font = UIFontMetrics(forTextStyle: .title1).scaledFont(for: .systemFont(ofSize: 28, weight: .semibold))
         label.adjustsFontForContentSizeCategory = true

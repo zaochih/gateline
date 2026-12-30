@@ -122,20 +122,22 @@ extension Wallet {
         if let statistic, statistic.month == month {
             return statistic.amount > 0 ? MonthlyTotal(discount: discount, amount: statistic.amount, isComplete: true) : nil
         }
-        let rides = events.filter { ChinaTime.digits($0.date, days: false) == month && discount.counts($0) }
+        // 逐条换成年月再比很慢，直接比起止时刻
+        guard let span = ChinaTime.calendar.dateInterval(of: .month, for: date) else { return nil }
+        let rides = events.filter { $0.date >= span.start && $0.date < span.end && discount.counts($0) }
         let amount = rides.reduce(0) { $0 + $1.amount }
         guard amount > 0 else { return nil }
         // 规则月中生效的，之前的乘车算不算看不出来
         let isWhole = discount.starts.filter(\.isNumber) <= month + "01"
-        return MonthlyTotal(discount: discount, amount: amount, isComplete: isWhole && !rides.contains(where: \.isAccountPaid) && hasEveryRecord(since: month))
+        return MonthlyTotal(discount: discount, amount: amount, isComplete: isWhole && !rides.contains(where: \.isAccountPaid) && hasEveryRecord(since: span.start))
     }
 
     /// 从现在的余额往回逐笔对账，一直对到上个月，中间没有缺。
-    private func hasEveryRecord(since month: String) -> Bool {
+    private func hasEveryRecord(since start: Date) -> Bool {
         guard var balance else { return false }
         for event in events {
             if let known = event.balance, known != balance { return false }
-            if ChinaTime.digits(event.date, days: false) < month { return event.balance != nil }
+            if event.date < start { return event.balance != nil }
             balance += event.isTopUp ? -event.amount : event.amount
         }
         return false

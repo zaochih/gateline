@@ -83,15 +83,21 @@ struct StationMatcher: Sendable {
         let text = Array(body.utf8)
         var best: Match?
         for device in pool {
+            // 一个城市有几千条，先看长度，免得逐条拆开
+            let length = device.code.utf8.count
+            guard length <= text.count, length >= best?.length ?? 1 else { continue }
             let pattern = Array(device.code.utf8)
             let isRail = TransitFamily.rail.contains(device.kind)
             let limit = byteAligned && isRail ? min(8, text.count) : text.count
-            guard pattern.count <= limit, pattern.count >= best?.length ?? 1 else { continue }
-            let starts = 0...(limit - pattern.count)
-            func found(_ start: Int) -> Bool { text[start..<start + pattern.count].elementsEqual(pattern) }
-            let index = byteAligned
-                ? starts.last { ($0 + pattern.count).isMultiple(of: 2) && found($0) }
-                : starts.first(where: found)
+            guard pattern.count <= limit else { continue }
+            // 对齐的从后往前找，末尾每次退一个字节；不对齐的从前往后
+            let last = limit - pattern.count
+            var start = byteAligned ? last - limit % 2 : 0
+            var index: Int?
+            while index == nil, start >= 0, start <= last {
+                if text[start] == pattern[0], text[start..<start + pattern.count].elementsEqual(pattern) { index = start }
+                start += byteAligned ? -2 : 1
+            }
             guard let index, !byteAligned || isRail || text[..<index].allSatisfy({ $0 == 0x30 }) else { continue }
             let match = Match(device: device, length: pattern.count, aligned: byteAligned || index.isMultiple(of: 2),
                               index: index, nonZero: pattern.filter { $0 != 0x30 }.count)

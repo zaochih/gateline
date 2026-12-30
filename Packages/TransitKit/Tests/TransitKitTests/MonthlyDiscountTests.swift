@@ -112,13 +112,32 @@ private struct FakeFeliCa: FeliCaChannel {
     var identifier: Bytes = [0x01, 0xAB]
     var systemCode: Bytes
     var blocks: [Bytes: [Bytes]]
-    func hasService(_ service: Bytes) async throws -> Bool { blocks[service] != nil }
+    func hasServices(_ services: [Bytes]) async throws -> [Bool] { services.map { blocks[$0] != nil } }
     func readBlock(_ number: UInt8, service: Bytes) async throws -> Bytes? {
         blocks[service].flatMap { Int(number) < $0.count ? $0[Int(number)] : nil }
     }
 }
 
 @Suite struct FeliCa {
+    @Test func 日本卡的品牌() async throws {
+        func name(_ services: [Bytes]) async throws -> String? {
+            var blocks: [Bytes: [Bytes]] = [[0x8B, 0x00]: [Bytes(hex: "00000000000000000000000A00000000")!]]
+            for service in services { blocks[service] = [] }
+            return CardDecoder().wallets(try await FeliCaReader(channel: FakeFeliCa(systemCode: [0x00, 0x03], blocks: blocks)).read()).first?.name
+        }
+        #expect(try await name([[0x08, 0x18]]) == "Suica")
+        #expect(try await name([[0x4A, 0x25]]) == "はやかけん")
+        // 没有或对上两家的不猜
+        #expect(try await name([]) == "日本交通 IC 卡")
+        #expect(try await name([[0x08, 0x18], [0xC8, 0x1C]]) == "日本交通 IC 卡")
+    }
+
+    @Test func 卡名都在卡名库() {
+        for brand in FeliCaReader.brands { #expect(StationDatabase.shared.cardName(key: brand.key) != nil) }
+        for key in ["octopus", "xiamen-etong", CardInfo.changtong] { #expect(StationDatabase.shared.cardName(key: key) != nil) }
+        #expect(Application.allCases.map(\.name) == ["交通联合", "城市一卡通", "深圳通", "武汉通", "天府通", "岭南通"])
+    }
+
     @Test func 日本() async throws {
         let ride = Bytes(hex: "160100023599E30AE408DC0500000000")! // 2026-12-25
         let topUp = Bytes(hex: "08020000359800000000E80300000000")!
@@ -130,7 +149,74 @@ private struct FakeFeliCa: FeliCaChannel {
         #expect(wallet.number == "01AB" && wallet.balance == 1500 && wallet.currency == "JPY")
         #expect(wallet.entries.map(\.balance) == [1500, 1000])
         #expect(wallet.entries.map(\.isTopUp) == [false, true])
+        #expect(wallet.entries.map(\.raw) == [ride.hex, topUp.hex])
         #expect(wallet.entries[0].date == ISO8601DateFormatter().date(from: "2026-12-25T00:00:00+09:00"))
+    }
+
+    /// CoreExtendedNFC（MIT）测试里的一张真卡，2024 年 5 月在关西
+    private static let kansai = """
+        C746000030B59825DCAD1B0000006F00 1601000230B563237024A80000006E00 1601000230B501E66323740200006C00 1601001730B5D470FABBA80500006AA0 \
+        050F000F30B40E38011F7808000068A0 1601000230B401FB01F84A0900006700 1601000230B401E601FBF40900006500 C746000030B44F05E0AB2E0C00006300 \
+        1601000230B381248117C70D000062A0 1601000230B3812A8123E90E000060A0 1601000230B363110C0CD90F00005E00 1601000230B363136311191100005C00 \
+        1601000230B363116313A51100005A00 1601000230B301E86311311200005800 1601000230B38117811C1114000056A0 0802000030B381170000011500005480 \
+        1601000230B2812A81177901000053A0 C846000030B2A5C869709B0200005100 1601000230B2811C81288B03000050A0 1601000230B28117811C7B0400004EA0
+        """.split(separator: " ").compactMap { FeliCaReader.entry(hex: String($0)) }
+
+    private func wallet(_ entries: [FeliCaWallet.Entry]) -> Wallet {
+        CardDecoder(database: .shared).wallets(CardSnapshot(readAt: .now, wallets: [], feliCa: FeliCaWallet(
+            name: "日本交通 IC 卡", number: "01", balance: 27, currency: "JPY", entries: entries)))[0]
+    }
+
+    @Test func 日本的车站与车费() {
+        let wallet = wallet(Self.kansai)
+        let events = wallet.events
+        #expect(events.count == 20)
+        func route(_ index: Int) -> [String?] { [events[index].origin?.station, events[index].stop.station, events[index].stop.line] }
+        #expect(route(1) == ["日根野", "関西空港", "関西空港線"])
+        #expect(route(2) == ["新大阪", "日根野", "阪和線"])
+        #expect(route(3) == ["有馬温泉", "大倉山", "山手線"])
+        #expect(route(6) == ["新大阪", "三ノ宮", "東海道線"])
+        #expect(route(8) == ["難波", "新大阪", "1号線(御堂筋線)"])
+        #expect(events[1].amount == 460 && events[6].amount == 570 && events[8].amount == 290)
+        // 购物有时刻，乘车只有日期，都按当地时间显示
+        #expect(events[0].stop.kind == "购物" && events[0].amount == 141 && events[0].hasTime)
+        #expect(events[0].date == ChinaTime.date("20240521190100") && events[1].date == ChinaTime.date("20240521"))
+        #expect(!events[1].hasTime)
+        #expect(events[4].operatorName == "神戸市バス" && events[4].stop.kind == "公交" && events[4].amount == 210)
+        #expect(events[15].isTopUp && events[15].amount == 5000 && events[15].stop.station == "新大阪")
+        // 最早一条之前的余额不知道
+        #expect(events.map(\.isAmountKnown) == Array(repeating: true, count: 19) + [false])
+        let statistics = RideStatistics([[wallet]], in: nil, database: .shared)
+        #expect(statistics.rides == 16)
+        #expect(statistics.stations.first.map { $0.name == "新大阪" && $0.count == 6 } == true)
+        #expect(!statistics.lines.contains { $0.name == "神戸市バス" })
+        #expect(statistics.earliest == nil && statistics.longest == nil)
+    }
+
+    @Test func 日本中间漏了记录就不算车费() {
+        var entries = Self.kansai
+        entries.remove(at: 2)
+        #expect(wallet(entries).events[1].isAmountKnown == false)
+    }
+
+    @Test func 日本原文逐字段拆开() {
+        let fields = RawRecord(sfi: 0, hex: Self.kansai[1].raw!).fields(in: nil)
+        #expect(fields.map(\.hex).joined() == Self.kansai[1].raw)
+        #expect(fields.first { $0.name == "余额" }?.money == 168)
+    }
+
+    /// 以前读的没存原文，重读后换成有原文的，不重复；卡里已覆盖的留着
+    @Test func 日本旧记录补上原文() throws {
+        func snapshot(_ entries: [FeliCaWallet.Entry], _ gates: [String]?) -> CardSnapshot {
+            var feliCa = FeliCaWallet(name: "日本交通 IC 卡", number: "01", balance: 27, currency: "JPY", entries: entries)
+            feliCa.gates = gates
+            return CardSnapshot(readAt: .now, wallets: [], feliCa: feliCa)
+        }
+        let old = Self.kansai[2...].map { FeliCaWallet.Entry(date: $0.date, amount: nil, balance: $0.balance, isTopUp: $0.isTopUp, raw: nil) }
+        let merged = try #require(snapshot(Array(Self.kansai[..<10]), ["AA"]).merging(older: snapshot(old, ["AA", "BB"])).feliCa)
+        #expect(merged.entries.count == 20)
+        #expect(merged.entries.filter { $0.raw != nil }.count == 10)
+        #expect(merged.gates == ["AA", "BB"])
     }
 
     @Test func 八达通() async throws {

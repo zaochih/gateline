@@ -1,0 +1,60 @@
+{
+  "sourceLanguage" : "zh-Hans",
+  "strings" : {
+    "「卡码一体」余额转移" : {
+      "comment" : "宜居畅通卡改为与乘车码共用余额时，卡内余额转走的那一笔。「卡码一体」是官方的叫法\n用在：卡片页、新卡、记录详情（Decoder.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「卡碼一體」餘額轉移"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to Online Account"
+          }
+        }
+      }
+    },
+    "重庆主城" : {
+      "comment" : "公交所在的地区：重庆中心城区\n用在：卡片页、新卡、记录详情（Decoder.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重慶主城"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Central Chongqing"
+          }
+        }
+      }
+    },
+    "重庆区县" : {
+      "comment" : "公交所在的地区：重庆中心城区以外的区和县\n用在：卡片页、新卡、记录详情（Decoder.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重慶區縣"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outer Chongqing"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -12,6 +12,8 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.1.1"
     CURRENT_PROJECT_VERSION: "9"
+    # 编译时列出代码里的界面文字，供 tools/sync_strings.py 同步
+    SWIFT_EMIT_LOC_STRINGS: "YES"
 packages:
   TransitKit:
     path: Packages/TransitKit
@@ -23,35 +25,55 @@ targets:
     sources: [App]
     dependencies:
       - package: TransitKit
+    postBuildScripts:
+      # 新增、删掉的界面文字写进语言文件，并注明用在哪里。只在 iOS 的 Debug 里跑，那里的文字最全
+      - name: 同步语言文件
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ "$CONFIGURATION" = Debug ] && [ "$PLATFORM_NAME" != macosx ]; then
+            /usr/bin/python3 "$SRCROOT/tools/sync_strings.py" "$OBJECT_FILE_DIR_normal/${ARCHS%% *}"
+          fi
     entitlements:
       path: App/Gateline.entitlements
       properties:
         com.apple.developer.nfc.readersession.formats: [TAG]
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.zaochih.gateline]
+        aps-environment: development
     info:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        # Mac 菜单栏上的名字
+        CFBundleName: $(APP_DISPLAY_NAME)
         CFBundleDevelopmentRegion: zh-Hans
-        CFBundleLocalizations: [zh-Hans]
+        CFBundleLocalizations: [zh-Hans, zh-Hant, en]
+        # 手机只设了一种语言时，系统设置里也列出「语言」
+        UIPrefersShowingLanguageSettings: true
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CloudContainer: $(CLOUD_CONTAINER)
+        # iCloud 有改动时由推送叫醒
+        UIBackgroundModes: [remote-notification]
         # 只用系统的 SHA-256 校验，不含需申报的加密
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
-        # 分享来的文件先由系统另存一份，不直接改原文件
-        LSSupportsOpeningDocumentsInPlace: false
+        # Mac 只允许写 true。只读不改，见 CardImporter
+        LSSupportsOpeningDocumentsInPlace: true
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: com.zaochih.gateline.cards
-            UTTypeDescription: 过闸卡片
+            UTTypeDescription: 「过闸」卡片
             UTTypeConformsTo: [public.json]
             UTTypeTagSpecification:
               public.filename-extension: [gateline]
         CFBundleDocumentTypes:
-          - CFBundleTypeName: 过闸卡片
+          - CFBundleTypeName: 「过闸」卡片
             CFBundleTypeRole: Viewer
             LSHandlerRank: Owner
             LSItemContentTypes: [com.zaochih.gateline.cards]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        LSApplicationCategoryType: public.app-category.travel
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
           UISceneConfigurations:
@@ -75,10 +97,19 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.zaochih.gateline
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # Mac 上是同一个 App（Mac Catalyst），标识也相同
+        SUPPORTS_MACCATALYST: "YES"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+        # Mac 没有 NFC，换成沙盒的权限
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": $(MAC_ENTITLEMENTS)
+        # 没有描述文件时带着 iCloud 权限打不开，本机编译换成 App/MacLocal.entitlements
+        MAC_ENTITLEMENTS: App/Mac.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        # 在线更新站点与优惠数据。去掉注释就启用；关闭时 App 完全不联网
-        # SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) ONLINE_DATA
+        # iCloud 同步的容器。留空就没有同步，设置里也不出现。
+        # 没有权限的版本一碰 CloudKit 就闪退，模拟器版不签名，所以留空
+        CLOUD_CONTAINER: iCloud.com.zaochih.gateline
+        "CLOUD_CONTAINER[sdk=iphonesimulator*]": ""
       configs:
         # 本地测试版。「读取全部文件」等调试功能也只在 Debug 里编译
         Debug:

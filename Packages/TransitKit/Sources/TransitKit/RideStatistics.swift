@@ -50,6 +50,11 @@ public struct RideStatistics: Hashable, Sendable {
         /// 线路与车站所在的城市
         public var city: String?
         public var count: Int
+
+        /// 排的是车站时，是不是这一站。`city` 是城市名，站点里的是代码
+        public func isStation(_ stop: Stop, database: StationDatabase = .shared) -> Bool {
+            !stop.station.isEmpty && name == stop.station && city == stop.city.flatMap(database.cityName)
+        }
     }
 
     /// 从旧到新
@@ -72,12 +77,16 @@ public struct RideStatistics: Hashable, Sendable {
         var name: String
         var city: String?
 
-        init?(_ event: Event, _ category: Category, _ database: StationDatabase) {
-            let stop = event.stop
+        /// 日本的一条里有进站与出站两处
+        static func all(_ event: Event, _ category: Category, _ database: StationDatabase) -> [Key] {
+            [event.origin, event.stop].compactMap { $0.flatMap { Key(event, $0, category, database) } }
+        }
+
+        private init?(_ event: Event, _ stop: Stop, _ category: Category, _ database: StationDatabase) {
             var city: String? { stop.city.flatMap(database.cityName) }
             switch category {
             case .line:
-                guard stop.hasLine else { return nil }
+                guard stop.hasLine, stop.line != event.operatorName else { return nil }
                 (name, self.city) = (stop.lineName, city)
             case .station:
                 guard !stop.station.isEmpty else { return nil }
@@ -105,10 +114,10 @@ public struct RideStatistics: Hashable, Sendable {
                     mine.insert(id)
                     // 跨零点的算在出发那天
                     guard !seen.contains(id), interval.map({ $0.start <= ride[0].date && ride[0].date < $0.end }) ?? true else { continue }
-                    trips.append(Trip(start: ride[0], end: ride.count > 1 ? ride[1] : nil, card: card))
+                    trips.append(Trip(start: ride[0], end: ride.count > 1 ? ride[1] : nil, card: card, currency: wallet.currency))
                     spent[wallet.currency, default: 0] += ride.reduce(0) { $0 + $1.amount }
                     func add(_ category: Category, to counts: inout [Key: Int]) {
-                        for key in Set(ride.compactMap { Key($0, category, database) }) { counts[key, default: 0] += 1 }
+                        for key in Set(ride.flatMap { Key.all($0, category, database) }) { counts[key, default: 0] += 1 }
                     }
                     add(.city, to: &cities)
                     add(.kind, to: &kinds)
@@ -134,7 +143,7 @@ public struct RideStatistics: Hashable, Sendable {
     public func trips(_ category: Category, _ rank: Rank, database: StationDatabase = .shared) -> [Trip] {
         trips.filter { trip in
             [trip.start, trip.end].contains { event in
-                event.flatMap { Key($0, category, database) }.map { $0.name == rank.name && $0.city == rank.city } ?? false
+                event.map { Key.all($0, category, database) }?.contains { $0.name == rank.name && $0.city == rank.city } ?? false
             }
         }
     }
@@ -151,6 +160,7 @@ extension Wallet {
         while index < events.count {
             let event = events[index]
             index += 1
+            if event.direction == .cancelledEntry { continue }
             guard event.direction == .entry, index < events.count else {
                 rides.append([event])
                 continue
@@ -161,6 +171,8 @@ extension Wallet {
             if next.direction == .exit, isSameCity, (0..<5 * 3600).contains(gap), next.follows(event, others: others) {
                 rides.append([event, next])
                 index += 1
+            } else if next.direction == .cancelledEntry, next.stop == event.stop, event.amount == 0, (0..<5 * 3600).contains(gap) {
+                index += 1 // 进站又取消了，两条都不算
             } else if next.direction == .entry, !event.stop.station.isEmpty, next.stop == event.stop, event.amount == 0, (0..<1800).contains(gap) {
                 continue // 刷了没进成，在同一站又刷了一次
             } else {
@@ -176,7 +188,7 @@ extension Event {
         guard !isTopUp else { return false }
         let isRail = TransitFamily.rail.contains(stop.kind)
         // 没有进出方向的零元轨道记录是闸机处理，不是乘车；BOM 的是补票
-        if isRail, direction == nil { return amount > 0 && stop.kind != "BOM" }
+        if isRail, direction == nil, origin == nil { return amount > 0 && stop.kind != "BOM" }
         return isRail || TransitFamily.bus.contains(stop.kind) || ["公共交通", "轮渡", "出租车", "自行车"].contains(stop.kind)
     }
 }
@@ -184,9 +196,7 @@ extension Event {
 extension Stop {
     fileprivate var rideKind: String {
         if kind == "BOM" { return "地铁" }
-        // 站点库里归在公交
-        for name in ["电梯", "扶梯", "索道"] where line.hasSuffix(name) { return name }
-        return kind
+        return facility ?? kind
     }
 
     /// 有些城市的公交只记到公司或车型

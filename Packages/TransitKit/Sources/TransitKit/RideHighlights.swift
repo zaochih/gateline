@@ -6,6 +6,7 @@ public struct Trip: Hashable, Sendable {
     public var end: Event?
     /// 第几张卡，与统计时传入的顺序相同
     public var card = 0
+    public var currency = "CNY"
 
     public var date: Date { start.date }
     public var amount: Int { start.amount + (end?.amount ?? 0) }
@@ -14,7 +15,7 @@ public struct Trip: Hashable, Sendable {
     public var duration: TimeInterval? { end.map { $0.date.timeIntervalSince(start.date) } }
 
     /// 出行日，凌晨四点才换日：夜里坐车回家还算前一天的
-    public var travelDay: Date { ChinaTime.calendar.startOfDay(for: date - 4 * 3600) }
+    public var travelDay: Date { ChinaTime.calendar.startOfDay(for: start.hasTime ? date - 4 * 3600 : date) }
     /// 出站，没有出站的就是上车
     public var last: Event { end ?? start }
     /// 这一端过了零点，但这趟还算前一天的
@@ -24,12 +25,15 @@ public struct Trip: Hashable, Sendable {
 
     /// 两头的站名都认得，且不是同站进出
     fileprivate var hasBothStations: Bool {
-        guard let end else { return false }
-        return !start.stop.station.isEmpty && !end.stop.station.isEmpty && start.stop.station != end.stop.station
+        guard let (from, to) = ends else { return false }
+        return !from.station.isEmpty && !to.station.isEmpty && from.station != to.station
     }
 
+    /// 日本的卡一条里就有两头
+    fileprivate var ends: (from: Stop, to: Stop)? { end.map { (start.stop, $0.stop) } ?? start.origin.map { ($0, start.stop) } }
+
     /// 不分往返
-    fileprivate var route: Set<String> { Set([start.stop, last.stop].map(\.routeKey)) }
+    fileprivate var route: Set<String> { Set([ends?.from ?? start.stop, last.stop].map(\.routeKey)) }
 }
 
 extension Stop {
@@ -82,11 +86,11 @@ extension RideStatistics {
         return trips.filter(\.isRail).reduce(0) { total, trip in total + (trip.end.map { minute($0.date) - minute(trip.date) } ?? 0) }
     }
 
-    public var longest: Trip? { trips.filter(\.hasBothStations).max { $0.duration! < $1.duration! } }
+    public var longest: Trip? { trips.filter { $0.hasBothStations && $0.end != nil }.max { $0.duration! < $1.duration! } }
 
     /// 按出行日里的先后比，凌晨四点前的算前一晚。最早看进站，最晚看出站
-    public var earliest: Trip? { trips.min { Self.clock($0, $0.start) < Self.clock($1, $1.start) } }
-    public var latest: Trip? { trips.max { Self.clock($0, $0.last) < Self.clock($1, $1.last) } }
+    public var earliest: Trip? { trips.filter(\.start.hasTime).min { Self.clock($0, $0.start) < Self.clock($1, $1.start) } }
+    public var latest: Trip? { trips.filter(\.start.hasTime).max { Self.clock($0, $0.last) < Self.clock($1, $1.last) } }
 
     private static func clock(_ trip: Trip, _ event: Event) -> TimeInterval { event.date.timeIntervalSince(trip.travelDay) }
 
@@ -94,8 +98,8 @@ extension RideStatistics {
     public var favoriteRoute: (from: Stop, to: Stop, count: Int)? {
         var routes: [Set<String>: (from: Stop, to: Stop, count: Int)] = [:]
         for trip in trips where trip.hasBothStations {
-            let stops = [trip.start.stop, trip.end!.stop]
-            routes[trip.route, default: (stops[0], stops[1], 0)].count += 1
+            let ends = trip.ends!
+            routes[trip.route, default: (ends.from, ends.to, 0)].count += 1
         }
         // 次数相同的取走得早的那条，免得每次打开不一样
         guard let most = routes.values.map(\.count).max(), most > 1 else { return nil }

@@ -1,5 +1,4 @@
 import Foundation
-import os
 import SQLite3
 
 /// 站点库的卡系，与 Data/stations 里的文件名后缀一致。
@@ -10,7 +9,7 @@ public enum Scheme: String, Sendable {
         switch self {
         case .tUnion: "交通联合"
         case .cityUnion: "城市一卡通"
-        case .lingnan: "岭南通"
+        case .lingnan: Application.lingnan.name
         case .macau: "澳门通"
         }
     }
@@ -27,10 +26,13 @@ enum TransitFamily: String, Sendable {
         }
     }
 
+    private static let busKinds: Set = ["公交", "定制公交", "BRT", "有轨电车"]
+    private static let railKinds: Set = ["地铁", "城际", "磁浮", "铁路", "BOM"]
+
     func contains(_ kind: String) -> Bool {
         switch self {
-        case .bus: ["公交", "定制公交", "BRT", "有轨电车"].contains(kind)
-        case .rail: ["地铁", "城际", "磁浮", "铁路", "BOM"].contains(kind) || kind.contains("轨")
+        case .bus: Self.busKinds.contains(kind)
+        case .rail: Self.railKinds.contains(kind) || kind.contains("轨")
         }
     }
 }
@@ -53,22 +55,26 @@ struct City: Hashable, Sendable {
     let deviceCount: Int
 }
 
-/// 站点、卡名、线路规则与累计优惠，都在一个 SQLite 里，换就一起换。
+/// 站点、卡名、线路规则与累计优惠，都在内置的一个 SQLite 里。
 public final class StationDatabase: @unchecked Sendable {
-    /// 正在用的一份：起初是内置的，下载了更新的就换掉。
-    public static var shared: StationDatabase { current.withLock { $0 } }
-    static let bundled = try! StationDatabase(url: Bundle.module.url(forResource: "stations", withExtension: "sqlite")!)
-    private static let current = OSAllocatedUnfairLock(initialState: bundled)
-    static func use(_ database: StationDatabase) { current.withLock { $0 = database } }
-
-    /// 表结构或规则写法不兼容时才加一，同时换发布路径。
-    static let format = 1
+    public static let shared = try! StationDatabase(url: Bundle.module.url(forResource: "stations", withExtension: "sqlite")!)
 
     private let lock = NSLock()
     private var handle: OpaquePointer?
     private var buckets: [String: [Device]] = [:]
     private var prefixes: [String: [String]] = [:]
     private var cityNames: [String: String] = [:]
+    private var agencyNames: [String: String] = [:]
+    /// 城市代码与城市名 → 原名 → 英文名
+    private var englishNames: [String: [String: String]] = [:]
+    /// 简体 → 繁体。空的有几种写法，不能自动转
+    private var hantCharacters: [Character: String] = [:]
+    /// 城市代码与城市名 → 原名 → 繁体，只有带一对多的字的
+    private var hantNames: [String: [String: String]] = [:]
+    /// 城市代码与城市名 → 线路 → 标志色，如 0xE4002B
+    private var lineColors: [String: [String: UInt32]] = [:]
+    /// 城市代码与城市名，日本不在内。空的是城市名与卡名自己
+    private var chineseCities: Set<String> = []
     let rules: LineRules
     let discounts: [MonthlyDiscount]
     /// 日期加当天序号，yyyyMMddNN，越大越新
@@ -77,7 +83,7 @@ public final class StationDatabase: @unchecked Sendable {
     init(url: URL) throws {
         var handle: OpaquePointer?
         do {
-            // 文件只会整个换掉，不会改动。不声明 immutable 的话，运行中文件被移走后查询会失败
+            // 安装包里的文件不会改动
             guard sqlite3_open_v2(url.absoluteURL.absoluteString + "?immutable=1", &handle, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX | SQLITE_OPEN_URI, nil) == SQLITE_OK else { throw CocoaError(.fileReadCorruptFile) }
             func value(_ sql: String) throws -> String {
                 var statement: OpaquePointer?
@@ -86,11 +92,8 @@ public final class StationDatabase: @unchecked Sendable {
                       let text = sqlite3_column_text(statement, 0) else { throw CocoaError(.fileReadCorruptFile) }
                 return String(cString: text)
             }
-            guard try value("SELECT value FROM meta WHERE key = 'format'") == String(Self.format),
-                  let version = Int(try value("SELECT value FROM meta WHERE key = 'version'")) else { throw CocoaError(.fileReadCorruptFile) }
+            guard let version = Int(try value("SELECT value FROM meta WHERE key = 'version'")) else { throw CocoaError(.fileReadCorruptFile) }
             self.version = version
-            // 缺表的不能用
-            for table in ["city", "card_name", "device"] { _ = try value("SELECT 1 FROM \(table) LIMIT 1") }
             rules = try LineRules(json: Data(value("SELECT json FROM document WHERE name = 'line-rules'").utf8))
             discounts = try MonthlyDiscount.decode(Data(value("SELECT json FROM document WHERE name = 'monthly-discounts'").utf8))
         } catch {
@@ -99,6 +102,15 @@ public final class StationDatabase: @unchecked Sendable {
         }
         self.handle = handle
         for row in rows("SELECT code, name FROM city") { cityNames[row[0]] = row[1] }
+        chineseCities = Set(cityNames.keys).union(cityNames.values).union([""])
+        for row in rows("SELECT code, name FROM agency") { agencyNames[row[0]] = row[1] }
+        for row in rows("SELECT city, name, english FROM english_name") { englishNames[row[0], default: [:]][row[1]] = row[2] }
+        for (code, city) in cityNames where englishNames[code] != nil { englishNames[city] = englishNames[code] }
+        for row in rows("SELECT simplified, traditional FROM hant_character") { hantCharacters[Character(row[0])] = row[1] }
+        for row in rows("SELECT city, name, traditional FROM hant_name") { hantNames[row[0], default: [:]][row[1]] = row[2] }
+        for (code, city) in cityNames where hantNames[code] != nil { hantNames[city] = hantNames[code] }
+        for row in rows("SELECT city, line, color FROM line_color") { lineColors[row[0], default: [:]][row[1]] = UInt32(row[2], radix: 16) }
+        for (code, city) in cityNames where lineColors[code] != nil { lineColors[city] = lineColors[code] }
     }
 
     deinit { sqlite3_close(handle) }
@@ -107,14 +119,73 @@ public final class StationDatabase: @unchecked Sendable {
 
     public func cityName(_ code: String) -> String? { cityNames[code] }
 
+    /// 收单机构。`code` 是机构与城市各四位，卡里后面补的 F 可带可不带
+    public func agencyName(_ code: String) -> String? { agencyNames[String(code.prefix(8))] }
+
     /// 卡号开头的发卡行识别码对应的卡名，取最长匹配。
     public func cardName(number: String) -> String? {
         rows("SELECT name FROM card_name WHERE substr(?1, 1, length(iin)) = iin ORDER BY length(iin) DESC LIMIT 1", [number])
             .first?[0]
     }
 
+    /// 不靠卡号认的卡名。`key` 是发卡行识别码，或 card-names-other.csv 里的代号
+    func cardName(key: String) -> String? {
+        rows("SELECT name FROM card_name WHERE iin = ?1", [key]).first?[0]
+    }
+
+    /// 车站或线路的英文名，没有的返回 nil。`city` 是城市代码或城市名；查城市名与卡名时留空
+    public func englishName(_ name: String, city: String?) -> String? {
+        if let city, let found = englishNames[city]?[name] { return found }
+        // 各城市的「1号线」「898路」写法一致，不必逐个列
+        if let match = name.wholeMatch(of: /([0-9A-Z]+)号?线/) { return "Line \(match.1)" }
+        if let match = name.wholeMatch(of: /快速公交([0-9]+)线/) { return "BRT Line \(match.1)" }
+        if let match = name.wholeMatch(of: /(夜?)([0-9A-Z]+)路/) { return "\(match.1.isEmpty ? "" : "Night ")Bus \(match.2)" }
+        return nil
+    }
+
+    /// 车站或线路的繁体写法，逐字转换，不换成当地说法。日文，以及带一对多的字又没考证过的，返回 nil
+    public func traditionalName(_ name: String, city: String?) -> String? {
+        guard let city, chineseCities.contains(city), !hantCharacters.isEmpty else { return nil }
+        if let found = hantNames[city]?[name] { return found }
+        var result = ""
+        for character in name {
+            let converted = hantCharacters[character] ?? String(character)
+            guard !converted.isEmpty else { return nil }
+            result += converted
+        }
+        return result
+    }
+
+    /// 线路的标志色，没有登记的返回 nil。`city` 是城市代码或城市名
+    public func lineColor(_ line: String, city: String?) -> UInt32? { city.flatMap { lineColors[$0]?[line] } }
+
+    public struct JapanName: Sendable { public var english, simplified, traditional: String? }
+
+    /// 日本车站、线路或公司的译名，没有的那一种为 nil。
+    /// 同名的车站读法可能不同，如「日本橋」，`context` 用来区分：车站给所在线路，线路给车站；分不清的没有英文名，中文用通用的那一种
+    public func japanName(_ name: String, context: String?) -> JapanName? {
+        let found = rows("SELECT context, english, simplified, traditional FROM japan_name WHERE name = ?1", [name])
+        guard let common = found.first(where: { $0[0].isEmpty }) else { return nil }
+        let exact = found.first { !$0[0].isEmpty && $0[0] == context }
+        func text(_ value: String) -> String? { value.isEmpty ? nil : value }
+        return JapanName(english: text((exact ?? common)[1]), simplified: text(exact?[2] ?? "") ?? text(common[2]), traditional: text(exact?[3] ?? "") ?? text(common[3]))
+    }
+
+    struct JapanStation { var kind, line, station, operatorName: String }
+
+    /// `code` 是地区、线区、站序各两位十六进制
+    func japanStation(_ code: String) -> JapanStation? {
+        rows("SELECT kind, line, station, operator FROM japan_station WHERE code = ?1", [code]).first
+            .map { JapanStation(kind: $0[0], line: $0[1], station: $0[2], operatorName: $0[3]) }
+    }
+
+    func japanBus(_ code: String) -> String? { rows("SELECT operator FROM japan_bus WHERE code = ?1", [code]).first?[0] }
+
     /// yyyy-MM-dd
-    public var date: String { DataManifest.date(version) }
+    public var date: String {
+        let digits = String(version)
+        return [digits.prefix(4), digits.dropFirst(4).prefix(2), digits.dropFirst(6).prefix(2)].joined(separator: "-")
+    }
     public var upstreamRevision: String { rows("SELECT value FROM meta WHERE key = 'upstream'").first?[0] ?? "" }
     public var deviceCount: Int { Int(rows("SELECT count(*) FROM device").first?[0] ?? "") ?? 0 }
 

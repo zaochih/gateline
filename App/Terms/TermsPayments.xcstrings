@@ -1,0 +1,240 @@
+{
+  "sourceLanguage" : "zh-Hans",
+  "strings" : {
+    "Apple 钱包充值" : {
+      "comment" : "在 iPhone 的「钱包」App 里给交通卡充值。App 名须与该语言的 iOS 一致\n用在：卡片页、新卡、记录详情（Decoder.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple「錢包」加值"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Wallet Top-Up"
+          }
+        }
+      }
+    },
+    "BOM" : {
+      "comment" : "地铁站的人工售票处理机\n用在：卡片页、新卡、记录详情（RideStatistics.swift、StationDatabase.swift、Data 里的 4 份表）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BOM"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ticket Office"
+          }
+        }
+      }
+    },
+    "交通卡服务站" : {
+      "comment" : "用在：卡片页、新卡、记录详情（Data/stations/Shanghai/cu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交通卡服務站"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card Service Center"
+          }
+        }
+      }
+    },
+    "便利店" : {
+      "comment" : "用在：卡片页、新卡、记录详情（Decoder.swift、Data 里的 3 份表）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "便利商店"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convenience Store"
+          }
+        }
+      }
+    },
+    "停车场" : {
+      "comment" : "用在：卡片页、新卡、记录详情（Data/stations/Shanghai/cu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停車場"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parking"
+          }
+        }
+      }
+    },
+    "充值" : {
+      "comment" : "用在：卡片页、新卡、记录详情（Decoder.swift、JapanDecoder.swift、Data/stations/Guangdong/Shenzhen/cu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加值"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Up"
+          }
+        }
+      }
+    },
+    "加油站" : {
+      "comment" : "用在：卡片页、新卡、记录详情（Data/stations/Shanghai/cu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加油站"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gas Station"
+          }
+        }
+      }
+    },
+    "地铁服务中心" : {
+      "comment" : "用在：卡片页、新卡、记录详情（Data/stations/Shanghai/cu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地鐵服務中心"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metro Service Center"
+          }
+        }
+      }
+    },
+    "手机充值" : {
+      "comment" : "用发卡公司的手机 App 充值\n用在：卡片页、新卡、记录详情（Decoder.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手機加值"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobile Top-Up"
+          }
+        }
+      }
+    },
+    "消费" : {
+      "comment" : "一般的扣款\n用在：卡片页、新卡、记录详情（Decoder.swift、JapanDecoder.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消費"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment"
+          }
+        }
+      }
+    },
+    "网上充值" : {
+      "comment" : "在网上充值\n用在：卡片页、新卡、记录详情（Data/stations/Shanghai/cu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網路加值"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Online Top-Up"
+          }
+        }
+      }
+    },
+    "自助充值" : {
+      "comment" : "在自助机上充值\n用在：卡片页、新卡、记录详情（Data/stations/Shanghai/cu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自助加值"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Self-Service Top-Up"
+          }
+        }
+      }
+    },
+    "购物" : {
+      "comment" : "在商店里刷卡\n用在：卡片页、新卡、记录详情（JapanDecoder.swift、Data/stations/Jiangsu/Nanjing/other-tu.csv、Data/stations/Shanghai/cu.csv）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購物"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shopping"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

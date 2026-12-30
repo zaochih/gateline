@@ -6,9 +6,9 @@ import TransitKit
 extension RideMode {
     var title: String {
         switch self {
-        case .rail: "轨道交通"
-        case .bus: "公交"
-        case .other: "其他"
+        case .rail: String(localized: "轨道交通")
+        case .bus: String(localized: "公交")
+        case .other: String(localized: "其他")
         }
     }
 
@@ -27,7 +27,7 @@ extension RideMode {
 struct TripChart: View {
     let title: String?
     let trips: [Trip]
-    let spent: String
+    let isMixed: Bool
     let buckets: [TripBucket]
     @State private var selected: Int?
 
@@ -39,11 +39,9 @@ struct TripChart: View {
                 Text(text).font(.subheadline).foregroundStyle(.secondary)
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text("\((bucket?.trips ?? trips).count)")
-                    .font(.system(.largeTitle, design: .rounded, weight: .semibold)).monospacedDigit()
-                Text("趟").font(.headline)
+                Text(Self.total((bucket?.trips ?? trips).count)).font(.headline)
                 Spacer()
-                Text(bucket.map { Format.money($0.trips.reduce(0) { $0 + $1.start.amount + ($1.end?.amount ?? 0) }) } ?? spent)
+                Text(Format.spent((bucket?.trips ?? trips).reduce(into: [:]) { $0[$1.currency, default: 0] += $1.amount }, isMixed: isMixed))
                     .font(.system(.title3, design: .rounded, weight: .medium)).monospacedDigit()
             }
             .accessibilityElement(children: .combine)
@@ -51,6 +49,15 @@ struct TripChart: View {
             legend.padding(.top, buckets.isEmpty ? 6 : 12)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// 一句话里只有数字用大字，换了语言数字在哪都对
+    private static func total(_ count: Int) -> AttributedString {
+        var text = AttributedString(localized: "\(count) 趟", options: .applyReplacementIndexAttribute)
+        for run in text.runs where run.replacementIndex != nil {
+            text[run.range].swiftUI.font = .system(.largeTitle, design: .rounded, weight: .semibold).monospacedDigit()
+        }
+        return text
     }
 
     /// 整段时间里有的才列，按住时不增减，免得跳动
@@ -62,7 +69,7 @@ struct TripChart: View {
                 HStack(spacing: 6) {
                     Circle().fill(mode.color).frame(width: 8, height: 8)
                     Text(mode.title).foregroundStyle(.secondary)
-                    Text("\((bucket?.trips ?? trips).count { $0.mode == mode })").monospacedDigit()
+                    Text((bucket?.trips ?? trips).count { $0.mode == mode }, format: .number).monospacedDigit()
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -97,12 +104,12 @@ struct TripChart: View {
     private var chart: some View {
         Chart(segments) { segment in
             let radius: CGFloat = segment.isTop ? 3 : 0
-            RectangleMark(xStart: .value("时间", Double(segment.index) - 0.36), xEnd: .value("时间", Double(segment.index) + 0.36),
-                          yStart: .value("趟数", segment.from), yEnd: .value("趟数", segment.from + segment.count))
+            RectangleMark(xStart: .value(String(localized: "时间"), Double(segment.index) - 0.36), xEnd: .value(String(localized: "时间"), Double(segment.index) + 0.36),
+                          yStart: .value(String(localized: "趟数"), segment.from), yEnd: .value(String(localized: "趟数"), segment.from + segment.count))
                 .foregroundStyle(segment.mode.color.mix(with: Color(uiColor: .secondarySystemGroupedBackground), by: selected == nil || selected == segment.index ? 0 : 0.5))
                 .clipShape(UnevenRoundedRectangle(topLeadingRadius: radius, topTrailingRadius: radius))
                 .accessibilityLabel(Self.name(buckets[segment.index]))
-                .accessibilityValue("\(segment.mode.title) \(segment.count) 趟")
+                .accessibilityValue(String(localized: "\(segment.mode.title) \(segment.count) 趟"))
         }
         .chartXScale(domain: -0.5...(Double(buckets.count) - 0.5))
         .chartXSelection(value: $selected)
@@ -117,7 +124,7 @@ struct TripChart: View {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
                 AxisGridLine()
                 // 趟数没有小数
-                if let count = value.as(Double.self), count == count.rounded() { AxisValueLabel { Text("\(Int(count))") } }
+                if let count = value.as(Double.self), count == count.rounded() { AxisValueLabel { Text(Int(count), format: .number) } }
             }
         }
         .frame(height: 150)
@@ -128,13 +135,13 @@ struct TripChart: View {
     private var labels: [(index: Int, text: String)] {
         guard let unit = buckets.first?.unit else { return [] }
         let calendar = ChinaTime.calendar
-        let starts = buckets.map { calendar.dateComponents([.year, .month, .day, .weekday], from: $0.interval.start) }
+        let starts = buckets.map { calendar.dateComponents([.year, .month, .day], from: $0.interval.start) }
         let all: [(index: Int, text: String)] = starts.enumerated().compactMap { index, date in
             switch unit {
-            case .day where buckets.count <= 7: (index, ["日", "一", "二", "三", "四", "五", "六"][date.weekday! - 1])
-            case .day: index % 7 == 0 ? (index, "\(date.day!)日") : nil
-            case .week: index == 0 || starts[index - 1].month != date.month ? (index, "\(date.month!)月") : nil
-            case .month where buckets.count <= 13: buckets.count <= 7 || index % 2 == 0 ? (index, "\(date.month!)月") : nil
+            case .day where buckets.count <= 7: (index, Format.weekday(buckets[index].interval.start))
+            case .day: index % 7 == 0 ? (index, String(localized: "\(date.day!)日")) : nil
+            case .week: index == 0 || starts[index - 1].month != date.month ? (index, Format.shortMonth(buckets[index].interval.start)) : nil
+            case .month where buckets.count <= 13: buckets.count <= 7 || index % 2 == 0 ? (index, Format.shortMonth(buckets[index].interval.start)) : nil
             case .month, .quarter: index == 0 || starts[index - 1].year != date.year ? (index, "\(date.year!)") : nil
             }
         }
@@ -150,7 +157,7 @@ struct TripChart: View {
         case .month: return Format.month(start)
         case .quarter:
             let date = ChinaTime.calendar.dateComponents([.year, .month], from: start)
-            return "\(date.year!)年第\((date.month! - 1) / 3 + 1)季度"
+            return String(localized: "\(String(date.year!))年第\((date.month! - 1) / 3 + 1)季度")
         }
     }
 }
