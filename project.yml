@@ -69,7 +69,7 @@ targets:
         CFBundleDocumentTypes:
           - CFBundleTypeName: 「过闸」卡片
             CFBundleTypeRole: Viewer
-            LSHandlerRank: Owner
+            LSHandlerRank: $(FILE_HANDLER_RANK)
             LSItemContentTypes: [com.zaochih.gateline.cards]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
@@ -98,7 +98,6 @@ targets:
           - "8008"                      # 八达通
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.zaochih.gateline
         TARGETED_DEVICE_FAMILY: "1,2"
         # Mac 上是同一个 App（Mac Catalyst），标识也相同
         SUPPORTS_MACCATALYST: "YES"
@@ -113,8 +112,14 @@ targets:
         CLOUD_CONTAINER: iCloud.com.zaochih.gateline
         "CLOUD_CONTAINER[sdk=iphonesimulator*]": ""
       configs:
-        # 本地测试版。「读取全部文件」等调试功能也只在 Debug 里编译
+        # 本地开发版。标识与正式版不同，能同时装着，卡片各存各的。
+        # 「读取全部文件」等调试功能也只在 Debug 里编译
         Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.zaochih.gateline.dev
           APP_DISPLAY_NAME: 过闸 β
+          # 两个都装着时，.gateline 文件默认用正式版打开
+          FILE_HANDLER_RANK: Alternate
         Release:
+          PRODUCT_BUNDLE_IDENTIFIER: com.zaochih.gateline
           APP_DISPLAY_NAME: 过闸
+          FILE_HANDLER_RANK: Owner

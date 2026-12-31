@@ -36,7 +36,7 @@ xcrun simctl install booted build/DerivedData/Build/Products/Debug-iphonesimulat
 ```
 
 ```bash
-xcrun simctl launch --terminate-running-process booted com.zaochih.gateline -DemoCards
+xcrun simctl launch --terminate-running-process booted com.zaochih.gateline.dev -DemoCards
 ```
 
 编译 Mac 版（Mac Catalyst，与 iOS 同一个 App）：
@@ -52,6 +52,8 @@ open -n build/DerivedData/Build/Products/Debug-maccatalyst/Gateline.app --args -
 ```
 
 iPad 与 Mac 没有 NFC，要外接读卡器（`CardReaderWatcher`）：接上后底部提示放卡，放上去就读；没接时不显示。带 `-DemoReader` 可以看接上后的样子。
+
+Debug 版叫「过闸 β」，标识是 `com.zaochih.gateline.dev`，与 TestFlight、App Store 的「过闸」（`com.zaochih.gateline`）是两个 App：可以同时装着，卡片各存各的，试东西、截图都不会动到真实的卡。要把真实的卡拿过来，用导出与导入。
 
 `TransitKit` 的测试不依赖 iOS，在 Mac 上直接跑。
 
@@ -116,7 +118,7 @@ iPad 与 Mac 没有 NFC，要外接读卡器（`CardReaderWatcher`）：接上�
 9. 带示例卡打开：
 
    ```bash
-   xcrun devicectl device process launch --terminate-existing --device 手机的UDID com.u$ID.gateline -- -DemoCards
+   xcrun devicectl device process launch --terminate-existing --device 手机的UDID com.u$ID.gateline.dev -- -DemoCards
    ```
 
 没有付费账号又想要真卡的数据，可以请别人用过闸读卡后导出 `.gateline`，或用 `tools/CardProbe`（只读的 Android 工具）读，再到「设置 → 导入」。
@@ -352,6 +354,7 @@ xcodebuild -project Gateline.xcodeproj -scheme Gateline -configuration Debug -de
 ```
 
 - 收发在 `CloudSync`，用系统的 `CKSyncEngine`，存在用户自己的私有库里。每张卡一条记录，内容在加密字段里，记录名是卡片标识的哈希，不写卡号。默认关闭，示例卡不同步。
+- 两个 App 用同一个容器，但从 Xcode 装的连开发环境，TestFlight 与 App Store 的连正式环境，数据互不相通：「过闸 β」里的卡不会同步到正式版，反过来也一样。
 - 合并规则在 `SavedCard.merging`：记录取并集，卡名、置顶与每条备注各取后改的。必须与先后次序无关，再并一次也不变，否则两台设备会来回改个没完。改了就跑 `CloudSyncTests`，里面有几台假设备乱序同步。
 - 宁可多留一张卡，不能少一张：一边删一边改的留着，退出或换了 iCloud 账号只关掉同步，不动本机的卡。
 - 记录的写法变了、旧版读不了时，`CloudSync.version` 加一。
