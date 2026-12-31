@@ -41,7 +41,7 @@ final class EventViewController: RowsViewController {
         let (event, otherEnd, transfer, currency) = (wallet.events[index], wallet.otherEnd(of: index), wallet.transfer(of: index), wallet.currency)
         let note = card?.note(event)
         // 顶部已有的不再列
-        var rows: [Row] = event.amount == 0 && event.isAmountKnown ? [.stacked(String(localized: "金额"), Format.noCharge(isTransfer: transfer != nil))] : []
+        var rows: [Row] = event.amount == 0 && event.isAmountKnown && !event.isIssue ? [.stacked(String(localized: "金额"), Format.noCharge(isTransfer: transfer != nil))] : []
         if event.amount > 0, let discount = transfer?.discount { rows.append(.stacked(String(localized: "换乘优惠"), "-" + Format.money(discount, currency: currency))) }
         if let stop = transfer?.origin.stop { rows.append(.stacked(String(localized: "换乘自"), [stop.name, stop.secondaryLine].compactMap(\.self).joined(separator: "  "), names: [stop.localizedName, stop.localizedSecondaryLine].compactMap(\.self))) }
         if let balance = event.balance { rows.append(.stacked(String(localized: "余额"), Format.money(balance, currency: currency))) }
@@ -136,7 +136,7 @@ private final class EventHeroView: UIView {
         let isLong = event.placeName.size(withAttributes: [.font: UIFont.rounded(34, weight: .semibold)]).width > 340
         let headline = label(isFree ? event.placeName : Format.signedMoney(event, currency: currency),
                              UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: .rounded(!isFree ? 48 : isLong ? 28 : 34, weight: .semibold)),
-                             event.isTopUp ? .systemGreen : .label, names: isFree ? event.placeNames : [])
+                             event.isTopUp && !event.isIssue ? .systemGreen : .label, names: isFree ? event.placeNames : [])
         headline.accessibilityTraits = .header
         for view in [icon, headline] { stack.addArrangedSubview(view) }
         stack.setCustomSpacing(8, after: icon)
@@ -213,6 +213,32 @@ final class RawEventViewController: RowsViewController {
         return choices.min { cost($0) < cost($1) }!
     }
 
+    /// 代码对应的名称或状态，认不出的为空
+    private static func meaning(_ field: RecordField, isTUnion: Bool) -> String? {
+        let database = StationDatabase.shared
+        // 机构字段带着城市，全卡统一
+        if field.name.hasSuffix("机构") { return database.agencyName(field.hex) }
+        // 其余的代码，城市一卡通等另有一套
+        guard isTUnion else { return nil }
+        switch field.name {
+        case "发卡机构代码": return database.issuerName(field.hex).map(NameLanguage.ofApp)
+        case "国家代码": return ["00000156": "CN", "00000344": "HK", "00000446": "MO"][field.hex].flatMap { Locale.app.localizedString(forRegionCode: $0) }
+        case "省级代码": return NameLanguage.province(field.hex)
+        case "城市代码", "城市", "进站城市", "出站城市", "上车城市", "下车城市": return database.cityName(field.hex).map(NameLanguage.ofApp)
+        case "互联互通标识": return field.hex.allSatisfy { $0 == "0" } ? String(localized: "未启用") : String(localized: "启用")
+        case "卡种": return Int(field.hex, radix: 16).flatMap(CardInfo.kindName)?.term
+        default: return nil
+        }
+    }
+
+    /// 原文与逐个字段
+    static func rows(_ record: RawRecord, _ wallet: Wallet) -> [Row] {
+        [Row(title: String(localized: "原文"), value: record.hex, isCode: true)]
+            + record.fields(in: record.sfi == 0x1E ? .tUnion : wallet.application, city: wallet.info?.city).map { field in
+                return Row(title: field.name.term, value: [field.hex, field.money.map { Format.money($0, currency: wallet.currency) }, meaning(field, isTUnion: record.sfi == 0x1E || wallet.application == .tUnion)].compactMap(\.self).joined(separator: "  "))
+            }
+    }
+
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         // 分栏与否一变，接着就会整个重排
@@ -225,12 +251,7 @@ final class RawEventViewController: RowsViewController {
         if let dataRow = event.dataRow { rows.append(Row(title: String(localized: "站点数据行"), value: dataRow, isCode: true)) }
         var sections: [(title: String?, rows: [Row])] = [(nil, rows)]
         for record in event.raw + event.related {
-            let fields = record.fields(in: record.sfi == 0x1E ? .tUnion : wallet.application, city: wallet.info?.city).map { field in
-                // 机构字段带着城市，全卡统一，认得的都写上名称
-                let agency = field.name.hasSuffix("机构") ? StationDatabase.shared.agencyName(field.hex) : nil
-                return Row(title: field.name.term, value: [field.hex, field.money.map { Format.money($0, currency: wallet.currency) }, agency].compactMap(\.self).joined(separator: "  "))
-            }
-            sections.append((record.sfi == 0 ? nil : "SFI " + String(format: "%02X", record.sfi), [Row(title: String(localized: "原文"), value: record.hex, isCode: true)] + fields))
+            sections.append((record.sfi == 0 ? nil : "SFI " + String(format: "%02X", record.sfi), Self.rows(record, wallet)))
         }
         let columns = Self.balance(sections)
         super.init(title: String(localized: "原始数据"), sections: sections, leading: columns.left.count)
@@ -238,7 +259,7 @@ final class RawEventViewController: RowsViewController {
         navigationItem.largeTitleDisplayMode = .never
         // 反馈时整条贴出去就够用，不带卡号
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        let shown = [event.isTopUp ? String(localized: "充值") : event.directionName,
+        let shown = [event.isTopUp && !event.isIssue ? String(localized: "充值") : event.directionName,
                      event.cityName, event.secondaryLine, event.placeName].compactMap(\.self).joined(separator: " ")
         var summary = [String(localized: "过闸 \(version)，数据 \(StationDatabase.shared.date)"), String(localized: "卡片 \(wallet.name.term)"), String(localized: "显示为 \(shown)"),
                        String(localized: "金额 \(Format.signedMoney(event, currency: wallet.currency))")]

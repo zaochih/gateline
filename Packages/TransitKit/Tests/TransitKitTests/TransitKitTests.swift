@@ -71,6 +71,14 @@ private func fare(sequence: Int = 1, amount: Int, kind: String, terminal: String
 }
 
 @Suite struct 站点匹配 {
+    /// 珠海公交的机具把城市写成 0755 或 7835，线路认不出也要有城市
+    @Test(arguments: [("0755", "9201", "201"), ("0755", "0085", "85"), ("0755", "9999", ""), ("7835", "0602", "Z106"), ("7835", "0603", "")])
+    func 珠海公交的城市(prefix: String, code: String, line: String) throws {
+        let hex = "06" + String(repeating: "0", count: 16) + "02" + code + String(repeating: "0", count: 10) + "0000006400000000" + "20260101080000" + prefix + String(repeating: "0", count: 28)
+        let event = try #require(CardDecoder().events(.init(application: .tUnion, balance: 0, records: [RawRecord(sfi: 0x1E, hex: hex)])).first)
+        #expect(event.stop.city == "5850" && event.stop.kind == "公交" && event.stop.line == line)
+    }
+
     @Test(arguments: [
         ("1000", "010001", "1号线", "高井"),
         ("2900", "00010011", "1号线", "莘庄"),
@@ -236,6 +244,8 @@ private struct FakeCard: CardChannel {
         let snapshot = try await CardReader(channel: FakeCard(records: [0x1E: [trip, blank], 0x18: []])).read()
         #expect(snapshot.wallets.map(\.application) == [.tUnion])
         #expect(snapshot.wallets[0].balance == 4900)
+        #expect(Purse.fields(files: snapshot.wallets[0].files).map(\.money) == [5000, 100])
+        #expect(CardInfo(snapshot.wallets[0]).activationFlag == "01")
         #expect(snapshot.wallets[0].records.count == 1)
         #expect(snapshot.identity == "tUnion-3104730012345678901")
     }
@@ -301,6 +311,54 @@ private struct FakeCard: CardChannel {
     let root = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../../project.yml").standardizedFileURL
     let project = try String(contentsOf: root, encoding: .utf8)
     for aid in Application.allCases.map(\.aid) + [Application.lingnanInfoAID] { #expect(project.contains("- \"\(aid)\"")) }
+}
+
+/// 羊城通新卡的第一笔：不是充值，年份写在记录里，不用读卡时推断的
+@Test func 岭南通新卡发行() throws {
+    let record = RawRecord(sfi: 0x18, hex: "0001000000000000000200001600202920241126094037", year: 2026)
+    let wallet = RawWallet(application: .lingnan, balance: 0, files: [:], records: [record])
+    let event = try #require(CardDecoder(database: .shared).wallets(CardSnapshot(readAt: .now, wallets: [wallet]))[0].events.first)
+    #expect(event.isIssue && event.stop.kind == "新卡发行")
+    #expect(event.date == ISO8601DateFormatter().date(from: "2024-11-26T09:40:37+08:00"))
+    // 同一布局里有金额的还是充值
+    let topUp = RawRecord(sfi: 0x18, hex: "0001000000000013880200001600202900001126094037", year: 2026)
+    let other = CardDecoder(database: .shared).wallets(CardSnapshot(readAt: .now, wallets: [.init(application: .lingnan, balance: 0, files: [:], records: [topUp])]))[0].events
+    #expect(other.first?.stop.kind == "充值")
+}
+
+/// 羊城通的双应用卡：选过交通联合，就选不中岭南通了
+@Test func 岭南通最先选() async throws {
+    actor Card: CardChannel {
+        var selected = "", isLocked = false
+        func transmit(_ command: CardCommand) async throws -> CardResponse {
+            if command.ins == 0xA4 {
+                let aid = command.data.hex.uppercased()
+                let isLingnan = [Application.lingnan.aid, Application.lingnanInfoAID].contains(aid)
+                if !isLingnan { isLocked = true }
+                guard aid == Application.tUnion.aid || isLingnan && !isLocked else { return .init(data: [], status: 0x6A82) }
+                selected = aid
+                return .init(data: [], status: 0x9000)
+            }
+            switch (command.ins, selected) {
+            case (0x5C, Application.lingnan.aid): return .init(data: [0, 0, 0x03, 0xE8], status: 0x9000)
+            case (0x5C, Application.tUnion.aid): return .init(data: [0, 0, 0, 0], status: 0x9000)
+            case (0xB2, Application.lingnan.aid) where command.p2 >> 3 == 0x08 && command.p1 == 1: return .init(data: [0, 0, 0, 0x26, 0x12], status: 0x9000)
+            default: return .init(data: [], status: 0x6A83)
+            }
+        }
+    }
+    let wallets = try await CardReader(channel: Card()).read().wallets
+    #expect(wallets.map(\.application) == [.tUnion, .lingnan])
+    #expect(wallets.map(\.balance) == [0, 1000])
+    #expect(wallets[1].files["08R"] == "0000002612")
+}
+
+/// 系统找卡时也照 Info.plist 的次序选
+@Test func 工程里岭南通排在最前() throws {
+    let root = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../../project.yml").standardizedFileURL
+    let project = try String(contentsOf: root, encoding: .utf8)
+    let info = try #require(project.range(of: "\"\(Application.lingnanInfoAID)\""))
+    for application in Application.allCases { #expect(info.lowerBound < (try #require(project.range(of: "\"\(application.aid)\""))).lowerBound) }
 }
 
 @Suite struct 武汉通 {
@@ -393,7 +451,7 @@ private struct MasterFileCard: CardChannel {
     @Test func 已有卡号也照读() async throws {
         let card = FakeCard(records: [0x1E: [journey(code: "00010011", time: "20261201083000", city: "2900")]])
         let plain = try await CardReader(channel: card).read()
-        #expect(Set(plain.wallets[0].files.keys) == ["15", "17", "PBOC!"])
+        #expect(Set(plain.wallets[0].files.keys) == ["15", "17", "PBOC!", "EP0", "EP1"])
         let full = try await CardReader(channel: card).read(readsEverything: true)
         #expect((1...30).allSatisfy { full.wallets[0].files[String(format: "%02X", $0)] != nil })
         #expect(full.wallets[0].files["MF"] == "6A82")
@@ -521,6 +579,15 @@ private struct MasterFileCard: CardChannel {
         #expect(wallet().number == "8012270012345678")
         files["MF05"] = nil
         #expect(wallet().name == "城市一卡通")
+    }
+
+    /// 只有住建部应用的上海老卡，从 0015 开头认出来
+    @Test func 上海老卡名() {
+        let raw = RawWallet(application: .cityUnion, balance: 760, files: ["15": "869820007590FFFF82052000A1B2C3D401020304" + "20200803202910192614"])
+        let wallet = CardDecoder(database: database).wallets(CardSnapshot(readAt: .now, wallets: [raw]))[0]
+        #expect(wallet.name == "上海公共交通卡")
+        #expect(wallet.info?.city == "2900")
+        #expect(wallet.issued == ChinaTime.date("20200803") && wallet.expires == ChinaTime.date("20291019"))
     }
 
     @Test func 武汉通主文件() {
@@ -769,6 +836,19 @@ private struct MasterFileCard: CardChannel {
         #expect(value(fareRecord, "终端号")?.hex == "413180126322")
         #expect(value(fareRecord, "金额")?.money == 500)
         #expect(RawRecord(sfi: 0x1A, hex: "2702").fields(in: .tUnion).isEmpty)
+
+        // 分段计费的公交、发卡信息与管理信息
+        let bus = RawRecord(sfi: 0x1A, hex: "27027D010100000000000000000002584012215840FFFFFFFF000036212E4253303434323744000000022400242220251018171520000000C8AB584012215840FFFFFFFF00000036304253303434323744000000022400242220251018172421000000780000000000C833600000A55A1A190000000000000000000000000000")
+        let issue = RawRecord(sfi: 0x15, hex: "02215840FFFFFFFF0201" + "03105840000000000001" + "20251012204143120000")
+        let management = RawRecord(sfi: 0x17, hex: "000001565800584000010100" + String(repeating: "00", count: 48))
+        for record in [bus, issue, management] { #expect(record.fields(in: .tUnion).map(\.hex).joined() == record.hex) }
+        #expect(value(bus, "上车时间")?.hex == "20251018171520")
+        #expect(value(bus, "下车时间")?.hex == "20251018172421")
+        #expect(value(bus, "下车城市")?.hex == "5840")
+        #expect(value(bus, "上车车辆")?.hex == "4253303434323744")
+        #expect(bus.fields(in: .tUnion).compactMap(\.money) == [200, 120])
+        #expect(value(issue, "启用日期")?.hex == "20251012")
+        #expect(value(management, "城市代码")?.hex == "5840")
     }
 
     /// 这几处的闸机不写行程记录，只有交易记录里的终端号可认。
@@ -1304,8 +1384,12 @@ private struct MasterFileCard: CardChannel {
 
     @Test func 机构() throws {
         let database = StationDatabase.shared
-        #expect(try events("11011000", ["0176000E0001"])[0].agency.flatMap(database.agencyName) == "北京公交")
-        #expect(database.agencyName("01011000FFFFFFFF") == "北京地铁")
+        #expect(try events("11011000", ["0176000E0001"])[0].agency.flatMap(database.agencyName) == "北京一卡通")
+        #expect(database.agencyName("01011000FFFFFFFF") == "北京一卡通")
+        #expect(database.agencyName("12183910FFFFFFFF") == "福州市电子信息集团" && database.agencyName("11283910FFFFFFFF") == "榕城通")
         #expect(database.agencyName("0000000000000000") == nil)
+        #expect(database.agencyName("11355850FFFFFFFF") == "珠海通")
+        // 不带城市的要整个对上
+        #expect(database.agencyName("0003500050000001") == "福州地铁" && database.agencyName("0003500050000002") == nil)
     }
 }

@@ -22,6 +22,8 @@ CardViewController.swift,CardViewController.makeList,新卡
 CardsViewController.swift,,首页
 EventViewController.swift,,记录详情
 EventViewController.swift,RawEventViewController,原始数据
+EventViewController.swift,RawEventViewController.rows,原始数据
+EventViewController.swift,RawEventViewController.rows,卡内文件
 LimitedParsingHint.swift,,首页
 LimitedParsingHint.swift,,卡片页
 LimitedParsingHint.swift,,新卡
@@ -107,6 +109,31 @@ TermsChongqing.xcstrings,,卡片页
 TermsChongqing.xcstrings,,新卡
 TermsChongqing.xcstrings,,记录详情
 TermsFields.xcstrings,,原始数据
+TermsFields.xcstrings,,卡内文件
+TermsFields.xcstrings,芯片提供机构,卡片信息
+TermsFields.xcstrings,IC 卡提供机构,卡片信息
+TermsFields.xcstrings,余额上限,卡片信息
+TermsFields.xcstrings,单笔限额,卡片信息
+TermsFields.xcstrings,重置阈值,卡片信息
+TermsFields.xcstrings,交易计数器,卡片信息
+TermsFields.xcstrings,上次联机计数器,卡片信息
+TermsFields.xcstrings,增值功能指示器,卡片信息
+TermsFields.xcstrings,扩展记录 R-MAC,卡片信息
+TermsFields.xcstrings,联机 ODA,卡片信息
+TermsFields.xcstrings,分段扣费,卡片信息
+TermsFields.xcstrings,脱机预授权,卡片信息
+TermsFields.xcstrings,启用标识,原始数据
+TermsFields.xcstrings,启用标识,卡内文件
+TermsFields.xcstrings,启用标识,卡片信息
+TermsFields.xcstrings,透支限额,原始数据
+TermsFields.xcstrings,透支限额,卡内文件
+TermsFields.xcstrings,透支限额,卡片信息
+TermsFields.xcstrings,余额,原始数据
+TermsFields.xcstrings,余额,卡内文件
+TermsFields.xcstrings,余额,卡片信息
+TermsFields.xcstrings,卡号,原始数据
+TermsFields.xcstrings,卡号,卡内文件
+TermsFields.xcstrings,卡号,卡片信息
 TermsPayments.xcstrings,,卡片页
 TermsPayments.xcstrings,,新卡
 TermsPayments.xcstrings,,记录详情

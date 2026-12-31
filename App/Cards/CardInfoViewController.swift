@@ -9,7 +9,7 @@ final class CardInfoViewController: RowsViewController, UITextFieldDelegate {
     private var savedName: String
 
     /// 还没保存的卡不能改名，`rename` 为空
-    init(wallet: Wallet, name: String?, readAt: Date?, files: [String: String], rename: ((String) throws -> Void)?) {
+    init(wallet: Wallet, name: String?, readAt: Date?, files: [String: String], uid: String?, rename: ((String) throws -> Void)?) {
         self.rename = rename
         originalName = wallet.name.term
         savedName = name ?? wallet.name.term
@@ -19,6 +19,7 @@ final class CardInfoViewController: RowsViewController, UITextFieldDelegate {
             (String(localized: "名称"), rename == nil ? name ?? wallet.name.term : nil),
             (String(localized: "类型"), wallet.application?.name.term),
             (String(localized: "发卡地"), city),
+            (String(localized: "发卡机构"), info?.issuerCode.map { code in StationDatabase.shared.issuerName(code).map { "\(NameLanguage.ofApp($0)) (\(code))" } ?? code }),
             (String(localized: "卡种"), info?.kindCode.map { code in info?.kindName.map { "\($0.term) (\(code))" } ?? code }),
             (String(localized: "卡号"), wallet.number),
         ]
@@ -32,11 +33,22 @@ final class CardInfoViewController: RowsViewController, UITextFieldDelegate {
                 case .unreadable: String(localized: "未能读取")
                 }
             }),
+            ("启用标识".term, info?.activationFlag),
             (String(localized: "启用日期"), wallet.issued.map(Format.day)),
             (String(localized: "有效期至"), wallet.expires.map(Format.day)),
             (String(localized: "全国互联互通"), info?.isInteroperable.map { $0 ? String(localized: "启用") : String(localized: "未启用") }),
             (String(localized: "读取时间"), readAt.map(Format.full)),
         ]
+        let chip = (uid.map { [(String(localized: "芯片号"), $0)] } ?? []) + ChipInfo.fields(files: files).map { field in
+            (field.name.term, StationDatabase.shared.manufacturerName(field).map { "\($0) (\(field.hex))" } ?? field.hex)
+        }
+        func rows(_ fields: [RecordField]) -> [(String, String)] {
+            fields.map { field in (field.name.term, field.money.map { Format.money($0, currency: wallet.currency) } ?? field.count.map(String.init) ?? field.hex) }
+        }
+        let purse = rows(Purse.fields(files: files))
+        let cash = rows(ElectronicCash.fields(files: files))
+            + ElectronicCash.features(files: files).map { ($0.name.term, $0.isSupported ? String(localized: "支持") : String(localized: "不支持")) }
+            + (ElectronicCash.number(files: files).map { [("卡号".term, $0)] } ?? [])
         super.init(title: String(localized: "卡片信息"), sections: [identity, state].map { rows in (nil, rows.compactMap { title, value in value.map { Row(title: title, value: $0) } }) }, leading: 1)
         navigationItem.largeTitleDisplayMode = .never
         if rename != nil {
@@ -46,11 +58,12 @@ final class CardInfoViewController: RowsViewController, UITextFieldDelegate {
             sections.insert((nil, [Row(title: String(localized: "名称"), content: { [nameField] in Self.nameRow(nameField) })]), at: 0)
             leading = 2
         }
-        #if DEBUG
-        if Settings.readsEverything.isOn, !files.isEmpty {
-            sections.append((nil, [Row(title: String(localized: "卡内文件"), value: "\(files.count)", push: { CardFilesViewController(files: files) })]))
+        for (title, rows) in [(nil, chip), (String(localized: "电子钱包"), purse), (String(localized: "电子现金"), cash)] where !rows.isEmpty {
+            sections.append((title, rows.map { Row(title: $0, value: $1) }))
         }
-        #endif
+        if !files.isEmpty {
+            sections.append((nil, [Row(title: String(localized: "卡内文件"), push: { CardFilesViewController(wallet: wallet, files: files) })]))
+        }
     }
 
     @available(*, unavailable)
@@ -107,12 +120,24 @@ final class CardInfoViewController: RowsViewController, UITextFieldDelegate {
     }
 }
 
-#if DEBUG
-/// 调试：卡内文件原文
+/// 卡里各个文件的原文，认得的逐字段拆开
 final class CardFilesViewController: RowsViewController {
-    init(files: [String: String]) {
-        let files = files.sorted { $0.key < $1.key }
-        super.init(title: String(localized: "卡内文件"), sections: [(nil, files.map { Row(title: $0.key, value: $0.value, isCode: true) })])
+    init(wallet: Wallet, files: [String: String]) {
+        // 先按文件号，再按第几条；整个比较的话 1A 会排在 15 前面
+        let files = files.sorted { $0.key.prefix(2) == $1.key.prefix(2) ? $0.key.localizedStandardCompare($1.key) == .orderedAscending : $0.key < $1.key }
+        var sections: [(title: String?, rows: [Row])] = []
+        for (key, hex) in files {
+            // 键的写法见 CardReader.probe：文件号，后面跟着第几条记录
+            guard let sfi = UInt8(key.prefix(2), radix: 16), !key.contains("!") else {
+                sections.append((nil, [Row(title: key, value: hex, isCode: true)]))
+                continue
+            }
+            // 1A 的空记录也有开头 6 个字节
+            if sfi == 0x1A, hex.dropFirst(12).allSatisfy({ $0 == "0" }) { continue }
+            let number = key.dropFirst(3)
+            sections.append(("SFI " + key.prefix(2) + (number.isEmpty ? "" : " #\(number)"), RawEventViewController.rows(RawRecord(sfi: sfi, hex: hex), wallet)))
+        }
+        super.init(title: String(localized: "卡内文件"), sections: sections)
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: String(localized: "拷贝"), primaryAction: UIAction { _ in
             UIPasteboard.general.string = files.map { "\($0.key) \($0.value)" }.joined(separator: "\n")
@@ -122,4 +147,3 @@ final class CardFilesViewController: RowsViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 }
-#endif

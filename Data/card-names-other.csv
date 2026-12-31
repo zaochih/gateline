@@ -2,6 +2,7 @@ Key,Name,Note
 lingnan,岭南通,岭南通钱包，卡号不带发卡行识别码
 chongqing-changtong,宜居畅通卡,旧版畅通卡，只有住建部应用
 xiamen-etong,厦门e通卡,旧版 e 通卡，只有住建部应用
+shanghai,上海公共交通卡,城市一卡通钱包，卡号里没有前缀
 octopus,八达通,
 suica,Suica,含各地与 Suica 合一的联名卡
 pasmo,PASMO,

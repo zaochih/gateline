@@ -58,9 +58,14 @@ enum CardImporter {
                     file.skipped += next.skipped
                 }
                 let decoder = CardDecoder()
-                // 双钱包卡的同一笔会记在两个钱包里，只算一次
                 let records = file.cards.reduce(0) { total, card in
-                    total + Set(decoder.wallets(card.snapshot).flatMap(\.events).map { "\($0.date.timeIntervalSince1970) \($0.amount)" }).count
+                    // 双钱包卡的同一笔会记在两个钱包里，只算一次。同一钱包里的都算：日本的乘车只有日期，一天里可以有几笔同价的
+                    var seen: Set<String> = []
+                    return decoder.wallets(card.snapshot).reduce(total) { total, wallet in
+                        let ids = wallet.events.map { "\($0.date.timeIntervalSince1970) \($0.amount)" }
+                        defer { seen.formUnion(ids) }
+                        return total + ids.count { !seen.contains($0) }
+                    }
                 }
                 return (file, records)
             }.value

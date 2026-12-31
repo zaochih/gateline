@@ -771,6 +771,23 @@
         }
       }
     },
+    "不支持" : {
+      "comment" : "电子现金的某项功能有没有\n用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Supported"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支援"
+          }
+        }
+      }
+    },
     "不能导入" : {
       "comment" : "用在：设置、从别的 App 打开文件时（CardImporter.swift）",
       "localizations" : {
@@ -1316,7 +1333,7 @@
       }
     },
     "卡内文件" : {
-      "comment" : "调试用：从卡里读出的全部文件\n用在：卡片信息、卡内文件（CardInfoViewController.swift）",
+      "comment" : "从卡里读出的文件\n用在：卡片信息、卡内文件（CardInfoViewController.swift）",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1503,7 +1520,7 @@
       }
     },
     "原文" : {
-      "comment" : "从卡里读出的十六进制数据\n用在：原始数据（EventViewController.swift）",
+      "comment" : "从卡里读出的十六进制数据\n用在：原始数据、卡内文件（EventViewController.swift）",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1553,8 +1570,25 @@
         }
       }
     },
+    "发卡机构" : {
+      "comment" : "用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Issuer"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "發卡機構"
+          }
+        }
+      }
+    },
     "取消" : {
-      "comment" : "用在：新卡（ScannedCardViewController.swift）；首页、卡片页（Style.swift）",
+      "comment" : "用在：首页（CardsViewController.swift）；新卡（ScannedCardViewController.swift）；首页、卡片页（Style.swift）",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1656,7 +1690,7 @@
       }
     },
     "启用" : {
-      "comment" : "「全国互联互通」的状态，不是按钮\n用在：卡片信息（CardInfoViewController.swift）",
+      "comment" : "「全国互联互通」的状态，不是按钮\n用在：卡片信息（CardInfoViewController.swift）；原始数据（EventViewController.swift）",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2126,6 +2160,23 @@
         }
       }
     },
+    "支持" : {
+      "comment" : "电子现金的某项功能有没有\n用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supported"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支援"
+          }
+        }
+      }
+    },
     "数据日期" : {
       "comment" : "用在：设置（SettingsViewController.swift）",
       "localizations" : {
@@ -2314,7 +2365,7 @@
       }
     },
     "未启用" : {
-      "comment" : "「全国互联互通」的状态\n用在：卡片信息（CardInfoViewController.swift）",
+      "comment" : "「全国互联互通」的状态\n用在：卡片信息（CardInfoViewController.swift）；原始数据（EventViewController.swift）",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2535,7 +2586,7 @@
       }
     },
     "正在读取，请勿移动" : {
-      "comment" : "用在：系统读卡面板（CardScanner.swift）",
+      "comment" : "用在：系统读卡面板（CardScanner.swift）；首页（CardsViewController.swift）",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2840,6 +2891,23 @@
         }
       }
     },
+    "电子钱包" : {
+      "comment" : "交通卡平时用的钱包，与电子现金分开\n用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purse"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電子錢包"
+          }
+        }
+      }
+    },
     "界面" : {
       "comment" : "设置里「语言」一组，App 界面用的语言\n用在：设置（SettingsViewController.swift）",
       "localizations" : {
@@ -3118,6 +3186,23 @@
         }
       }
     },
+    "继续读取另一台设备上的日本交通卡" : {
+      "comment" : "取消读卡窗口后的询问，标题\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue Reading the Japanese Transit Card on the Other Device"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續讀取另一部裝置上的日本交通卡"
+          }
+        }
+      }
+    },
     "编辑备注" : {
       "comment" : "用在：卡片页（CardViewController.swift）",
       "localizations" : {
@@ -3216,6 +3301,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "致謝"
+          }
+        }
+      }
+    },
+    "芯片号" : {
+      "comment" : "卡片芯片的编号，十六进制，不是卡面上的卡号\n用在：卡片信息（CardInfoViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chip ID"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "晶片編號"
           }
         }
       }
@@ -3356,6 +3458,23 @@
         }
       }
     },
+    "请将卡放在读卡器上" : {
+      "comment" : "iPad 与 Mac 接了读卡器时，底部的提示\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place a card on the reader"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請將卡片放在讀卡機上"
+          }
+        }
+      }
+    },
     "请选择过闸的 .gateline 或 .json，或读卡识途导出的 .sqlite" : {
       "comment" : "用在：设置、从别的 App 打开文件时（CardImporter.swift）",
       "localizations" : {
@@ -3369,6 +3488,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請選擇過閘的 .gateline 或 .json，或讀卡識途匯出的 .sqlite"
+          }
+        }
+      }
+    },
+    "请重新放卡，直到读取完成" : {
+      "comment" : "外接读卡器没读完\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place the card again and hold it there until reading finishes."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請重新放置卡片，直到讀取完成"
           }
         }
       }
@@ -3760,7 +3896,7 @@
       }
     },
     "这张卡里没有可识别的交通卡数据" : {
-      "comment" : "用在：系统读卡面板（CardScanner.swift）",
+      "comment" : "用在：系统读卡面板（CardScanner.swift）；首页（CardsViewController.swift）",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3954,6 +4090,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "香港"
+          }
+        }
+      }
+    },
+    "检测到目标设备为另一台 Apple 设备\n\n若要读取另一台设备上的日本交通卡，请先轻点下方“取消”。" : {
+      "comment" : "系统太旧、感应到另一台 iPhone 或 Apple Watch 时的提示。「取消」是系统读卡面板上的按钮\n用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another Apple device detected\n\nTo read a Japanese transit card on another device, tap Cancel below first."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偵測到目標裝置為另一部 Apple 裝置\n\n若要讀取另一部裝置上的日本交通卡，請先點一下下方的「取消」。"
+          }
+        }
+      }
+    },
+    "若要继续读取，请先确保另一台设备上的目标卡片仍被选中，并在轻点“继续”后重新将两台设备贴在一起。" : {
+      "comment" : "取消读卡窗口后的询问，正文。「继续」是下面的按钮\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make sure the card you want is still selected on the other device. Tap Continue, then hold the two devices together again."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若要繼續讀取，請先確認另一部裝置上的目標卡片仍為選取狀態，並在點一下「繼續」後再次將兩部裝置貼在一起。"
+          }
+        }
+      }
+    },
+    "继续" : {
+      "comment" : "继续读另一台设备里的日本卡，会重新打开读卡窗口\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續"
           }
         }
       }

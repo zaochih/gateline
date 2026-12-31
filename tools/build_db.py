@@ -182,7 +182,7 @@ def load_japan_names(stations, buses, errors, warnings):
 
 
 # 站点库里占着车站代码、其实不是车站的
-NOT_STATIONS = {"札幌市内", "モバイルSuica", "Suicaインターネットサービス", "臨時窓口", "ATMJRE外", "1日フリー乗車券", "売店販売用", "琴電車掌端末", "琴電本社", "瓦事務", "築港営業所"}
+NOT_STATIONS = {"ATMJRE外", "売店販売用", "琴電車掌端末", "琴電本社", "瓦事務", "築港営業所"}
 
 
 def rule_lines(rules):
@@ -289,19 +289,46 @@ def load_line_colors(rows, errors):
 
 
 def load_agencies(cities, errors):
-    """收单机构：机构与城市各四位，合起来是行程记录里机构字段的前八位。"""
+    """收单机构：机构与城市各四位，合起来是行程记录里机构字段的前八位。个别不带城市的写满十六位。"""
     codes = {c["code"] for c in cities}
     names = {}
     with open(DATA / "agencies.csv", encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
             code, city, name = row["Code"].strip(), row["City"].strip(), (row["Name"] or "").strip()
-            if not re.fullmatch(r"[0-9]{4}", code) or city not in codes or not name:
+            if not re.fullmatch(r"[0-9]{4}|[0-9]{16}", code) or city not in codes or not name:
                 errors.append(f"agencies.csv: 代码、城市或名称不对 {code},{city},{name}")
-            elif code + city in names:
+            elif (key := code if len(code) == 16 else code + city) in names:
                 errors.append(f"agencies.csv: 重复 {code},{city}")
             else:
-                names[code + city] = name
+                names[key] = name
     return sorted(names.items())
+
+
+def load_issuers():
+    """发卡机构代码对应的卡名。同一机构的卡叫法不同的，取第一个。"""
+    names = {}
+    with open(DATA / "card-names.csv", encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            issuer, name = (row["Issuer"] or "").strip(), (row["Name"] or "").strip()
+            if issuer and name:
+                names.setdefault(issuer, name)
+    return sorted(names.items())
+
+
+def load_provinces():
+    with open(DATA / "provinces.csv", encoding="utf-8", newline="") as f:
+        return [(row["Code"], row["Name"], row["Traditional"], row["English"]) for row in csv.DictReader(f)]
+
+
+def load_manufacturers(errors):
+    """芯片与制卡机构的备案号。同一个号登记过两家的都写上。"""
+    names = {}
+    with open(DATA / "manufacturers.csv", encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            if row["Kind"] not in ("chip", "card") or not re.fullmatch(r"[0-9A-F]{4}", row["Code"]) or not row["Name"]:
+                errors.append(f"manufacturers.csv: 类别、备案号或名称不对 {row}")
+            names.setdefault((row["Kind"], row["Code"]), []).append(row["Name"])
+    return sorted((kind, code, "、".join(found)) for (kind, code), found in names.items())
 
 
 def read_meta(path: Path) -> dict:
@@ -375,6 +402,7 @@ def main() -> int:
     devices = load_devices(cities, errors, warnings)
     names = load_card_names(errors)
     agencies = load_agencies(cities, errors)
+    manufacturers = load_manufacturers(errors)
     japan_stations, japan_buses = load_japan(errors)
     japan_names = load_japan_names(japan_stations, japan_buses, errors, warnings)
     uncoded = sum(not row[0] for row in japan_stations)
@@ -411,6 +439,9 @@ def main() -> int:
         CREATE TABLE city (code TEXT PRIMARY KEY, name TEXT NOT NULL, province TEXT NOT NULL) WITHOUT ROWID;
         CREATE TABLE card_name (iin TEXT PRIMARY KEY, name TEXT NOT NULL) WITHOUT ROWID;
         CREATE TABLE agency (code TEXT PRIMARY KEY, name TEXT NOT NULL) WITHOUT ROWID;
+        CREATE TABLE issuer (code TEXT PRIMARY KEY, name TEXT NOT NULL) WITHOUT ROWID;
+        CREATE TABLE province (code TEXT PRIMARY KEY, name TEXT NOT NULL, traditional TEXT NOT NULL, english TEXT NOT NULL) WITHOUT ROWID;
+        CREATE TABLE manufacturer (kind TEXT NOT NULL, code TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY (kind, code)) WITHOUT ROWID;
         CREATE TABLE device (
             id INTEGER PRIMARY KEY, scheme TEXT NOT NULL, prefix TEXT NOT NULL, code TEXT NOT NULL,
             city TEXT NOT NULL, kind TEXT NOT NULL, line TEXT NOT NULL, station TEXT NOT NULL, station_en TEXT NOT NULL
@@ -428,6 +459,9 @@ def main() -> int:
     db.executemany("INSERT INTO city VALUES (?,?,?)", sorted((c["code"], c["cityZh"], c["province"]) for c in cities))
     db.executemany("INSERT INTO card_name VALUES (?,?)", names)
     db.executemany("INSERT INTO agency VALUES (?,?)", agencies)
+    db.executemany("INSERT INTO issuer VALUES (?,?)", load_issuers())
+    db.executemany("INSERT INTO province VALUES (?,?,?,?)", load_provinces())
+    db.executemany("INSERT INTO manufacturer VALUES (?,?,?)", manufacturers)
     db.executemany("INSERT INTO english_name VALUES (?,?,?)", english)
     db.executemany("INSERT INTO hant_character VALUES (?,?)", hant_characters)
     db.executemany("INSERT INTO hant_name VALUES (?,?,?)", hant_names)

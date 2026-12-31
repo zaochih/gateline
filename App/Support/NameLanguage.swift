@@ -61,6 +61,17 @@ enum NameLanguage: String, CaseIterable {
         }
     }
 
+    /// 省级代码的名称
+    static func province(_ code: String) -> String? {
+        StationDatabase.shared.provinceName(code).map { name in
+            switch NameLanguage.app.resolved {
+            case .traditional: name.traditional
+            case .english: name.english
+            default: name.simplified
+            }
+        }
+    }
+
     /// 「Fuzhou (Fujian)」写成「Fuzhou」。省份是编译站点库时给拼音相同的城市加的
     static func withoutProvince(_ city: String) -> String { city.replacing(/\s\([^)]*\)$/, with: "") }
 

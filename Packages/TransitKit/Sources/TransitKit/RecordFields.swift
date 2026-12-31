@@ -6,6 +6,8 @@ public struct RecordField: Hashable, Sendable {
     public var hex: String
     /// 金额字段的值，单位为分
     public var money: Int?
+    /// 次数
+    public var count: Int?
 }
 
 extension RawRecord {
@@ -91,6 +93,20 @@ extension RawRecord {
              ("流水号", 8, false), ("状态", 1, false), ("进站城市", 2, false), ("出站城市", 2, false), ("进站机构", 8, false), ("出站机构", 8, false),
              ("进站站点", 8, false), ("出站站点", 8, false), ("进站终端", 8, false), ("出站终端", 8, false), ("进站时间", 7, false), ("出站时间", 7, false),
              ("最大金额", 4, true)]
+        case (.tUnion, 0x1A) where bytes.count >= 100 && bytes[0] == 0x27 && bytes[1] == 0x02:
+            // 分段计费的公交。征求意见稿的布局不同，这里依实卡推得，与 TrafArch（MPL-2.0）写明的一致
+            [("记录标识", 2, false), ("长度", 1, false), ("有效标识", 1, false), ("交易标识", 1, false), ("锁定标志", 1, false),
+             ("流水号", 8, false), ("状态", 1, false),
+             ("上车城市", 2, false), ("上车机构", 8, false), ("上车运营商", 2, false), ("上车线路", 2, false), ("上车站点", 1, false), ("上车车辆", 8, false), ("上车终端", 8, false), ("上车时间", 7, false),
+             ("标注金额", 4, true), ("上下行", 1, false),
+             ("下车城市", 2, false), ("下车机构", 8, false), ("下车运营商", 2, false), ("下车线路", 2, false), ("下车站点", 1, false), ("下车车辆", 8, false), ("下车终端", 8, false), ("下车时间", 7, false),
+             ("金额", 4, true), ("乘车里程", 2, false)]
+        // 发卡信息。日期之后是自定义数据
+        case (.tUnion, 0x15) where bytes.count >= 28:
+            [("发卡机构代码", 8, false), ("启用标识", 1, false), ("应用版本", 1, false), ("卡号", 10, false), ("启用日期", 4, false), ("有效期至", 4, false)]
+        // 字段位置见 TU-Reader（MIT）
+        case (.tUnion, 0x17) where bytes.count >= 11:
+            [("国家代码", 4, false), ("省级代码", 2, false), ("城市代码", 2, false), ("互联互通标识", 2, false), ("卡种", 1, false)]
         // 以下各地自定，位置依实卡推得
         case (.tUnion, 0x07) where city == "2900" && bytes.count == 16:
             // 上海，金额与余额低字节在前

@@ -65,6 +65,8 @@ public final class StationDatabase: @unchecked Sendable {
     private var prefixes: [String: [String]] = [:]
     private var cityNames: [String: String] = [:]
     private var agencyNames: [String: String] = [:]
+    /// chip 或 card 加备案号 → 芯片或制卡机构
+    private var manufacturerNames: [String: String] = [:]
     /// 城市代码与城市名 → 原名 → 英文名
     private var englishNames: [String: [String: String]] = [:]
     /// 简体 → 繁体。空的有几种写法，不能自动转
@@ -104,6 +106,7 @@ public final class StationDatabase: @unchecked Sendable {
         for row in rows("SELECT code, name FROM city") { cityNames[row[0]] = row[1] }
         chineseCities = Set(cityNames.keys).union(cityNames.values).union([""])
         for row in rows("SELECT code, name FROM agency") { agencyNames[row[0]] = row[1] }
+        for row in rows("SELECT kind, code, name FROM manufacturer") { manufacturerNames[row[0] + row[1]] = row[2] }
         for row in rows("SELECT city, name, english FROM english_name") { englishNames[row[0], default: [:]][row[1]] = row[2] }
         for (code, city) in cityNames where englishNames[code] != nil { englishNames[city] = englishNames[code] }
         for row in rows("SELECT simplified, traditional FROM hant_character") { hantCharacters[Character(row[0])] = row[1] }
@@ -119,8 +122,21 @@ public final class StationDatabase: @unchecked Sendable {
 
     public func cityName(_ code: String) -> String? { cityNames[code] }
 
-    /// 收单机构。`code` 是机构与城市各四位，卡里后面补的 F 可带可不带
-    public func agencyName(_ code: String) -> String? { agencyNames[String(code.prefix(8))] }
+    /// 收单机构。`code` 是机构与城市各四位，卡里后面补的 F 可带可不带；个别不带城市，要整个对上，如福州地铁
+    public func agencyName(_ code: String) -> String? { agencyNames[code] ?? agencyNames[String(code.prefix(8))] }
+
+    /// 交通联合发卡机构的卡名，如 02205810 是羊城通。与收单机构是两套代码：发卡 0135 的，收单多写成 1135
+    public func issuerName(_ code: String) -> String? { rows("SELECT name FROM issuer WHERE code = ?1", [String(code.prefix(8))]).first?[0] }
+
+    /// 省级代码，如 5800 是广东
+    public func provinceName(_ code: String) -> (simplified: String, traditional: String, english: String)? {
+        rows("SELECT name, traditional, english FROM province WHERE code = ?1", [code]).first.map { ($0[0], $0[1], $0[2]) }
+    }
+
+    /// 芯片与制卡机构的名称。`field` 是 `ChipInfo` 拆出来的
+    public func manufacturerName(_ field: RecordField) -> String? {
+        manufacturerNames[(field.name == "芯片提供机构" ? "chip" : "card") + field.hex.uppercased()]
+    }
 
     /// 卡号开头的发卡行识别码对应的卡名，取最长匹配。
     public func cardName(number: String) -> String? {

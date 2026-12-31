@@ -163,6 +163,24 @@
         }
       }
     },
+    "新卡发行" : {
+      "comment" : "卡片发行时写下的第一笔，没有金额\n用在：卡片页、新卡、记录详情（Decoder.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新卡發行"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card Issued"
+          }
+        }
+      }
+    },
     "消费" : {
       "comment" : "一般的扣款\n用在：卡片页、新卡、记录详情（Decoder.swift、JapanDecoder.swift）",
       "extractionState" : "manual",

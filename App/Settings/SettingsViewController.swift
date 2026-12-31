@@ -375,7 +375,7 @@ final class SettingsViewController: RowsViewController {
 
     private func makeSections() -> [(title: String?, rows: [Row])] {
         var sections: [(title: String?, rows: [Row])] = [
-            (nil, (CardScanner.isPhone ? [Row(title: String(localized: "读卡后自动保存"), setting: .autoSave)] : [])
+            (nil, (CardScanner.isPhone || CardReaderWatcher.shared.isConnected ? [Row(title: String(localized: "读卡后自动保存"), setting: .autoSave)] : [])
                 + [Row(title: String(localized: "显示秒"), setting: .showsSeconds)]),
             (String(localized: "语言"), [
                 // iOS 自己管各 App 的界面语言，换了会重新打开 App
@@ -450,6 +450,8 @@ final class AcknowledgementsViewController: RowsViewController {
                 .link("suica-viewer", "MIT", "https://github.com/soltia48/suica-viewer"),
                 .link("nfcpy-suica-sample", "MIT", "https://github.com/m2wasabi/nfcpy-suica-sample"),
                 .link("TransitICReader", "BSD 3-Clause", "https://github.com/iebb/TransitICReader"),
+                .link("TrafArch", "MPL 2.0", "https://github.com/TrafArch/TrafArch"),
+                .link("nfctap", "MIT", "https://github.com/yufunagi/nfctap"),
                 .link("Wikidata", "CC0", "https://www.wikidata.org/wiki/Wikidata:Licensing"),
                 .link("Wikipedia", "CC BY-SA 4.0", "https://en.wikipedia.org/"),
                 .link("OpenCC", "Apache 2.0", "https://github.com/BYVoid/OpenCC"),

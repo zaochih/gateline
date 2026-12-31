@@ -199,6 +199,36 @@ private struct FakeFeliCa: FeliCaChannel {
         #expect(wallet(entries).events[1].isAmountKnown == false)
     }
 
+    /// 进站 17、充值 18、出站 19：充值与上一条隔着的是进站，不是漏了记录
+    @Test func 日本站内充值也算得出金额() {
+        let before = "1601000230B501E66323F40100001000"  // 余额 500
+        let topUp = "1B023F0030B502FD0000DC0500001200"   // 余额 1500
+        let purchase = "C746000030B54F05E0AB140500001300" // 余额 1300
+        func events(_ raws: [String]) -> [Event] { wallet(raws.compactMap { FeliCaReader.entry(hex: $0) }).events }
+
+        let ride = events(["1601000230B563237024B00400001300", topUp, before]) // 余额 1200
+        #expect(ride.map(\.isAmountKnown) == [true, true, false])
+        #expect(ride[0].amount == 300 && ride[1].amount == 1000 && ride[1].isTopUp)
+        // 充完又在站内买了东西
+        let shopping = events(["1601000230B563237024B00400001400", purchase, topUp, before])
+        #expect(shopping.prefix(3).map(\.amount) == [100, 200, 1000])
+        // 接下来那趟车另有进站的序号，或后面没有记录，隔着的就不知道是什么
+        #expect(events(["1601000230B563237024B00400001400", topUp, before])[1].isAmountKnown == false)
+        #expect(events([topUp, before])[0].isAmountKnown == false)
+    }
+
+    /// 手机里新开的卡：开卡时余额是零，存进去的钱另记一条
+    @Test func 日本手机开卡与第一次充值() {
+        func events(_ raws: [String]) -> [Event] { wallet(raws.compactMap { FeliCaReader.entry(hex: $0) }).events }
+        let new = events(["1B023F00359F60FB0000E80300000200", "1B070000359F60FB0000000000000100"])
+        #expect(new.map(\.stop.kind) == ["充值", "新卡发行"])
+        #expect(new.map(\.isIssue) == [false, true])
+        #expect(new.map(\.amount) == [1000, 0])
+        #expect(new.allSatisfy { $0.isKnown && $0.stop.station.isEmpty })
+        // 发卡时就存了钱的，仍算充值，金额照样显示
+        #expect(events(["08070000359F01010000DC0500000100"])[0].stop.kind == "充值")
+    }
+
     @Test func 日本原文逐字段拆开() {
         let fields = RawRecord(sfi: 0, hex: Self.kansai[1].raw!).fields(in: nil)
         #expect(fields.map(\.hex).joined() == Self.kansai[1].raw)

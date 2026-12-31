@@ -28,7 +28,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
     /// iPhone Duo 是否展开，展开后贴卡的位置不同
     private var isUnfolded = false { didSet { hint?.isUnfolded = isUnfolded } }
     private weak var hint: PlacementHintView?
-    /// iPad 与 Mac 没有 NFC，不显示
+    /// iPad 与 Mac 没有 NFC，接了读卡器才显示，只作提示：卡放上去就会读
     private lazy var scanButton = UIButton(configuration: Self.configuration(String(localized: "读卡"), "wave.3.right"), primaryAction: UIAction { [weak self] _ in self?.scan() })
     /// 选卡时顶替读卡按钮
     private lazy var exportButton = UIButton(configuration: Self.configuration(String(localized: "导出"), "square.and.arrow.up"), primaryAction: UIAction { [weak self] _ in self?.export() })
@@ -123,7 +123,8 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
             }
         }
         exportButton.isHidden = true
-        scanButton.isHidden = !CardScanner.isPhone
+        scanButton.isHidden = !canScan
+        watchReader()
 
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: CardStore.didChange, object: store)
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: LimitedParsingHint.didDismiss, object: nil)
@@ -185,7 +186,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
     }
 
     /// 底部按钮连同上下间距的高度，没有按钮时为零
-    var buttonClearance: CGFloat { CardScanner.isPhone || isEditing ? exportButton.bounds.height + 24 : 0 }
+    var buttonClearance: CGFloat { canScan || isEditing ? exportButton.bounds.height + 24 : 0 }
 
     // MARK: 置顶与排序
 
@@ -270,7 +271,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
     private func swapButtons(animated: Bool) {
         let (new, old) = isEditing ? (exportButton, scanButton) : (scanButton, exportButton)
         let small = CGAffineTransform(scaleX: 0.7, y: 0.7)
-        if new.isHidden, isEditing || CardScanner.isPhone { (new.alpha, new.transform, new.isHidden) = (0, small, false) }
+        if new.isHidden, isEditing || canScan { (new.alpha, new.transform, new.isHidden) = (0, small, false) }
         old.isUserInteractionEnabled = false
         new.isUserInteractionEnabled = true
         let hide = {
@@ -316,7 +317,9 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
         return configuration
     }
 
-    private func scan() {
+    private func scan(onlyFeliCa: Bool = false) {
+        // 外接的读卡器不用按
+        guard CardScanner.isPhone else { return }
         guard CardScanner.isAvailable else { return present(error: String(localized: "此设备不支持 NFC 读卡"), title: String(localized: "不能读卡")) }
         scanButton.isEnabled = false
         let hint = view.window.map { PlacementHintView.show(in: $0, isUnfolded: isUnfolded) }
@@ -327,9 +330,63 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
                 scanButton.isEnabled = true
                 hint?.dismiss()
             }
-            // 读卡失败系统面板已经说明
-            if let snapshot = try? await scanner.scan(isUnfolded: isUnfolded) { didRead(snapshot) }
+            do {
+                if let snapshot = try await scanner.scan(isUnfolded: isUnfolded, onlyFeliCa: onlyFeliCa) { didRead(snapshot) }
+            } catch is CardScanner.FoundAppleDevice {
+                askToContinue()
+            } catch {
+                // 读卡失败系统面板已经说明
+            }
         }
+    }
+
+    /// iOS 26.4 之前读另一台设备里的日本卡，要另开一次读卡，由用户自己点
+    private func askToContinue() {
+        let alert = UIAlertController(title: String(localized: "继续读取另一台设备上的日本交通卡"),
+                                      message: String(localized: "若要继续读取，请先确保另一台设备上的目标卡片仍被选中，并在轻点“继续”后重新将两台设备贴在一起。"), preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: String(localized: "取消"), style: .cancel))
+        let confirm = UIAlertAction(title: String(localized: "继续"), style: .default) { [weak self] _ in self?.scan(onlyFeliCa: true) }
+        alert.addAction(confirm)
+        alert.preferredAction = confirm
+        present(alert, animated: true)
+    }
+
+    private var canScan: Bool { CardScanner.isPhone || CardReaderWatcher.shared.isConnected }
+
+    private func watchReader() {
+        guard !CardScanner.isPhone else { return }
+        // 不能按，但字要看得清，所以不用停用的样子
+        scanButton.accessibilityTraits = .staticText
+        if #available(iOS 26, *) { scanButton.configuration?.background = UIButton.Configuration.glass().background }
+        scanButton.configuration?.baseBackgroundColor = .secondarySystemGroupedBackground
+        scanButton.configuration?.baseForegroundColor = .label
+        let reader = CardReaderWatcher.shared
+        reader.isReady = { [weak self] in
+            guard let self, let scene = view.window?.windowScene else { return false }
+            return scene.activationState != .background && !isEditing && (tabBarController ?? self).presentedViewController == nil
+        }
+        reader.didRead = { [weak self] result in
+            switch result {
+            case let .success(snapshot): self?.didRead(snapshot)
+            case let .failure(error):
+                self?.present(error: error as? CardReadError == .unsupportedCard ? String(localized: "这张卡里没有可识别的交通卡数据") : String(localized: "请重新放卡，直到读取完成"),
+                              title: String(localized: "不能读卡"))
+            }
+        }
+        NotificationCenter.default.addObserver(self, selector: #selector(readerChanged), name: CardReaderWatcher.didChange, object: nil)
+        reader.start()
+        readerChanged()
+    }
+
+    @objc private func readerChanged() {
+        let isReading = CardReaderWatcher.shared.isReading
+        scanButton.configuration?.title = isReading ? String(localized: "正在读取，请勿移动") : String(localized: "请将卡放在读卡器上")
+        scanButton.configuration?.showsActivityIndicator = isReading
+        if !isEditing {
+            (scanButton.alpha, scanButton.transform) = (1, .identity)
+            scanButton.isHidden = !canScan
+        }
+        view.setNeedsLayout()
     }
 
     /// 存过的卡直接更新并打开；新卡由用户决定是否保存，除非打开了自动保存。

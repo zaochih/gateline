@@ -15,6 +15,8 @@
 | 日本各品牌独有的服务代码 | [iebb/TransitICReader](https://github.com/iebb/TransitICReader) | BSD-3-Clause | `Packages/TransitKit` 的 `FeliCaReader.swift` |
 | 简繁逐字对照 | [BYVoid/OpenCC](https://github.com/BYVoid/OpenCC) 的 `STCharacters.txt`、`TWVariants.txt` | Apache-2.0 | `Data/hant-characters.csv`，部分字改为地名用字，一对多的留空，只留用到的字 |
 | 卡内当月累计的位置 | [HaoTian22/TU-Reader](https://github.com/HaoTian22/TU-Reader) | MIT | `Packages/TransitKit` 的 `MonthlyDiscount.swift`，重写 |
+| 芯片与制卡机构的备案号、1A 公交记录与历史字节的布局 | [TrafArch/TrafArch](https://github.com/TrafArch/TrafArch) | MPL-2.0 | `Data/manufacturers.csv`，由 `card_provider_registry.json` 转成 CSV，仍按 MPL-2.0；布局用 Swift 重写，在 `Packages/TransitKit` 的 `ChipInfo.swift`、`RecordFields.swift` |
+| PaSoRi 与透明传输的报文格式 | [yufunagi/nfctap](https://github.com/yufunagi/nfctap) | MIT 或 Apache-2.0，取 MIT | `Packages/TransitKit` 的 `ExternalReader.swift`，用 Swift 重写 |
 | 记录前的图标 | [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji) `1ffb34c` 的 Color 版 | MIT | `App/Assets.xcassets/Transit/`，去掉 iOS 不支持的滤镜，裁去上下空边并改名，单轨与高速列车两张对调使用 |
 
 武汉通、深圳通、岭南通的文件位置对照过 [iebb/TransitICReader](https://github.com/iebb/TransitICReader) 的公开说明，未复制代码。

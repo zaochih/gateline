@@ -29,6 +29,9 @@ public struct Event: Hashable, Sendable {
     public var balance: Int?
     /// 从「卡码一体」账户扣款，卡内余额不变
     public var isAccountPaid = false
+    /// 新卡发行的那一笔，不是真的充值
+    public var isIssue: Bool { stop.kind == Self.issueKind }
+    static let issueKind = "新卡发行"
     public var isTopUp: Bool
     public var direction: Direction?
     public var stop: Stop
@@ -207,7 +210,7 @@ public struct CardDecoder: Sendable {
             var event = event
             event.isStationOverwritten = !event.isTopUp && TransitFamily.rail.contains(event.stop.kind)
                 && !event.raw.contains { $0.sfi == 0x1E } && oldest.map { $0 < event.date } ?? true
-                && (event.stop.station.isEmpty || event.related.contains { $0.sfi == 0x1A })
+                && (event.stop.station.isEmpty || event.related.contains { $0.sfi == 0x1A && $0.hex.hasPrefix("2701") })
             return event
         }
     }
@@ -596,7 +599,14 @@ public struct CardDecoder: Sendable {
     // MARK: 岭南通
 
     private func lingnan(_ record: RawRecord) -> Event? {
-        guard let bytes = Bytes(hex: record.hex), bytes.count >= 23, let year = record.year else { return nil }
+        guard let bytes = Bytes(hex: record.hex), bytes.count >= 23 else { return nil }
+        // 新卡发行：第一笔、充值类、零元，月日前面写着年份。日期与羊城通实卡里交通联合的启用日期一致
+        if bytes[9] == 0x02, bytes[0..<2].elementsEqual([0, 1]), bytes[6..<9].allSatisfy({ $0 == 0 }), bytes[16] == 0x20, let date = ChinaTime.date(bytes.slice(16..<23)) {
+            var event = transaction(record, bytes, application: .lingnan, date: date, amount: 0)
+            event.stop.kind = Event.issueKind
+            return event
+        }
+        guard let year = record.year else { return nil }
         let terminal = Bytes(bytes[10..<16]).hex
         let kind = bytes[9] == 0x02 ? nil : matcher.terminal(terminal, application: .lingnan)?.kind
         let last = bytes[22]

@@ -243,7 +243,7 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
         let wallet = wallets[selected]
         let files = card?.snapshot.wallets.first { $0.application == wallet.application }?.files ?? [:]
         navigationController?.pushViewController(CardInfoViewController(
-            wallet: wallet, name: card?.name, readAt: card?.snapshot.readAt, files: files,
+            wallet: wallet, name: card?.name, readAt: card?.snapshot.readAt, files: files, uid: card?.snapshot.fixedUID,
             rename: id.map { id in { [store] in try store.rename(id, to: $0) } }), animated: true)
     }
 

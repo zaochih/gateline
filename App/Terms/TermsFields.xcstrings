@@ -1,8 +1,26 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "IC 卡提供机构" : {
+      "comment" : "用在：卡片信息（ChipInfo.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IC 卡提供機構"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card Maker"
+          }
+        }
+      }
+    },
     "上下行" : {
-      "comment" : "公交行驶的方向\n用在：原始数据（RecordFields.swift）",
+      "comment" : "公交行驶的方向\n用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -19,8 +37,350 @@
         }
       }
     },
+    "上次联机计数器" : {
+      "comment" : "电子现金上次联网交易时的交易计数器\n用在：卡片信息（ElectronicCash.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次連線計數器"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Online Counter"
+          }
+        }
+      }
+    },
+    "上车城市" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上車城市"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boarding City"
+          }
+        }
+      }
+    },
+    "上车时间" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上車時間"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boarding Time"
+          }
+        }
+      }
+    },
+    "上车机构" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上車機構"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boarding Operator"
+          }
+        }
+      }
+    },
+    "上车站点" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上車站點"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boarding Stop"
+          }
+        }
+      }
+    },
+    "上车线路" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上車路線"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boarding Route"
+          }
+        }
+      }
+    },
+    "上车终端" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上車終端機"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boarding Terminal"
+          }
+        }
+      }
+    },
+    "上车车辆" : {
+      "comment" : "公交车的编号\n用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上車車輛"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boarding Vehicle"
+          }
+        }
+      }
+    },
+    "上车运营商" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上車營運商"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boarding Carrier"
+          }
+        }
+      }
+    },
+    "下车城市" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下車城市"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit City"
+          }
+        }
+      }
+    },
+    "下车时间" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下車時間"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit Time"
+          }
+        }
+      }
+    },
+    "下车机构" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下車機構"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit Operator"
+          }
+        }
+      }
+    },
+    "下车站点" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下車站點"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit Stop"
+          }
+        }
+      }
+    },
+    "下车线路" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下車路線"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit Route"
+          }
+        }
+      }
+    },
+    "下车终端" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下車終端機"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit Terminal"
+          }
+        }
+      }
+    },
+    "下车车辆" : {
+      "comment" : "公交车的编号\n用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下車車輛"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit Vehicle"
+          }
+        }
+      }
+    },
+    "下车运营商" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下車營運商"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit Carrier"
+          }
+        }
+      }
+    },
+    "乘车里程" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "乘車里程"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance"
+          }
+        }
+      }
+    },
+    "互联互通标识" : {
+      "comment" : "能否在全国通用\n用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "互聯互通識別"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interoperability Flag"
+          }
+        }
+      }
+    },
     "交易标识" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -37,8 +397,26 @@
         }
       }
     },
+    "交易计数器" : {
+      "comment" : "电子现金做过多少笔交易\n用在：卡片信息（ElectronicCash.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交易計數器"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transaction Counter"
+          }
+        }
+      }
+    },
     "余额" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件、卡片信息（ElectronicCash.swift、RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -55,8 +433,26 @@
         }
       }
     },
+    "余额上限" : {
+      "comment" : "电子现金最多能存多少\n用在：卡片信息（ElectronicCash.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "餘額上限"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance Limit"
+          }
+        }
+      }
+    },
     "其余" : {
-      "comment" : "末尾没有拆开的字节\n用在：原始数据（RecordFields.swift）",
+      "comment" : "末尾没有拆开的字节\n用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -74,7 +470,7 @@
       }
     },
     "出站城市" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -92,7 +488,7 @@
       }
     },
     "出站时间" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -110,7 +506,7 @@
       }
     },
     "出站机构" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -128,7 +524,7 @@
       }
     },
     "出站站点" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -146,7 +542,7 @@
       }
     },
     "出站终端" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -163,8 +559,134 @@
         }
       }
     },
+    "单笔限额" : {
+      "comment" : "电子现金一笔最多能付多少\n用在：卡片信息（ElectronicCash.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "單筆限額"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per-Transaction Limit"
+          }
+        }
+      }
+    },
+    "卡号" : {
+      "comment" : "用在：原始数据、卡内文件、卡片信息（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡號"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card Number"
+          }
+        }
+      }
+    },
+    "卡种" : {
+      "comment" : "普通卡、学生卡等的代码\n用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡種"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card Type"
+          }
+        }
+      }
+    },
+    "发卡机构代码" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "發卡機構代碼"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Issuer Code"
+          }
+        }
+      }
+    },
+    "启用日期" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用日期"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Date"
+          }
+        }
+      }
+    },
+    "启用标识" : {
+      "comment" : "卡片启用了没有\n用在：原始数据、卡内文件、卡片信息（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用識別"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activation Flag"
+          }
+        }
+      }
+    },
+    "国家代码" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "國家代碼"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Country Code"
+          }
+        }
+      }
+    },
     "地区" : {
-      "comment" : "日本的卡：车站编号所属的地区\n用在：原始数据（RecordFields.swift）",
+      "comment" : "日本的卡：车站编号所属的地区\n用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -182,7 +704,7 @@
       }
     },
     "城市" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -199,8 +721,26 @@
         }
       }
     },
+    "城市代码" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "城市代碼"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "City Code"
+          }
+        }
+      }
+    },
     "序号" : {
-      "comment" : "交易序号\n用在：原始数据（RecordFields.swift）",
+      "comment" : "交易序号\n用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -217,8 +757,26 @@
         }
       }
     },
+    "应用版本" : {
+      "comment" : "卡内应用的版本，不是 App 的\n用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "應用版本"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Application Version"
+          }
+        }
+      }
+    },
     "扣费前余额" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -236,7 +794,7 @@
       }
     },
     "日期" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -254,7 +812,7 @@
       }
     },
     "时间" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -272,7 +830,7 @@
       }
     },
     "最大金额" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -289,8 +847,26 @@
         }
       }
     },
+    "有效期至" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有效期限"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expiration Date"
+          }
+        }
+      }
+    },
     "有效标识" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -308,7 +884,7 @@
       }
     },
     "未知" : {
-      "comment" : "还没弄清含义的字节\n用在：原始数据（RecordFields.swift）",
+      "comment" : "还没弄清含义的字节\n用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -326,7 +902,7 @@
       }
     },
     "机构" : {
-      "comment" : "收款机构的代码\n用在：原始数据（RecordFields.swift）",
+      "comment" : "收款机构的代码\n用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -343,8 +919,26 @@
         }
       }
     },
+    "标注金额" : {
+      "comment" : "上车时先记下的金额，不是实扣\n用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標註金額"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked Fare"
+          }
+        }
+      }
+    },
     "流水号" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -362,7 +956,7 @@
       }
     },
     "状态" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -379,8 +973,26 @@
         }
       }
     },
+    "省级代码" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "省級代碼"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Province Code"
+          }
+        }
+      }
+    },
     "站点" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -398,7 +1010,7 @@
       }
     },
     "类型" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -416,7 +1028,7 @@
       }
     },
     "累计次数" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -434,7 +1046,7 @@
       }
     },
     "累计金额" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -452,7 +1064,7 @@
       }
     },
     "线路" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -470,7 +1082,7 @@
       }
     },
     "线路与站点" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -488,7 +1100,7 @@
       }
     },
     "终端" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -506,7 +1118,7 @@
       }
     },
     "终端号" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -524,7 +1136,7 @@
       }
     },
     "终端类型" : {
-      "comment" : "日本的卡：闸机、售票机、收银台等\n用在：原始数据（RecordFields.swift）",
+      "comment" : "日本的卡：闸机、售票机、收银台等\n用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -541,8 +1153,26 @@
         }
       }
     },
+    "芯片提供机构" : {
+      "comment" : "用在：卡片信息（ChipInfo.swift、StationDatabase.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "晶片提供機構"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chip Maker"
+          }
+        }
+      }
+    },
     "行业" : {
-      "comment" : "交通方式的代码\n用在：原始数据（RecordFields.swift）",
+      "comment" : "交通方式的代码\n用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -560,7 +1190,7 @@
       }
     },
     "记录标识" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -578,7 +1208,7 @@
       }
     },
     "进站城市" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -596,7 +1226,7 @@
       }
     },
     "进站时间" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -614,7 +1244,7 @@
       }
     },
     "进站机构" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -632,7 +1262,7 @@
       }
     },
     "进站站点" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -650,7 +1280,7 @@
       }
     },
     "进站终端" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -668,7 +1298,7 @@
       }
     },
     "透支限额" : {
-      "comment" : "卡片允许余额低于零的上限。实际写入的内容各地不一\n用在：原始数据（RecordFields.swift）",
+      "comment" : "卡片允许余额低于零的上限。实际写入的内容各地不一\n用在：原始数据、卡内文件、卡片信息（ElectronicCash.swift、RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -685,8 +1315,26 @@
         }
       }
     },
+    "重置阈值" : {
+      "comment" : "电子现金的余额低于它时自动圈存\n用在：卡片信息（ElectronicCash.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重設門檻"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset Threshold"
+          }
+        }
+      }
+    },
     "金额" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -704,7 +1352,7 @@
       }
     },
     "锁定标志" : {
-      "comment" : "用在：原始数据（RecordFields.swift）",
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -722,7 +1370,7 @@
       }
     },
     "长度" : {
-      "comment" : "记录有多少字节\n用在：原始数据（RecordFields.swift）",
+      "comment" : "记录有多少字节\n用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -740,7 +1388,7 @@
       }
     },
     "闸机" : {
-      "comment" : "检票机的编号\n用在：原始数据（RecordFields.swift）",
+      "comment" : "检票机的编号\n用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
@@ -753,6 +1401,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gate"
+          }
+        }
+      }
+    },
+    "增值功能指示器" : {
+      "comment" : "电子现金支持哪些附加功能的代码，解释不了时才显示\n用在：卡片信息（ElectronicCash.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "增值功能指示器"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feature Indicator"
+          }
+        }
+      }
+    },
+    "扩展记录 R-MAC" : {
+      "comment" : "读出的扩展记录带不带校验码\n用在：卡片信息（ElectronicCash.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "擴充記錄 R-MAC"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extended Record R-MAC"
+          }
+        }
+      }
+    },
+    "联机 ODA" : {
+      "comment" : "联网交易时能否验证卡片真伪，ODA 不译\n用在：卡片信息（ElectronicCash.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連線 ODA"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Online ODA"
+          }
+        }
+      }
+    },
+    "分段扣费" : {
+      "comment" : "电子现金能否按进出站分段扣费\n用在：卡片信息（ElectronicCash.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分段扣款"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance-Based Fares"
+          }
+        }
+      }
+    },
+    "脱机预授权" : {
+      "comment" : "不联网时能否先冻结一笔钱\n用在：卡片信息（ElectronicCash.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離線預先授權"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline Pre-Authorization"
           }
         }
       }

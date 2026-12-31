@@ -51,7 +51,7 @@ xcodebuild -project Gateline.xcodeproj -scheme Gateline -configuration Debug -de
 open -n build/DerivedData/Build/Products/Debug-maccatalyst/Gateline.app --args -DemoCards
 ```
 
-iPad 与 Mac 没有 NFC，不能读卡，底部的「读卡」不显示，选卡导出时才有「导出」。
+iPad 与 Mac 没有 NFC，要外接读卡器（`CardReaderWatcher`）：接上后底部提示放卡，放上去就读；没接时不显示。带 `-DemoReader` 可以看接上后的样子。
 
 `TransitKit` 的测试不依赖 iOS，在 Mac 上直接跑。
 
@@ -132,12 +132,14 @@ iPad 与 Mac 没有 NFC，不能读卡，底部的「读卡」不显示，选卡
 | `-DemoCards` | 载入虚构的卡。存在临时目录，每次启动重新生成，不影响已存的卡 |
 | `-DemoMany` | 再多加十几张，看卡多时的列表 |
 | `-DemoHint` | 只显示贴卡提示 |
+| `-DemoReader` | iPad 与 Mac：假装接了读卡器 |
 | `-DemoRead` | 假装读到一张新卡 |
 | `-DemoReread` | 假装读到存过的卡 |
 | `-DemoNew` | 假装存过的卡多了三条新记录 |
+| `-OldNFC` | 真机：当作 iOS 26.4 以前的系统，读卡时不能中途改换找哪种卡 |
 | `-nameLanguage english` | 站名用英文，另有 `original`、`app`、`simplified`、`traditional` |
 
-除 `-nameLanguage` 外，其余都要与 `-DemoCards` 同用。**尤其是 `-DemoRead`：它会先删掉列表里的第一张卡，单独用删的就是真实的卡。**
+除 `-nameLanguage` 与 `-OldNFC` 外，其余都要与 `-DemoCards` 同用。**尤其是 `-DemoRead`：它会先删掉列表里的第一张卡，单独用删的就是真实的卡。**
 
 ### 自己造一张
 
@@ -277,7 +279,7 @@ TermsCards.xcstrings,学生卡,卡片信息
 源文件都在 `Data/` 下，编译成一个 SQLite 内置进 App，两者一起提交。数据只随安装包更新，不从网上下载。内容有变动，版本号（日期 + 序号）会自动加一。
 
 - `Data/stations/<省>/<市>/*.csv`：格式为 `前缀,代码,类型,线路,站点[,英文站名]`。文件名后缀决定卡系：`tu` 交通联合、`cu` 城市一卡通、`yct` 岭南通、`mpass` 澳门通。代码还不知道时可以留空，先登记线路与站点，不编进站点库。
-- `Data/card-names.csv`：卡号前缀对应的卡名。卡号里没有前缀的（岭南通、旧版畅通卡、八达通、日本各品牌等）在 `Data/card-names-other.csv`，以代号查。卡名只在这两处维护，不写进代码或语言文件。
+- `Data/card-names.csv`：卡号前缀对应的卡名，`Issuer` 是发卡机构代码，显示机构名称时用。卡号里没有前缀的（岭南通、旧版畅通卡、八达通、日本各品牌等）在 `Data/card-names-other.csv`，以代号查。卡名只在这两处维护，不写进代码或语言文件。
 - `Data/names-en.csv`：车站与线路的英文名，按城市代码与中文名对应；卡名与累计优惠的名称不属于哪个城市，城市留空。「1号线」「898路」这类由代码转换，不用写。拼音相同的城市（福州与抚州）编译时自动加省份，如 Fuzhou (Fujian)；卡名撞了的（台州通与泰州通）在末尾写上省份，漏了编译时会警告。卡名从简：「某某通」作「Xx Tong」，「交通一卡通」作 Transit Card，「全国」「互联互通」「IC」不译。没有官方英文名的用通行写法，出处写在 `Note` 里。重庆的取自官网线网图，与官网英文站名表不同的写在 `Note` 里。
 - `Data/line-colors.csv`：线路的标志色，六位十六进制，出处写在 `Note` 里。没有登记的线路不标颜色。重庆以外的取自 Wikidata 与英文维基百科，与 rmg-palette 三者中至少两者相近（CIEDE2000 色差不超过 6）才收；这三处定不下来的，再看运营方公布的颜色、中文维基百科、OpenStreetMap 与[地铁通](https://www.metroman.cn/lines)（它的配色普遍调亮过，只用来判断哪个来源的色相对，不照抄色值），查不到或对不上的留空。重庆的色号取自《轨道交通客运服务标志标准》DBJ50/T-274-2024 表 3.4.2，标准只给潘通色号，色值按 PANTONE Solid Coated 换算。
   线路标签默认写白字；底色太浅（白字的 APCA Lc 不到 37 左右）才写黑字，见 `BadgeView`。
@@ -288,7 +290,9 @@ TermsCards.xcstrings,学生卡,卡片信息
   - 同名而读法不同的（东京与大阪的「日本橋」），`Context` 留空的那行不写英文，另按 `Context` 各写一行：车站写线路，线路写车站。
   - 汉字之间的「ヶ」「が」「ツ」中文不写，「ノ」「の」作「之」。假名站名用运营方官网的中文名，如「すずかけ台」作「铃悬台」；官网与逐字转换不同的也以官网为准，如 JR 北海道的「新千歳空港」作「新千岁机场」（各站五语对照在官网 `global/pdf/station01.pdf` 至 `station12.pdf`）。官网没有的，或中文版也只写罗马字的（「ニセコ」写 Niseko），用中文维基百科等处的通行写法，都没有才把简繁留空，App 里照日文显示。
   - 新加的车站、线路或公司缺了译名，编译时会警告。
-- `Data/agencies.csv`：行程记录里的收单机构，`机构,城市,名称,依据`，前两列各四位。
+- `Data/agencies.csv`：行程记录里的收单机构，即布放终端、上送交易的一方，多为卡公司，不一定是开车的地铁或公交公司，`机构,城市,名称,依据`，前两列各四位；个别机构字段不带城市的（福州地铁），机构写满十六位。
+- `Data/provinces.csv`：交通联合 17 文件里的省级代码。
+- `Data/manufacturers.csv`：芯片（`chip`）与制卡（`card`）机构的备案号，取自 TrafArch，另有用户确认后补的（制卡 `0090` 厦门易联众）。同一个号在两类里可能是不同的机构。
 - `Data/line-rules.json`：公交线路号解析规则，以及写错城市码的例外处理。
 
 补站方法：在 App 里点开认不出的记录，进「原始数据」，点右上角「拷贝」，拿到整条记录的原始信息，再附上实际的城市、线路、站点和进出站。报 issue 也贴这一整段，不要只贴其中一行。

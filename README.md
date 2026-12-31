@@ -1,6 +1,6 @@
 # 过闸 Gateline
 
-交通卡读卡应用，用 UIKit 开发，支持 iOS 18+，也有 iPad 与 Mac 版。读卡要用 iPhone，iPad 与 Mac 上可以导入、查看与统计。
+交通卡读卡应用，用 UIKit 开发，支持 iOS 18+，也有 iPad 与 Mac 版。iPhone 用自带的 NFC 读卡，iPad 与 Mac 要外接非接触读卡器，不接也可以导入、查看与统计。
 
 ## 支持的卡片
 

@@ -83,14 +83,16 @@ targets:
         NFCReaderUsageDescription: 读取交通卡的余额与乘车记录
         # 与 TransitKit 的 Application 一一对应。不含 PPSE / PSE，免得银行卡也触发。
         com.apple.developer.nfc.readersession.iso7816.select-identifiers:
+          # 系统找卡时照这个次序选，岭南通要在最前：有的卡选过别的应用，就选不中它了
+          - "5041592E41505059"            # PAY.APPY 岭南通卡信息
+          - "5041592E5449434C"            # PAY.TICL 岭南通钱包
           - "A000000632010105"            # 交通联合
           - "A00000000386980701"          # 城市一卡通（住建部）
           - "5041592E535A54"              # PAY.SZT 深圳通
           - "4150312E5748435443"          # AP1.WHCTC 武汉通
           - "D156000015B9ABB9B2D3A6D3C3"  # 天府通
-          - "5041592E5449434C"            # PAY.TICL 岭南通钱包
-          - "5041592E41505059"            # PAY.APPY 岭南通卡信息
           - "A000000632010106"            # 交通联合电子现金，只检测有没有
+          - "4F53452E5641532E3031"        # OSE.VAS.01 Apple 票券，不是交通卡。放在最后，用来发现另一台 iPhone 或 Apple Watch，见 CardScanner
         com.apple.developer.nfc.readersession.felica.systemcodes:
           - "0003"                      # 日本交通系 IC
           - "8008"                      # 八达通

@@ -42,8 +42,10 @@ public struct CardCommand: Hashable, Sendable {
     }
     /// 主文件 3F00
     static let selectMaster = CardCommand(cla: 0x00, ins: 0xA4, p1: 0x00, p2: 0x00, data: [0x3F, 0x00], le: 0)
-    /// 取电子现金余额（标签 9F79）
-    static let electronicCashBalance = CardCommand(cla: 0x80, ins: 0xCA, p1: 0x9F, p2: 0x79, data: [], le: 0)
+    /// 取电子现金的一项数据，如余额 9F79
+    static func electronicCash(_ tag: UInt16) -> Self {
+        .init(cla: 0x80, ins: 0xCA, p1: UInt8(tag >> 8), p2: UInt8(tag & 0xFF), data: [], le: 0)
+    }
     static func readBinary(sfi: UInt8) -> Self {
         .init(cla: 0x00, ins: 0xB0, p1: 0x80 | sfi, p2: 0x00, data: [], le: 0)
     }
@@ -78,12 +80,19 @@ public struct CardReader: Sendable {
 
     /// 一张卡可能有多个钱包，逐个探测。
     /// readsEverything 供调试：把能自由读取的文件全部存下，中途断开算失败。
-    public func read(uid: String? = nil, now: Date = Date(), readsEverything: Bool = false) async throws -> CardSnapshot {
+    /// `historicalBytes` 是 ATS 里的历史字节，写着芯片与制卡的机构。
+    public func read(uid: String? = nil, historicalBytes: String? = nil, now: Date = Date(), readsEverything: Bool = false) async throws -> CardSnapshot {
         var wallets: [RawWallet] = []
-        for application in Application.allCases {
+        // 岭南通要最先选：有的卡（如羊城通的双应用卡）选过交通联合后，再选它就是 6A82
+        for application in [Application.lingnan] + Application.allCases.filter({ $0 != .lingnan }) {
             if let wallet = try await read(application, now: now) { wallets.append(wallet) }
         }
+        // 显示的次序照旧，交通联合在前
+        wallets.sort { Application.allCases.firstIndex(of: $0.application)! < Application.allCases.firstIndex(of: $1.application)! }
         guard !wallets.isEmpty else { throw CardReadError.unsupportedCard }
+        if let historicalBytes, !historicalBytes.isEmpty {
+            for index in wallets.indices { wallets[index].files[ChipInfo.key] = historicalBytes }
+        }
         if readsEverything {
             for index in wallets.indices { try await probe(&wallets[index], isThorough: true) }
             await detectElectronicCash(&wallets)
@@ -160,8 +169,10 @@ public struct CardReader: Sendable {
             files["08R"] = try await record(1, sfi: 0x08)
         }
         guard try await channel.transmit(.select(application.aid)).isSuccess else { return nil }
+        // 当月累计有的卡只在钱包应用下读得到
+        if application == .lingnan, files["08R"] == nil { files["08R"] = try await record(1, sfi: 0x08) }
 
-        let balance = try await balance(application)
+        let balance = try await balance(application, &files)
         if application != .lingnan { files[RawWallet.key(application.infoSFI)] = try await binary(application.infoSFI) }
         // 发卡地、卡种与互联互通
         if application == .tUnion { files[RawWallet.key(0x17)] = try await binary(0x17) }
@@ -173,7 +184,11 @@ public struct CardReader: Sendable {
         if application == .lingnan { records = LingnanYears.assign(to: records, now: now) }
         var wallet = RawWallet(application: application, balance: balance, files: files, records: records)
         // 余额与记录已到手，读不到也不影响
-        if application == .tUnion { wallet.files["1AR"] = try? await record(1, sfi: 0x1A) }
+        if application == .tUnion {
+            wallet.files["1AR"] = try? await record(1, sfi: 0x1A)
+            // 最近一次分段计费的公交。没坐过的只有开头 6 个字节
+            if let bus = try? await record(2, sfi: 0x1A), let bytes = Bytes(hex: bus), !Bytes(bytes.dropFirst(6)).isBlank { wallet.files["1AR2"] = bus }
+        }
         for (key, sfi, number) in MonthlyStatistic.files(wallet) { wallet.files[key] = try? await record(number, sfi: sfi) }
         return wallet
     }
@@ -188,12 +203,14 @@ public struct CardReader: Sendable {
         return response.isSuccess && !response.data.isEmpty ? response.data.hex : nil
     }
 
-    private func balance(_ application: Application) async throws -> Int? {
+    private func balance(_ application: Application, _ files: inout [String: String]) async throws -> Int? {
         let response = try await channel.transmit(.balance(register: 0))
         guard response.isSuccess, let primary = Self.balance(response.data) else { return nil }
         guard application == .tUnion else { return primary }
-        // 交通联合另有透支额寄存器，显示余额为两者之差。
+        files[Purse.balanceKey] = response.data.hex
+        // 交通联合的电子钱包含透支限额，显示余额为两者之差。
         let overdraft = try await channel.transmit(.balance(register: 1))
+        if overdraft.isSuccess { files[Purse.overdraftKey] = overdraft.data.hex }
         return primary - (overdraft.isSuccess ? Self.balance(overdraft.data) ?? 0 : 0)
     }
 

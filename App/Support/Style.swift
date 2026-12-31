@@ -141,7 +141,7 @@ enum Format {
 
     /// 记录里的收支，不带货币符号。日元没有小数，光一个整数看不出是钱，所以带上
     static func change(_ event: Event, currency: String, isMixed: Bool = false, isTransfer: Bool) -> String {
-        guard event.isAmountKnown else { return "" }
+        guard event.isAmountKnown, !event.isIssue else { return "" }
         let number = currency == "JPY" ? money(abs(event.amount), currency: currency, isMixed: isMixed) : decimal(event.amount)
         return event.amount == 0 ? noCharge(isTransfer: isTransfer) : (event.isTopUp ? "+" : "-") + number
     }

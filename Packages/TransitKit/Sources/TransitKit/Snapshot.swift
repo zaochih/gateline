@@ -143,7 +143,8 @@ public struct CardSnapshot: Codable, Hashable, Sendable {
         return fixedUID.map { "uid-\($0)" }
     }
 
-    private var fixedUID: String? {
+    /// 芯片号。每次随机的不算
+    public var fixedUID: String? {
         guard let uid, !uid.isEmpty, uid.count != 8 || !uid.hasPrefix("08") else { return nil }
         return uid.uppercased()
     }
@@ -185,11 +186,11 @@ public struct CardSnapshot: Codable, Hashable, Sendable {
                 let record = RawRecord(sfi: 0x1A, hex: ride)
                 if !result.wallets[index].records.contains(record) { result.wallets[index].records.append(record) }
             }
-            // 19、07 里的行程同样会被覆盖。对得上交易的才转存
+            // 19、07 与 1A 第 2 条里的行程同样会被覆盖。对得上交易的才转存
             if old.application == .tUnion {
                 let latest = result.wallets[index].files
                 let dates = old.records.compactMap(\.date)
-                for (key, hex) in old.files.sorted(by: { $0.key < $1.key }) where key.hasPrefix("19R") || key.hasPrefix("07R") {
+                for (key, hex) in old.files.sorted(by: { $0.key < $1.key }) where key.hasPrefix("19R") || key.hasPrefix("07R") || key == "1AR2" {
                     guard latest[key] != nil, !latest.values.contains(hex), let sfi = UInt8(key.prefix(2), radix: 16) else { continue }
                     let record = RawRecord(sfi: sfi, hex: hex)
                     if !result.wallets[index].records.contains(record), dates.contains(where: record.mentions) { result.wallets[index].records.append(record) }
@@ -231,16 +232,21 @@ public struct CardInfo: Hashable, Sendable {
     static let changtong = "chongqing-changtong"
     /// 交通联合发卡机构代码的前四位
     var issuer: String?
+    /// 发卡机构代码的前八位，后面只是填充
+    public var issuerCode: String?
     /// 发卡城市代码
     public var city: String?
     /// 卡种代码，1 为普通卡
     public var kind: Int?
     public var isInteroperable: Bool?
+    /// 交通联合 15 文件里的启用标识，原文。各值的含义没有可靠的出处，手头在用的卡都是 02
+    public var activationFlag: String?
 
     /// 卡种代码的写法，如 01
     public var kindCode: String? { kind.map { String(format: "%02X", $0) } }
     /// 不认得的为空
-    public var kindName: String? { kind.flatMap { [1: "普通卡", 2: "学生卡", 3: "老人卡", 4: "测试卡", 5: "军人卡"][$0] } }
+    public var kindName: String? { kind.flatMap(Self.kindName) }
+    public static func kindName(_ kind: Int) -> String? { [1: "普通卡", 2: "学生卡", 3: "老人卡", 4: "测试卡", 5: "军人卡"][kind] }
 
     init(_ wallet: RawWallet) {
         let info = wallet.file(wallet.application.infoSFI)
@@ -253,6 +259,8 @@ public struct CardInfo: Hashable, Sendable {
             number = usable(10..<20, of: info).map { String($0.hex.dropFirst()) }
             (issued, expires) = (date(20), date(24))
             issuer = usable(0..<2, of: info)?.hex
+            issuerCode = usable(0..<4, of: info)?.hex
+            activationFlag = info?.slice(8..<9)?.hex
             // 17 文件的字段位置见 TU-Reader（MIT）；没读到时用发卡机构代码的后四位
             let management = wallet.file(0x17)
             city = (usable(6..<8, of: management) ?? usable(2..<4, of: info))?.hex
@@ -263,6 +271,8 @@ public struct CardInfo: Hashable, Sendable {
             (issued, expires) = (date(20), date(24))
             city = usable(2..<4, of: info)?.hex
             isInteroperable = info?.slice(8..<9)?.first.map { $0 != 0 }
+            // 上海：开头写 8698 与城市代码 2000，只有住建部应用的老卡与双标卡都一样
+            if info?.slice(0..<4)?.hex == "86982000" { (cardKey, city) = ("shanghai", "2900") }
             // 旧布局：起止日期从第 4 字节起，后面没有卡号。见过重庆与厦门的
             if let start = date(4), let end = date(8), start < end {
                 (issued, expires, number, isInteroperable) = (start, end, nil, nil)

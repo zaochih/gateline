@@ -6,6 +6,8 @@ import Foundation
 struct JapanRecord {
     static let topUps: Set<UInt8> = [0x02, 0x07, 0x14, 0x15, 0x17, 0x1F, 0x48, 0x49]
     private static let bus: UInt8 = 0x05
+    /// 手机里的卡，充值与发卡不在车站，车站的位置写的不是车站
+    private static let mobile: UInt8 = 0x1B
     /// 售票机、精算机等，只写一个车站
     private static let machines: Set<UInt8> = [0x03, 0x07, 0x08, 0x12, 0x13, 0x14, 0x15]
 
@@ -20,6 +22,8 @@ struct JapanRecord {
     var isTopUp: Bool { Self.topUps.contains(process) }
     /// 新发卡，余额就是存进去的
     var isIssue: Bool { process == 0x07 }
+    /// 手机里开卡时没有存钱，随后的充值另记一条
+    private var isEmptyIssue: Bool { isIssue && bytes[10] == 0 && bytes[11] == 0 }
     /// 购物，车站的位置写的是时间
     var isPurchase: Bool { [0xC7, 0xC8].contains(bytes[0]) || [0x46, 0x4A, 0x4B].contains(process) }
     var hasTime: Bool { [0xC7, 0xC8].contains(bytes[0]) }
@@ -28,15 +32,27 @@ struct JapanRecord {
     private var sequence: Int { Bytes(bytes[12..<15]).bigEndian }
 
     /// 紧接在 `older` 之后，中间没有漏掉的。坐一趟车进出各占一个序号，别的只占一个
-    func follows(_ older: JapanRecord) -> Bool {
+    /// `newer` 是比这条新的，近的在前，用来认出站内的充值与购物
+    func follows(_ older: JapanRecord, newer: some Sequence<JapanRecord?>) -> Bool {
         let step = sequence - older.sequence
-        return step == 1 || (step == 2 && isRide)
+        return step == 1 || (step == 2 && (isRide || isInsideRide(newer)))
+    }
+
+    /// 进站后、出站前充值或购物：进站的序号在它前面，所以接下来那趟车只多一个序号
+    private func isInsideRide(_ newer: some Sequence<JapanRecord?>) -> Bool {
+        var last = self
+        for record in newer {
+            guard let record, record.sequence == last.sequence + 1 else { return false }
+            if record.isRide { return true }
+            last = record
+        }
+        return false
     }
 
     func place(in database: StationDatabase) -> (origin: Stop?, stop: Stop, operatorName: String?, isKnown: Bool) {
-        let kind = isTopUp ? "充值" : isPurchase ? "购物" : isBus ? "公交" : isRide ? "铁路" : "消费"
+        let kind = isEmptyIssue ? Event.issueKind : isTopUp ? "充值" : isPurchase ? "购物" : isBus ? "公交" : isRide ? "铁路" : "消费"
         let blank = Stop(kind: kind, line: "", station: "")
-        if isPurchase { return (nil, blank, nil, true) }
+        if isPurchase || (isTopUp && bytes[0] == Self.mobile) { return (nil, blank, nil, true) }
         if isBus {
             let name = database.japanBus(Bytes(bytes[6..<8]).hex)
             return (nil, Stop(kind: kind, line: name ?? "", station: ""), name, name != nil)
@@ -72,7 +88,7 @@ extension CardDecoder {
             event.isAmountKnown = false
             let older = index + 1 < entries.count ? records[index + 1] : nil
             if let record, let balance = entry.balance {
-                let before = record.isIssue ? 0 : older.flatMap { record.follows($0) ? entries[index + 1].balance : nil }
+                let before = record.isIssue ? 0 : older.flatMap { record.follows($0, newer: records[..<index].reversed()) ? entries[index + 1].balance : nil }
                 if let before {
                     event.amount = abs(balance - before)
                     event.isAmountKnown = true
