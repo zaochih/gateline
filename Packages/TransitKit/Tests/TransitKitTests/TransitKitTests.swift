@@ -550,6 +550,17 @@ private struct MasterFileCard: CardChannel {
         #expect(stop.station == station)
     }
 
+    /// 各线从起点 31 起顺次加一；这几条线没有实卡，按 2、4 号线与滨海快线的规律推算。
+    @Test(arguments: [("04011131", "1号线", "象峰"), ("04011155", "1号线", "三江口"), ("04051131", "5号线", "荆溪厚屿"), ("04051150", "5号线", "福州火车南站"),
+                      ("04061131", "6号线", "潘墩"), ("04061151", "6号线", "十八孔闸")])
+    func 福州地铁推算的站(code: String, line: String, station: String) throws {
+        let record = RawRecord(sfi: 0x1E, hex: journey(code: code, amount: 200, time: "20260611161149", city: "3910"))
+        let wallet = RawWallet(application: .tUnion, balance: 100, records: [record])
+        let stop = try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [wallet])).first?.events.first?.stop)
+        #expect(stop.line == line)
+        #expect(stop.station == station)
+    }
+
     /// 站名还没收的，至少认出线路；库里没有的线路号不猜。
     @Test(arguments: [("04011105", "1号线"), ("04041105", "4号线"), ("04051105", "5号线"), ("04061105", "6号线"), ("04021199", "2号线"), ("04091105", "")])
     func 福州地铁的线路(code: String, line: String) throws {
@@ -575,6 +586,14 @@ private struct MasterFileCard: CardChannel {
         #expect(result.map(\.stop.station) == ["福州火车站", "凤凰池", "凤凰池"])
         #expect(result.map(\.stop.line) == ["滨海快线", "4号线", "4号线"])
         #expect(result.map(\.direction) == [.exit, .entry, nil])
+
+        // 出站终端的第三字节也有写 06 的
+        let other = ride.replacingOccurrences(of: "0435041400000000153105372026081211361120260812120109", with: "1531043000000000043506192026081211361120260812120109")
+            .replacingOccurrences(of: "00000000000000350000000000001531", with: "00000000000015310000000000000035")
+        #expect(other != ride)
+        let reversed = try events(RawWallet(application: .tUnion, balance: 700, files: ["1AR": other], records: records))
+        #expect(reversed.map(\.stop.station) == ["凤凰池", "福州火车站", "福州火车站"])
+        #expect(reversed.map(\.stop.line) == ["4号线", "滨海快线", "滨海快线"])
 
         // 再坐一次后 1A 被覆盖，旧的那条仍在
         let newer = ride.replacingOccurrences(of: "20260812", with: "20260901")
@@ -754,6 +773,7 @@ private struct MasterFileCard: CardChannel {
 
     /// 这几处的闸机不写行程记录，只有交易记录里的终端号可认。
     @Test(arguments: [("413106073492", "达道"), ("413101261439", "南门兜"), ("413106073557", "南门兜"), ("413106284551", "福州火车站"), ("413106284556", "福州火车站"), ("413106284905", "凤凰池"),
+                      ("413106284565", "福州火车站"), ("413106284900", "凤凰池"),
                       ("413106073697", "东街口"), ("413101986885", "三叉街"), ("413106073711", "东街口"), ("413101986907", "三叉街"),
                       ("413106284570", "福州火车站"), ("413180077897", "机场")])
     func 福州地铁的终端号(terminal: String, station: String) throws {

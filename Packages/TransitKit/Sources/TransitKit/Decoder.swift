@@ -508,7 +508,7 @@ public struct CardDecoder: Sendable {
                 guard database.cityName(code) != nil else { continue }
                 let field = Bytes(bytes[station..<station + 8]).hex
                 if field.contains(where: { $0 != "0" }) { lookups[date] = .init(scheme: .tUnion, prefix: code, code: field) }
-                let device = railStation(field, gate: Bytes(bytes[gate..<gate + 8]), city: code, direction: direction)
+                let device = railStation(field, gate: Bytes(bytes[gate..<gate + 8]), city: code)
                 let stop = Stop(city: code, kind: device?.kind ?? "地铁", line: device?.line ?? "", station: device?.station ?? "")
                 // 同一终端认出过站名的，不被只有城市的盖掉
                 if stops[event.terminal].map({ $0.city != code || $0.station.isEmpty }) ?? true { stops[event.terminal] = stop }
@@ -535,10 +535,11 @@ public struct CardDecoder: Sendable {
     }
 
     /// 站点字段是 8 字节 BCD，代码有靠左写的（重庆 0306…），也有靠右补零的（福州 …1531）。
-    private func railStation(_ field: String, gate: Bytes, city: String, direction: Direction) -> Device? {
+    private func railStation(_ field: String, gate: Bytes, city: String) -> Device? {
         let pool = database.bucket(.tUnion, prefix: city, family: .rail)
-        // 福州的站点字段不一定带线路，终端编号的后四字节才齐全：线路、站点、04 进站或 05 出站、一字节不明
-        if city == "3910", gate[6] == (direction == .entry ? 0x04 : 0x05) {
+        // 福州的站点字段不一定带线路，终端编号的后四字节才齐全：线路、站点、两字节不明。
+        // 第三字节见过进站 04、出站 05 与 06，所以不拿它判断，只核对站点与站点字段的末字节一致
+        if city == "3910", gate[5] != 0, field.hasSuffix(Bytes(gate[5..<6]).hex) {
             let key = Bytes(gate[4..<6]).hex
             return pool.first { $0.code == key } ?? pool.first { $0.code == key.prefix(2) }
         }
