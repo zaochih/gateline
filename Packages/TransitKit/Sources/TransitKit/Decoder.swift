@@ -1,7 +1,7 @@
 import Foundation
 
-/// `cancelledEntry`：进站后没乘车，在同一站取消
-public enum Direction: Sendable { case entry, exit, cancelledEntry }
+/// `cancelledEntry`：进站后没乘车，在同一站取消。`businessCheck`：进站后在站内核销商务车厢，之后照常出站
+public enum Direction: Sendable { case entry, exit, cancelledEntry, businessCheck }
 
 public struct Stop: Hashable, Sendable {
     public var city: String?
@@ -338,8 +338,10 @@ public struct CardDecoder: Sendable {
         case 0x01, 0x03: .entry
         case 0x02, 0x04: .exit
         case 0x06 where stop.kind == "地铁": .entry
-        // 依上海一条实卡记录：进站四分钟后在同一站取消，没有扣款。扣了款的没见过，不认
-        case 0x08 where TransitFamily.rail.contains(stop.kind) && amount == 0: .cancelledEntry
+        // 依上海一条实卡记录：进站四分钟后在同一站取消，没有扣款。扣了款的没见过，不认。
+        // 深圳写的也是 08，却是乘商务车厢前在站内核销（用户确认的岗厦北实卡记录）。别的城市没见过，不标
+        case 0x08 where city == "2900" && TransitFamily.rail.contains(stop.kind) && amount == 0: .cancelledEntry
+        case 0x08 where city == "5840" && TransitFamily.rail.contains(stop.kind) && amount == 0: .businessCheck
         default: nil
         }
         return Event(date: date, amount: amount, balance: Self.journeyBalance(bytes, amount: Self.journeyAmount(bytes)), isTopUp: fare?.bytes[9] == 0x02,
@@ -495,7 +497,7 @@ public struct CardDecoder: Sendable {
 
     /// 有些闸机不写行程记录，城市与站点只在 1A 文件的第 1 条，且每次乘轨道都会覆盖。
     /// 布局同《公共交通 IC 卡技术规范 第 1 部分》征求意见稿的地铁应用信息记录，只少了卡号那 11 字节：
-    /// 15、17 进出站城市，35、43 站点，51、59 终端编号，67、74 时间。站点怎么编号由各地自定，库里对不上的只认城市。
+    /// 15、17 进出站城市，35、43 站点，51、59 终端编号，67、74 时间，85、86 线路。站点怎么编号由各地自定，库里对不上的只认城市。
     private func addingRailStops(_ events: [Event], _ wallet: RawWallet) -> [Event] {
         let sources = wallet.records.filter { $0.sfi == 0x1A }.map(\.hex) + [wallet.files["1AR"]].compactMap(\.self)
         var stops: [String: Stop] = [:]
@@ -503,7 +505,7 @@ public struct CardDecoder: Sendable {
         var lookups: [Date: Event.Lookup] = [:]
         for hex in sources {
             guard let bytes = Bytes(hex: hex), bytes.count >= 81, bytes[0] == 0x27, bytes[1] == 0x01 else { continue }
-            for (city, station, gate, time, direction) in [(15, 35, 51, 67, Direction.entry), (17, 43, 59, 74, .exit)] {
+            for (city, station, gate, time, line, direction) in [(15, 35, 51, 67, 85, Direction.entry), (17, 43, 59, 74, 86, .exit)] {
                 let code = Bytes(bytes[city..<city + 2]).hex
                 // 时间与交易记录一秒不差才算数
                 guard let date = ChinaTime.date(bytes.slice(time..<time + 7)),
@@ -511,7 +513,7 @@ public struct CardDecoder: Sendable {
                 guard database.cityName(code) != nil else { continue }
                 let field = Bytes(bytes[station..<station + 8]).hex
                 if field.contains(where: { $0 != "0" }) { lookups[date] = .init(scheme: .tUnion, prefix: code, code: field) }
-                let device = railStation(field, gate: Bytes(bytes[gate..<gate + 8]), city: code)
+                let device = railStation(field, gate: Bytes(bytes[gate..<gate + 8]), line: bytes.count >= 99 ? bytes[line] : 0, city: code)
                 let stop = Stop(city: code, kind: device?.kind ?? "地铁", line: device?.line ?? "", station: device?.station ?? "")
                 // 同一终端认出过站名的，不被只有城市的盖掉
                 if stops[event.terminal].map({ $0.city != code || $0.station.isEmpty }) ?? true { stops[event.terminal] = stop }
@@ -538,7 +540,7 @@ public struct CardDecoder: Sendable {
     }
 
     /// 站点字段是 8 字节 BCD，代码有靠左写的（重庆 0306…），也有靠右补零的（福州 …1531）。
-    private func railStation(_ field: String, gate: Bytes, city: String) -> Device? {
+    private func railStation(_ field: String, gate: Bytes, line: UInt8, city: String) -> Device? {
         let pool = database.bucket(.tUnion, prefix: city, family: .rail)
         // 福州的站点字段不一定带线路，终端编号的后四字节才齐全：线路、站点、两字节不明。
         // 第三字节见过进站 04、出站 05 与 06，所以不拿它判断，只核对站点与站点字段的末字节一致
@@ -546,6 +548,8 @@ public struct CardDecoder: Sendable {
             let key = Bytes(gate[4..<6]).hex
             return pool.first { $0.code == key } ?? pool.first { $0.code == key.prefix(2) }
         }
+        // 终端编号对不上时，用另写的线路配站点字段的末字节
+        if city == "3910", line != 0, field.hasPrefix("000000000000"), let device = pool.first(where: { $0.code == Bytes([line]).hex + field.suffix(2) }) { return device }
         let stations = pool.filter { !$0.station.isEmpty && $0.code.count != 12 && $0.code.contains { $0 != "0" } }
         let matches = stations.filter { field.hasPrefix($0.code) || field == String(repeating: "0", count: 16 - $0.code.count) + $0.code }
         guard let length = matches.map(\.code.count).max() else { return nil }
@@ -637,12 +641,13 @@ extension Wallet {
     }
 
     /// 同一趟车的另一头：进站对应的出站，或出站对应的进站。取消进站算作出站，但须与进站同站。
-    /// 两条须相邻、同城，中间只可以充过值。都有交易序号的，序号相连就是，不看余额；
+    /// 两条须相邻、同城，中间只可以充过值，或在站内核销过。都有交易序号的，序号相连就是，不看余额；
     /// 没有的，余额须只少了这一趟的车费，且不超过两小时（每趟后自动充满的卡，余额看不出中间漏了记录），否则不猜。
     public func otherEnd(of index: Int) -> Event? {
         guard events.indices.contains(index), let direction = events[index].direction else { return nil }
-        // 新的在前。中间可以充过值
-        let found = direction != .entry ? events[(index + 1)...].firstIndex { !$0.isTopUp } : events[..<index].lastIndex { !$0.isTopUp }
+        // 新的在前。中间可以充过值或核销过，核销是零元，不影响余额
+        func isBetween(_ event: Event) -> Bool { event.isTopUp || event.isMidRideCheck }
+        let found = direction != .entry ? events[(index + 1)...].firstIndex { !isBetween($0) } : events[..<index].lastIndex { !isBetween($0) }
         guard let other = found else { return nil }
         let topUps = Array(events[(min(index, other) + 1)..<max(index, other)])
         let (entry, exit) = direction != .entry ? (events[other], events[index]) : (events[index], events[other])
@@ -706,6 +711,11 @@ public enum ChongqingArea: Sendable {
 
 extension Event {
     private var journey: Bytes? { raw.first { $0.sfi == 0x1E }.flatMap { Bytes(hex: $0.hex) } }
+
+    /// 进站后、出站前在站内刷的一次，不扣费，不算进出站：深圳地铁的商务核销，或别的城市还不知道用途的 08
+    public var isMidRideCheck: Bool {
+        direction == .businessCheck || direction == nil && amount == 0 && !isTopUp && TransitFamily.rail.contains(stop.kind) && journey?.first == 0x08
+    }
 
     /// 行程记录里的收单机构：四位机构、四位城市
     public var agency: String? { journey?.slice(34..<38)?.hex }

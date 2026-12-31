@@ -289,6 +289,33 @@ private struct FakeCard: CardChannel {
         #expect(snapshot.wallets[0].files["19R"] == local && snapshot.wallets[0].files["19R2"] == nil)
     }
 
+    /// 1A 有的卡套着模板，有的不让逐条读，只能整份读
+    @Test func 福州等地的1A读法() async throws {
+        struct Rides: CardChannel {
+            let base: FakeCard
+            var single: [String] = []
+            var whole: String?
+            func transmit(_ command: CardCommand) async throws -> CardResponse {
+                guard command.ins == 0xB2, command.p2 >> 3 == 0x1A else { return try await base.transmit(command) }
+                if command.p2 & 7 == 5 { return whole.map { .init(data: Bytes(hex: $0)!, status: 0x9000) } ?? .init(data: [], status: 0x6A81) }
+                let index = Int(command.p1) - 1
+                return single.indices.contains(index) ? .init(data: Bytes(hex: single[index])!, status: 0x9000) : .init(data: [], status: 0x6A81)
+            }
+        }
+        func files(_ single: [String], _ whole: String?) async throws -> [String: String] {
+            try await CardReader(channel: Rides(base: FakeCard(records: [0x1E: [trip], 0x18: []]), single: single, whole: whole)).read().wallets[0].files
+        }
+        let rail = "27017D" + String(repeating: "11", count: 125), bus = "27027D" + String(repeating: "22", count: 125)
+        for (single, whole) in [([rail, bus], nil), (["708180" + rail, "708180" + bus], nil), ([], rail + bus), ([], "708180" + bus + "708180" + rail), ([], "70820100" + rail + bus)] as [([String], String?)] {
+            let result = try await files(single, whole)
+            #expect(result["1AR"] == rail && result["1AR2"] == bus)
+        }
+        // 最后一条不全，前面的照用
+        let truncated = try await files([], rail + bus.prefix(100))
+        #expect(truncated["1AR"] == rail && truncated["1AR2"] == nil)
+        #expect(try await files([], nil)["1AR"] == nil)
+    }
+
     @Test func 不支持的卡() async {
         await #expect(throws: CardReadError.unsupportedCard) {
             try await CardReader(channel: FakeCard(records: [:], aid: "A0000000031010")).read()
@@ -669,6 +696,28 @@ private struct MasterFileCard: CardChannel {
         #expect(try events(merged.wallets[0]).map(\.stop.station) == ["福州火车站", "凤凰池", "凤凰池"])
     }
 
+    /// 布局取自实卡，流水号与时间已改。刚进站，出站那几栏还是上一趟的
+    @Test func 福州地铁进站后的1A() throws {
+        let hex = "27017D01010000000000000000010139103910000350005000000100035000500000010000000000000032000000000000003200000000063204010000000006320518" + "2026090101012320260901010027" + "00000000" + "06060000000000000DAC0000012C"
+        let ride = RawRecord(sfi: 0x1A, hex: hex)
+        let fields = ride.fields(in: .tUnion)
+        #expect(fields.map(\.hex).joined() == hex)
+        func value(_ name: String) -> RecordField? { fields.first { $0.name == name } }
+        #expect(value("进站线路")?.hex == "06" && value("出站线路")?.hex == "06")
+        #expect(value("进站金额")?.money == 0 && value("进站余额")?.money == 3500 && value("出站金额")?.money == 300)
+        let records = [("413199000001", 0, "20260901010123"), ("413199000002", 300, "20260901010027")].map {
+            RawRecord(sfi: 0x18, hex: fare(amount: $0.1, kind: "09", terminal: $0.0, time: $0.2))
+        }
+        let wallet = try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [RawWallet(application: .tUnion, balance: 3500, files: ["1AR": hex], records: records)])).first)
+        #expect(wallet.events.map(\.direction) == [.entry, .exit])
+        #expect(wallet.events.map(\.stop.station) == ["林浦", "林浦"])
+        #expect(wallet.otherEnd(of: 0) == nil && wallet.otherEnd(of: 1) == nil)
+        // 终端编号里没有线路时，看另写的线路
+        let bare = hex.replacingOccurrences(of: "0000000006320401", with: "0000000000000000")
+        let fallback = try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [RawWallet(application: .tUnion, balance: 3500, files: ["1AR": bare], records: records)])).first)
+        #expect(fallback.events[0].stop.station == "林浦" && fallback.events[0].stop.line == "6号线")
+    }
+
     /// 1A 的布局全国一致：城市都能认，站点编号对得上库才有站名
     @Test func 各地的1A() throws {
         // 布局取自重庆实卡，时间与流水号已改
@@ -830,6 +879,7 @@ private struct MasterFileCard: CardChannel {
         #expect(value(ride, "进站城市")?.hex == "6900")
         #expect(value(ride, "进站站点")?.hex == "0306400505000000")
         #expect(value(ride, "出站时间")?.hex == "20260715162412")
+        #expect(value(ride, "进站线路")?.hex == "03" && value(ride, "进站余额")?.money == 770 && value(ride, "出站金额")?.money == 540)
         #expect(value(journeyRecord, "城市")?.hex == "3910")
         #expect(value(journeyRecord, "线路与站点")?.hex == "05021143000000")
         #expect(value(journeyRecord, "余额")?.money == 3200)

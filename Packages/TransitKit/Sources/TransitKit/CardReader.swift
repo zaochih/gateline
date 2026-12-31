@@ -52,6 +52,10 @@ public struct CardCommand: Hashable, Sendable {
     static func readRecord(_ number: UInt8, sfi: UInt8, length: UInt8) -> Self {
         .init(cla: 0x00, ins: 0xB2, p1: number, p2: sfi << 3 | 0x04, data: [], le: length)
     }
+    /// 从第一条起全部读出来
+    static func readRecords(sfi: UInt8) -> Self {
+        .init(cla: 0x00, ins: 0xB2, p1: 1, p2: sfi << 3 | 0x05, data: [], le: 0)
+    }
     static func balance(register: UInt8) -> Self {
         .init(cla: 0x80, ins: 0x5C, p1: register, p2: 0x02, data: [], le: 4)
     }
@@ -185,12 +189,52 @@ public struct CardReader: Sendable {
         var wallet = RawWallet(application: application, balance: balance, files: files, records: records)
         // 余额与记录已到手，读不到也不影响
         if application == .tUnion {
-            wallet.files["1AR"] = try? await record(1, sfi: 0x1A)
+            let rides = (try? await latestRides()) ?? [:]
+            wallet.files["1AR"] = rides[1]
             // 最近一次分段计费的公交。没坐过的只有开头 6 个字节
-            if let bus = try? await record(2, sfi: 0x1A), let bytes = Bytes(hex: bus), !Bytes(bytes.dropFirst(6)).isBlank { wallet.files["1AR2"] = bus }
+            if let bus = rides[2], let bytes = Bytes(hex: bus), !Bytes(bytes.dropFirst(6)).isBlank { wallet.files["1AR2"] = bus }
         }
         for (key, sfi, number) in MonthlyStatistic.files(wallet) { wallet.files[key] = try? await record(number, sfi: sfi) }
         return wallet
+    }
+
+    /// 1A 的第 1、2 条，去掉外面的模板。有的卡不让逐条读，改为整份读出来再按记录头拆，读法对照 TrafArch（MPL-2.0）
+    private func latestRides() async throws -> [UInt8: String] {
+        var rides: [UInt8: String] = [:]
+        var isReadable = false
+        for number in UInt8(1)...2 {
+            // 一条中断，不丢已经读到的
+            guard let response = try? await channel.transmit(.readRecord(number, sfi: 0x1A, length: 0)) else { return rides }
+            if response.status == 0x6A82 { return rides } // 没有这个文件
+            guard response.isSuccess else { continue }
+            isReadable = true
+            let data = response.data.withoutTemplate
+            if !data.isBlank { rides[number] = data.hex }
+        }
+        guard !isReadable else { return rides }
+        let whole = try await channel.transmit(.readRecords(sfi: 0x1A))
+        guard whole.isSuccess else { return rides }
+        for record in Self.splitRides(whole.data) where (1...2).contains(record[1]) && rides[record[1]] == nil { rides[record[1]] = record.hex }
+        return rides
+    }
+
+    /// 每条开头是 27、记录号、其后的长度，外面可能各套一层模板。最后一条不全就舍去，认不得的到此为止
+    static func splitRides(_ data: Bytes) -> [Bytes] {
+        var rest = data
+        var result: [Bytes] = []
+        while !rest.isEmpty {
+            if rest[0] == 0x70 {
+                guard let (header, length) = rest.template else { break }
+                let inner = Bytes(rest.dropFirst(header).prefix(length))
+                result += splitRides(inner)
+                rest = Bytes(rest.dropFirst(header + length))
+            } else {
+                guard rest[0] == 0x27, rest.count >= 3, let record = rest.slice(0..<3 + Int(rest[2])) else { break }
+                result.append(record)
+                rest = Bytes(rest.dropFirst(record.count))
+            }
+        }
+        return result
     }
 
     private func record(_ number: UInt8, sfi: UInt8) async throws -> String? {

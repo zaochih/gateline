@@ -405,11 +405,17 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
                 let section = Section.month(Format.month(date))
                 if snapshot.sectionIdentifiers.last != section { snapshot.appendSections([section]) }
             }
-            // 上一行正好是这趟的出站或取消进站，就并在一起。隔着月份、新记录的线或没搜到的，各自成行
-            if case var .event(above) = items.last, above.index == index - 1, wallet.events[index].direction == .entry, wallet.otherEnd(of: index - 1) != nil {
-                above.joinsBelow = true
-                row.joinsAbove = true
-                items[items.count - 1] = .event(above)
+            // 上面正好是这趟的出站或取消进站，就并在一起，中间核销过的也并进来。隔着月份、新记录的线或没搜到的，各自成行
+            if wallet.events[index].direction == .entry, let end = wallet.events[..<index].lastIndex(where: { !$0.isMidRideCheck }), wallet.otherEnd(of: end) != nil {
+                let above = items.suffix(index - end).compactMap { if case let .event(row) = $0 { row } else { nil } }
+                if above.map(\.index) == Array(end..<index) {
+                    for (offset, var joined) in above.enumerated() {
+                        joined.joinsAbove = offset > 0
+                        joined.joinsBelow = true
+                        items[items.count - above.count + offset] = .event(joined)
+                    }
+                    row.joinsAbove = true
+                }
             }
             items.append(.event(row))
             if index + 1 == newCount { items.append(.newAbove) }
@@ -830,8 +836,8 @@ final class EventCell: UICollectionViewListCell {
         // 后面有备注时，至少留出省略号的位置
         if note != nil { place += Self.separator + "…" }
 
-        // 进站与取消进站本来就不扣费，不必每条都写
-        amount.text = [.entry, .cancelledEntry].contains(event.direction) && event.amount == 0 ? nil : Format.change(event, currency: currency, isMixed: isMixed, isTransfer: isTransfer)
+        // 进站、取消进站与核销本来就不扣费，不必每条都写
+        amount.text = [.entry, .cancelledEntry, .businessCheck].contains(event.direction) && event.amount == 0 ? nil : Format.change(event, currency: currency, isMixed: isMixed, isTransfer: isTransfer)
         amount.textColor = event.isTopUp ? .systemGreen : event.amount == 0 ? .secondaryLabel : .label
         amount.font = event.amount == 0 ? .preferredFont(forTextStyle: .subheadline) : .digits(.headline, weight: .semibold)
         balance.text = event.balance.map { String(localized: "余额 \(Format.number($0, currency: currency))") }

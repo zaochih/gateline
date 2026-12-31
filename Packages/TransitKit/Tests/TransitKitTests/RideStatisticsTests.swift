@@ -61,6 +61,31 @@ import Testing
         #expect(statistics.rides == 0 && statistics.stations.isEmpty)
     }
 
+    /// 核销那条的结构取自深圳实卡，时间已改，进站与出站是照它的写法编的
+    @Test func 深圳商务车厢核销不算取消进站() throws {
+        let exit = "040000000244014008010000000000003F0000012C000003E820261219164845584012215840FFFFFFFF000000000000"
+        let check = "080000000244011008010000000000003F000000000000051420261219161207584012215840FFFFFFFF000000000000"
+        let entry = "030000000244011001010000000000003F000000000000051420261219160845584012215840FFFFFFFF000000000000"
+        func wallet(_ journeys: [String]) throws -> Wallet {
+            let records = journeys.map { RawRecord(sfi: 0x1E, hex: $0) }
+            return try #require(CardDecoder().wallets(CardSnapshot(readAt: Date(), wallets: [RawWallet(application: .tUnion, balance: 1300, records: records)])).first)
+        }
+        let whole = try wallet([exit, check, entry])
+        #expect(whole.events.map(\.direction) == [.exit, .businessCheck, .entry])
+        #expect(whole.events.map(\.isMidRideCheck) == [false, true, false])
+        #expect(whole.events[1].stop.station == "岗厦北" && whole.events[1].stop.line == "14号线")
+        #expect(whole.otherEnd(of: 0) == whole.events[2] && whole.otherEnd(of: 2) == whole.events[0])
+        #expect(whole.otherEnd(of: 1) == nil)
+        #expect(RideStatistics([[whole]], in: nil).rides == 1)
+        // 别的城市的 08 不标，也不打断配对
+        let elsewhere = try wallet([exit, check, entry].map { $0.replacingOccurrences(of: "584012215840", with: "441012214410") })
+        #expect(elsewhere.events[1].direction == nil)
+        // 还没出站
+        let riding = try wallet([check, entry])
+        #expect(riding.otherEnd(of: 1) == nil)
+        #expect(RideStatistics([[riding]], in: nil).rides == 1)
+    }
+
     @Test func 取消进站只抵消同站的那次() {
         let statistics = RideStatistics([[wallet([
             event("20261201080000", "地铁", "1号线", "甲", .entry),
@@ -139,6 +164,14 @@ import Testing
         #expect(statistics.busiestDay?.count == 2)
         #expect(statistics.longestStreak?.days == 3)
         #expect(statistics.longestStreak?.from == ChinaTime.date("20261205"))
+    }
+
+    @Test func 零点后出发的不算最早() {
+        let night = [event("20270101000000", "地铁", "4号线", "甲", .entry), event("20270101004100", "地铁", "5号线", "乙", .exit)]
+        #expect(RideStatistics([[wallet(night)]], in: nil).earliest == nil)
+        #expect(RideStatistics([[wallet(night)]], in: nil).latest?.last.stop.station == "乙")
+        let morning = event("20270102043000", "公交", "1")
+        #expect(RideStatistics([[wallet(night + [morning])]], in: nil).earliest?.start == morning)
     }
 
     @Test(arguments: [("地铁", RideMode.rail), ("单轨", .rail), ("有轨电车", .rail), ("公交", .bus), ("BRT", .bus), ("轮渡", .other), ("扶梯", .other)])

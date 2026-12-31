@@ -541,6 +541,42 @@
         }
       }
     },
+    "出站金额" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出站金額"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit Amount"
+          }
+        }
+      }
+    },
+    "出站线路" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出站路線"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit Line"
+          }
+        }
+      }
+    },
     "出站终端" : {
       "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
       "extractionState" : "manual",
@@ -1275,6 +1311,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entry Station"
+          }
+        }
+      }
+    },
+    "进站金额" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進站金額"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entry Amount"
+          }
+        }
+      }
+    },
+    "进站线路" : {
+      "comment" : "用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進站路線"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entry Line"
+          }
+        }
+      }
+    },
+    "进站余额" : {
+      "comment" : "进站时的余额\n用在：原始数据、卡内文件（RecordFields.swift）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進站餘額"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance at Entry"
           }
         }
       }

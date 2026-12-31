@@ -45,6 +45,23 @@ extension Array where Element == UInt8 {
         range.lowerBound >= 0 && range.upperBound <= count ? Bytes(self[range]) : nil
     }
 
+    /// 开头的记录模板 70：模板头几个字节，里面多长
+    var template: (header: Int, length: Int)? {
+        guard count >= 2, self[0] == 0x70 else { return nil }
+        switch self[1] {
+        case 0..<0x80: return (2, Int(self[1]))
+        case 0x81 where count >= 3: return (3, Int(self[2]))
+        case 0x82 where count >= 4: return (4, Int(self[2]) << 8 | Int(self[3]))
+        default: return nil
+        }
+    }
+
+    /// 去掉外面的模板。长度对不上的不是模板，照原样
+    var withoutTemplate: Bytes {
+        guard let (header, length) = template, length > 0, header + length == count else { return self }
+        return Bytes(dropFirst(header)).withoutTemplate
+    }
+
     var bigEndian: Int { reduce(0) { $0 << 8 | Int($1) } }
     var isBlank: Bool { allSatisfy { $0 == 0 } || allSatisfy { $0 == 0xFF } }
     var isBCD: Bool { allSatisfy { $0 >> 4 < 10 && $0 & 15 < 10 } }

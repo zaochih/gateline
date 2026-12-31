@@ -89,7 +89,8 @@ extension RideStatistics {
     public var longest: Trip? { trips.filter { $0.hasBothStations && $0.end != nil }.max { $0.duration! < $1.duration! } }
 
     /// 按出行日里的先后比，凌晨四点前的算前一晚。最早看进站，最晚看出站
-    public var earliest: Trip? { trips.filter(\.start.hasTime).min { Self.clock($0, $0.start) < Self.clock($1, $1.start) } }
+    /// 零点后才出发的是前一晚的末尾，不当最早的一趟；只有这样的就没有
+    public var earliest: Trip? { trips.filter { $0.start.hasTime && !$0.isPastMidnight($0.start) }.min { Self.clock($0, $0.start) < Self.clock($1, $1.start) } }
     public var latest: Trip? { trips.filter(\.start.hasTime).max { Self.clock($0, $0.last) < Self.clock($1, $1.last) } }
 
     private static func clock(_ trip: Trip, _ event: Event) -> TimeInterval { event.date.timeIntervalSince(trip.travelDay) }

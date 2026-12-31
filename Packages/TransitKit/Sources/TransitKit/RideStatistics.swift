@@ -185,7 +185,7 @@ extension Wallet {
 
 extension Event {
     fileprivate var isRide: Bool {
-        guard !isTopUp else { return false }
+        guard !isTopUp, !isMidRideCheck else { return false }
         let isRail = TransitFamily.rail.contains(stop.kind)
         // 没有进出方向的零元轨道记录是闸机处理，不是乘车；BOM 的是补票
         if isRail, direction == nil, origin == nil { return amount > 0 && stop.kind != "BOM" }

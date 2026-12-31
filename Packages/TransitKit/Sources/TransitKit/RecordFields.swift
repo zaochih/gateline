@@ -61,7 +61,9 @@ extension RawRecord {
         var result: [RecordField] = []
         for (name, length, isMoney) in layout + [("其余", bytes.count, false)] where start < bytes.count {
             let slice = Bytes(bytes[start..<min(start + length, bytes.count)])
-            result.append(RecordField(name: name, hex: slice.hex, money: isMoney ? (sfi == 0x07 || sfi == 0 ? Bytes(slice.reversed()) : slice).signed : nil))
+            // 重庆的 1A 只有进站余额低字节在前：两张实卡都是这样才说得通
+            let isLittleEndian = sfi == 0x07 || sfi == 0 || (sfi == 0x1A && name == "进站余额" && bytes[15] == 0x69 && bytes[16] == 0x00)
+            result.append(RecordField(name: name, hex: slice.hex, money: isMoney ? (isLittleEndian ? Bytes(slice.reversed()) : slice).signed : nil))
             start += slice.count
         }
         return result
@@ -93,6 +95,10 @@ extension RawRecord {
              ("流水号", 8, false), ("状态", 1, false), ("进站城市", 2, false), ("出站城市", 2, false), ("进站机构", 8, false), ("出站机构", 8, false),
              ("进站站点", 8, false), ("出站站点", 8, false), ("进站终端", 8, false), ("出站终端", 8, false), ("进站时间", 7, false), ("出站时间", 7, false),
              ("最大金额", 4, true)]
+                // 名称对照 TrafArch（MPL-2.0），与福州、重庆、深圳的实卡相符。
+                // 福州进站只改进站那几栏，出站那几栏与出站金额还是上一趟的
+                + (bytes.count >= 99
+                    ? [("进站线路", 1, false), ("出站线路", 1, false), ("进站金额", 4, true), ("进站余额", 4, true), ("出站金额", 4, true)] : [])
         case (.tUnion, 0x1A) where bytes.count >= 100 && bytes[0] == 0x27 && bytes[1] == 0x02:
             // 分段计费的公交。征求意见稿的布局不同，这里依实卡推得，与 TrafArch（MPL-2.0）写明的一致
             [("记录标识", 2, false), ("长度", 1, false), ("有效标识", 1, false), ("交易标识", 1, false), ("锁定标志", 1, false),
