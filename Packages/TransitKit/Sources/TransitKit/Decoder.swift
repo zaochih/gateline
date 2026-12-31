@@ -338,8 +338,7 @@ public struct CardDecoder: Sendable {
         case 0x01, 0x03: .entry
         case 0x02, 0x04: .exit
         case 0x06 where stop.kind == "地铁": .entry
-        // 依上海一条实卡记录：进站四分钟后在同一站取消，没有扣款。扣了款的没见过，不认。
-        // 深圳写的也是 08，却是乘商务车厢前在站内核销（用户确认的岗厦北实卡记录）。别的城市没见过，不标
+        // 08 只有两处实卡：上海进站后在同一站取消，岗厦北核销商务车厢。扣了款的与别的城市没见过，不认
         case 0x08 where city == "2900" && TransitFamily.rail.contains(stop.kind) && amount == 0: .cancelledEntry
         case 0x08 where city == "5840" && TransitFamily.rail.contains(stop.kind) && amount == 0: .businessCheck
         default: nil
@@ -712,7 +711,7 @@ public enum ChongqingArea: Sendable {
 extension Event {
     private var journey: Bytes? { raw.first { $0.sfi == 0x1E }.flatMap { Bytes(hex: $0.hex) } }
 
-    /// 进站后、出站前在站内刷的一次，不扣费，不算进出站：深圳地铁的商务核销，或别的城市还不知道用途的 08
+    /// 进站后、出站前在站内刷的一次，不扣费，不算进出站：商务核销，或还不知道用途的 08
     public var isMidRideCheck: Bool {
         direction == .businessCheck || direction == nil && amount == 0 && !isTopUp && TransitFamily.rail.contains(stop.kind) && journey?.first == 0x08
     }

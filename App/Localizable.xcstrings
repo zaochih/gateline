@@ -1639,7 +1639,7 @@
       }
     },
     "商务核销" : {
-      "comment" : "深圳地铁进站后、上车前在站内刷卡，核销商务车厢，标在记录上。英语取 Business Class\n用在：卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
+      "comment" : "地铁进站后、上车前在站内刷卡，核销商务车厢，标在记录上。英语取 Business Class\n用在：卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
       "localizations" : {
         "en" : {
           "stringUnit" : {
