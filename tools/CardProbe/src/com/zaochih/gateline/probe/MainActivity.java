@@ -1,7 +1,11 @@
 package com.zaochih.gateline.probe;
 
 import android.app.Activity;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
@@ -9,6 +13,7 @@ import android.nfc.NfcAdapter;
 import android.nfc.Tag;
 import android.nfc.tech.IsoDep;
 import android.nfc.tech.NfcF;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -39,7 +44,7 @@ import java.util.TreeSet;
 
 /**
  * 只读：SELECT、READ BINARY、READ RECORD、GET RESPONSE、查余额，FeliCa 只用 Polling、查服务与免加密读，不发任何写卡或认证指令。
- * 可以一张接一张地读，每张各存一个文件，分享时合成一个。
+ * 可以一张接一张地读，每张各存一个文件，分享时合成一个，可以只分享上次之后读的。
  * 存下的 JSON 与过闸的导出格式相同，键名见 TransitKit 的 CardReader.probe。
  */
 public final class MainActivity extends Activity implements NfcAdapter.ReaderCallback {
@@ -56,10 +61,13 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
     private static final String LINGNAN_INFO = "5041592E41505059";
 
     static final String EXTENSION = ".gateline";
+    /** 分享到哪个时间为止的文件 */
+    private static final String SHARED_UNTIL = "sharedUntil";
 
     private NfcAdapter adapter;
     private TextView text;
-    private Button share;
+    private Button shareNew;
+    private Button shareAll;
     private final ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80);
     /** 这次打开后读过的卡，同一张只留最后一次 */
     private final Map<String, String> done = new LinkedHashMap<>();
@@ -73,17 +81,23 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
         text.setTextIsSelectable(true);
         int padding = Math.round(24 * getResources().getDisplayMetrics().density);
         text.setPadding(padding, padding, padding, padding);
-        share = new Button(this);
-        share.setText("分享全部");
-        share.setOnClickListener(view -> share());
+        shareNew = new Button(this);
+        shareNew.setText("分享新增");
+        shareNew.setOnClickListener(view -> share(unshared()));
+        shareAll = new Button(this);
+        shareAll.setText("分享全部");
+        shareAll.setOnClickListener(view -> share(saved()));
         LinearLayout stack = new LinearLayout(this);
         stack.setOrientation(LinearLayout.VERTICAL);
-        stack.addView(share, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        for (Button button : new Button[] {shareNew, shareAll}) {
+            stack.addView(button, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        }
         stack.addView(text);
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
         scroll.addView(stack);
         setContentView(scroll);
+        adoptLastShare();
         adapter = NfcAdapter.getDefaultAdapter(this);
         show(adapter != null && adapter.isEnabled() ? "贴卡" : "请打开 NFC");
     }
@@ -91,6 +105,7 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
     @Override
     protected void onResume() {
         super.onResume();
+        updateButtons(); // 从分享界面回来
         if (adapter == null) return;
         Bundle options = new Bundle();
         options.putInt(NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY, 5000);
@@ -528,12 +543,45 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
         return files;
     }
 
+    /** 上次分享之后读的。 */
+    private File[] unshared() {
+        long last = preferences(this).getLong(SHARED_UNTIL, 0);
+        return Arrays.stream(saved()).filter(file -> time(file) > last).toArray(File[]::new);
+    }
+
+    /** 文件名里的毫秒时间。 */
+    private static long time(File file) {
+        return Long.parseLong(file.getName().replaceAll("[^0-9]", ""));
+    }
+
+    private static SharedPreferences preferences(Context context) {
+        return context.getSharedPreferences("share", MODE_PRIVATE);
+    }
+
+    /** 1.2 版没有记分享到哪里，但留着上次合成的文件，以它的时间为准。 */
+    private void adoptLastShare() {
+        if (preferences(this).contains(SHARED_UNTIL)) return;
+        File[] bundles = getExternalFilesDir(null).listFiles((directory, name) -> name.matches("cards-[0-9]+\\.gateline"));
+        long last = bundles == null ? 0 : Arrays.stream(bundles).mapToLong(MainActivity::time).max().orElse(0);
+        preferences(this).edit().putLong(SHARED_UNTIL, last).apply();
+    }
+
+    /** 选了接收的 App 才算分享过，取消的不算。 */
+    public static final class ShareReceiver extends BroadcastReceiver {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            long until = Math.max(intent.getLongExtra(SHARED_UNTIL, 0), preferences(context).getLong(SHARED_UNTIL, 0));
+            preferences(context).edit().putLong(SHARED_UNTIL, until).apply();
+        }
+    }
+
     /** 合成一个文件：过闸认得多张卡的数组，重复的卡导入时会合并。 */
-    private void share() {
+    private void share(File[] files) {
+        if (files.length == 0) return;
         File bundle;
         try {
             JSONArray cards = new JSONArray();
-            for (File file : saved()) cards.put(new JSONObject(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8)));
+            for (File file : files) cards.put(new JSONObject(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8)));
             File[] old = getExternalFilesDir(null).listFiles((directory, name) -> name.startsWith("cards-"));
             if (old != null) for (File file : old) file.delete();
             bundle = new File(getExternalFilesDir(null), "cards-" + System.currentTimeMillis() + EXTENSION);
@@ -547,7 +595,11 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         // 接收方按 ClipData 拿到读取权限
         intent.setClipData(android.content.ClipData.newRawUri(null, uri));
-        startActivity(Intent.createChooser(intent, null));
+        Intent chosen = new Intent(this, ShareReceiver.class).putExtra(SHARED_UNTIL, Arrays.stream(files).mapToLong(MainActivity::time).max().getAsLong());
+        // 系统要往里填选了哪个 App，所以得是可变的
+        PendingIntent callback = PendingIntent.getBroadcast(this, 0, chosen,
+            PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
+        startActivity(Intent.createChooser(intent, null, callback.getIntentSender()));
     }
 
     /** 读完一张，用声音提示，不用盯着屏幕。 */
@@ -560,11 +612,15 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
         StringBuilder result = new StringBuilder(message);
         if (!done.isEmpty()) result.append("\n\n已读 ").append(done.size()).append(" 张");
         for (String line : done.values()) result.append("\n\n").append(line);
-        boolean hasFiles = saved().length > 0;
         runOnUiThread(() -> {
             text.setText(result);
-            share.setVisibility(hasFiles ? View.VISIBLE : View.GONE);
+            updateButtons();
         });
+    }
+
+    private void updateButtons() {
+        shareNew.setVisibility(unshared().length > 0 ? View.VISIBLE : View.GONE);
+        shareAll.setVisibility(saved().length > 0 ? View.VISIBLE : View.GONE);
     }
 
     private static boolean isBlank(byte[] data) {
