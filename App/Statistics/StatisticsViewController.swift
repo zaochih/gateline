@@ -111,7 +111,6 @@ final class StatisticsViewController: RowsViewController {
                 sections.append((nil, [Row(title: String(localized: "之最"), content: { highlights })]))
             }
             leading = sections.count
-            fitHighlights()
 
             let showsCity = statistics.cities.count > 1
             // 点了才去找是哪几趟
@@ -155,6 +154,8 @@ final class StatisticsViewController: RowsViewController {
                 }))
             }
         }
+        // 右栏也齐了才知道分不分两栏，早了会按整页的宽度排
+        fitHighlights()
         reloadTables()
     }
 
