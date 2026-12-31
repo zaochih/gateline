@@ -226,6 +226,10 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
     private lazy var allButton = UIBarButtonItem(primaryAction: UIAction { [weak self] _ in self?.toggleAll() })
 
     private var cardPaths: [IndexPath] { dataSource.snapshot().itemIdentifiers.filter { $0.id != nil }.compactMap(dataSource.indexPath) }
+    #if targetEnvironment(macCatalyst)
+    /// 这次点击之前已勾选的
+    private var pickedBefore: Set<IndexPath> = []
+    #endif
     private var chosen: [SavedCard] {
         (collectionView.indexPathsForSelectedItems ?? []).sorted().compactMap { dataSource.itemIdentifier(for: $0)?.id.flatMap(store.card) }
     }
@@ -648,8 +652,28 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
     }
 
     func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
+        #if targetEnvironment(macCatalyst)
+        pickedBefore = Set(collectionView.indexPathsForSelectedItems ?? [])
+        #endif
+        return dataSource.itemIdentifier(for: indexPath)?.id != nil
+    }
+
+    #if targetEnvironment(macCatalyst)
+    /// 选卡时默认不调用下面那个
+    func collectionView(_ collectionView: UICollectionView, canPerformPrimaryActionForItemAt indexPath: IndexPath) -> Bool {
         dataSource.itemIdentifier(for: indexPath)?.id != nil
     }
+
+    /// Mac 上直接点一张会取消其余的，按住 ⌘ 才是多选。这里带勾选圈，点一下就该只切换这一张；按住 ⌘ 或 ⇧ 时不会调用
+    func collectionView(_ collectionView: UICollectionView, performPrimaryActionForItemAt indexPath: IndexPath) {
+        guard isEditing else { return }
+        let picked = pickedBefore.symmetricDifference([indexPath])
+        for path in cardPaths {
+            if picked.contains(path) { collectionView.selectItem(at: path, animated: false, scrollPosition: []) } else { collectionView.deselectItem(at: path, animated: false) }
+        }
+        updateBar()
+    }
+    #endif
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         if isEditing { return updateBar() }
