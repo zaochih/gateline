@@ -138,10 +138,13 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
             card.connect();
             card.setTimeout(5000);
             // 先把各钱包的余额与记录读完，再逐个文件读
-            for (Object[] application : APPLICATIONS) {
-                JSONObject wallet = readWallet(card, application);
+            // 岭南通要最先选：有的卡选过别的应用，就选不中它了。存的时候仍放在最后
+            JSONObject lingnan = readWallet(card, APPLICATIONS[APPLICATIONS.length - 1]);
+            for (int i = 0; i < APPLICATIONS.length - 1; i++) {
+                JSONObject wallet = readWallet(card, APPLICATIONS[i]);
                 if (wallet != null) wallets.put(wallet);
             }
+            if (lingnan != null) wallets.put(lingnan);
             for (int i = 0; i < wallets.length(); i++) probe(card, wallets.getJSONObject(i));
         } catch (IOException | JSONException | RuntimeException error) {
             failure = error.getClass().getSimpleName();
