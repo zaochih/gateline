@@ -5,10 +5,8 @@ import UIKit
 final class TripsViewController: UIViewController, UICollectionViewDelegate {
     private let trips: [Trip]
     private let showsCity: Bool
-    /// 从车站点开的，站名已在标题里。写不下两个站名的窄屏上，每行写成「本站」
+    /// 从车站点开的，站名已在标题里。一行写不下两个站名的，把它写成「本站」
     private let station: RideStatistics.Rank?
-    /// iPhone 竖着最宽 440；横过来、iPhone Duo 展开后，以及 iPad 与 Mac 都写得下
-    private var isNarrow = true
     private let isMixed: Bool
     /// 解过的卡与各自的编号，`Trip.card` 按这个顺序
     private let cards: [[Wallet]]
@@ -60,7 +58,6 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
             section.contentInsets.bottom = CardSpacing.beforeTitle
             return section
         })
-        isNarrow = view.bounds.width < 480
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         collectionView.delegate = self
         collectionView.softenEdges()
@@ -72,7 +69,7 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
             guard let (wallet, place) = Self.find(trip, in: cards) else { return }
             let card = store.card(ids[trip.card])
             let notes = [trip.start, trip.end].compactMap { $0.flatMap { card?.note($0) } }
-            cell.show(trip, currency: wallet.currency, isMixed: isMixed, showsCity: showsCity, isTransfer: wallet.transfer(of: place) != nil, note: notes.first, station: isNarrow ? station : nil)
+            cell.show(trip, currency: wallet.currency, isMixed: isMixed, showsCity: showsCity, isTransfer: wallet.transfer(of: place) != nil, note: notes.first, station: station)
         }
         let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(elementKind: UICollectionView.elementKindSectionHeader) { [unowned self] view, _, indexPath in
             var content = UIListContentConfiguration.header()
@@ -97,13 +94,6 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
         heights = RowHeights(collectionView) { [weak self] _ in self.map { EventCell.plainHeight(scale: $0.traitCollection.displayScale) } }
         heights.update()
         NotificationCenter.default.addObserver(self, selector: #selector(redraw), name: CardStore.didChange, object: store)
-    }
-
-    override func viewWillLayoutSubviews() {
-        super.viewWillLayoutSubviews()
-        guard station != nil, isNarrow != (view.bounds.width < 480) else { return }
-        isNarrow.toggle()
-        redraw()
     }
 
     /// 备注可能改了

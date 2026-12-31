@@ -592,10 +592,15 @@ final class EventCell: UICollectionViewListCell {
     private var (joinsAbove, joinsBelow) = (false, false)
     /// 标题是「起点 → 终点」，以及是不是已经拆成两行
     private var (isPair, isSplit) = (false, false)
+    /// 从车站点开的，标题的全文与把那一站写成「本站」的写法。一行放不下全文才用后者
+    private var titles: (full: Title, short: Title)?
+    private var isShort = false
+
+    private struct Title { var text: String; var names: [LocalizedName]; var keepsLastWords: Bool }
 
     private static let separator = Locale.app.language.languageCode == .chinese ? "  " : ", "
 
-    private struct Sizes { var title, time, direction, line, remark, amount, balance: CGSize; var place: CGFloat }
+    private struct Sizes { var title, shortTitle, time, direction, line, remark, amount, balance: CGSize; var place: CGFloat }
     private enum Metrics {
         /// 同一趟的两条之间窄些。中文字少，行与行之间不用另外放宽
         static let (vertical, joined): (CGFloat, CGFloat) = (Locale.app.language.languageCode == .chinese ? 13 : 17, 6)
@@ -637,10 +642,25 @@ final class EventCell: UICollectionViewListCell {
     private func measure() -> Sizes {
         if let sizes { return sizes }
         func size(_ label: UILabel) -> CGSize { label.isHidden || label.text?.isEmpty ?? true ? .zero : label.intrinsicContentSize }
+        func titleSize() -> CGSize { title.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)) }
         if isSplit { splitPair(false) } // 先按一行量
-        let sizes = Sizes(title: title.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)), time: size(time), direction: direction.isHidden ? .zero : direction.size, line: line.size, remark: size(remark), amount: size(amount), balance: size(balance), place: place.isEmpty ? 0 : (place as NSString).size(withAttributes: [.font: remark.font!]).width.rounded(.up))
+        var short = CGSize.zero
+        if titles != nil {
+            showTitle(short: true)
+            short = titleSize()
+            showTitle(short: false)
+        }
+        let sizes = Sizes(title: titleSize(), shortTitle: short, time: size(time), direction: direction.isHidden ? .zero : direction.size, line: line.size, remark: size(remark), amount: size(amount), balance: size(balance), place: place.isEmpty ? 0 : (place as NSString).size(withAttributes: [.font: remark.font!]).width.rounded(.up))
         self.sizes = sizes
         return sizes
+    }
+
+    private func showTitle(short: Bool) {
+        guard let titles else { return }
+        isShort = short
+        let new = short ? titles.short : titles.full
+        title.show(new.text, names: new.names)
+        if new.keepsLastWords { keepLastWords() }
     }
 
     /// 两头的站名一行放不下时各起一行，箭头留在起点后面。各自最后两个词也连着
@@ -717,8 +737,13 @@ final class EventCell: UICollectionViewListCell {
         // 进出站跟在站名后面，下面一行就放得下线路与城市。站名折了行就跟在最后一行后面
         let badge = direction.isHidden ? 0 : Metrics.gap + sizes.direction.width
         let titleWidth = max(0, right - (sizes.amount.width > 0 ? sizes.amount.width + Metrics.trailing : 0) - left)
-        if isPair, isSplit != (sizes.title.width > titleWidth) { splitPair(!isSplit) }
-        var titleSize = sizes.title
+        let overflows = sizes.title.width > titleWidth
+        if titles != nil {
+            if isShort != overflows { showTitle(short: overflows) }
+        } else if isPair, isSplit != overflows {
+            splitPair(!isSplit)
+        }
+        var titleSize = isShort ? sizes.shortTitle : sizes.title
         var last = titleSize.width
         if titleSize.width + badge > titleWidth {
             last = badge > 0 ? lastLineWidth(titleWidth) : 0
@@ -776,6 +801,7 @@ final class EventCell: UICollectionViewListCell {
         showIcon()
 
         (isPair, isSplit) = (false, false)
+        (titles, isShort) = (nil, false)
         title.show(event.placeName, names: event.placeNames)
         keepLastWords()
         let city = showsCity ? event.shortCityName : nil
@@ -812,7 +838,7 @@ final class EventCell: UICollectionViewListCell {
         setNeedsLayout()
     }
 
-    /// 这一页的车站写成「本站」，只写另一头的站名。日本的一条里就有进站与出站；没有另一头的照原样
+    /// 图标跟这一页的车站走。一行写不下两头的站名时，这一站写成「本站」。日本的一条里就有进站与出站；没有另一头的照原样
     private func showOtherEnd(of trip: Trip, from station: RideStatistics.Rank) {
         let (start, end) = (trip.end == nil ? trip.start.origin : trip.start.stop, trip.last.stop)
         guard let start, start.title != end.title else { return }
@@ -823,17 +849,16 @@ final class EventCell: UICollectionViewListCell {
         } else if station.isStation(end) {
             (text, other) = (String(localized: "\(name(start)) → 本站"), start)
         } else { return }
-        let full = trip.end == nil ? trip.start.placeName : title.text ?? ""
-        isPair = false
+        iconStop = other == end ? start : end
+        showIcon()
         // 「→ 本站」跟着站名走，不单独折到下一行
         let isLarge = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
-        title.show(isLarge || other == end ? text : text.replacing(" → ", with: "\u{A0}→\u{A0}"), names: [other].compactMap(\.localizedName))
-        accessibilityLabel = accessibilityLabel?.replacing(full, with: text, maxReplacements: 1)
-        if other == end { keepLastWords() }
+        titles = (Title(text: title.text ?? "", names: [start, end].compactMap(\.localizedName), keepsLastWords: false),
+                  Title(text: isLarge || other == end ? text : text.replacing(" → ", with: "\u{A0}→\u{A0}"), names: [other].compactMap(\.localizedName), keepsLastWords: other == end))
         resize()
     }
 
-    /// 一趟一行：标题是两头的站，余额的位置写用时。给了 `station` 的，标题里把这一站写成「本站」
+    /// 一趟一行：标题是两头的站，余额的位置写用时。给了 `station` 的，标题写不下时把这一站写成「本站」
     func show(_ trip: Trip, currency: String, isMixed: Bool, showsCity: Bool, isTransfer: Bool, note: String?, station: RideStatistics.Rank? = nil) {
         var event = trip.start
         event.amount = trip.amount
