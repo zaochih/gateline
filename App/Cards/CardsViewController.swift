@@ -165,6 +165,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        guard !FullPageScreenshot.isDrawing else { return }
         if isGrid != view.fitsColumns {
             isGrid.toggle()
             collectionView.setCollectionViewLayout(layout(), animated: false)

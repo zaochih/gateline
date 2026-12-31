@@ -2,7 +2,7 @@ import TransitKit
 import UIKit
 
 /// 统计里点开的一项：是哪几趟，一趟一行，从新到旧。各张卡的混在一起。
-final class TripsViewController: UIViewController, UICollectionViewDelegate {
+final class TripsViewController: UIViewController, UICollectionViewDelegate, LongPage {
     private let trips: [Trip]
     private let showsCity: Bool
     /// 从车站点开的，站名已在标题里。一行写不下两个站名的，把它写成「本站」
@@ -12,6 +12,8 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
     private let cards: [[Wallet]]
     private let ids: [String]
     private let store: CardStore
+    private var list: UICollectionView!
+    var longList: UICollectionView { list }
     private var dataSource: UICollectionViewDiffableDataSource<String, Int>!
     private var heights: RowHeights!
 
@@ -48,9 +50,13 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
         return nil
     }
 
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        view.backgroundColor = .systemGroupedBackground
+    func copyLongList() -> (list: UICollectionView, source: AnyObject) {
+        let (list, source) = makeList()
+        source.applySnapshotUsingReloadData(dataSource.snapshot())
+        return (list, source)
+    }
+
+    private func makeList() -> (UICollectionView, UICollectionViewDiffableDataSource<String, Int>) {
         var list = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
         list.headerMode = .supplementary
         let collectionView = UICollectionView(frame: view.bounds, collectionViewLayout: UICollectionViewCompositionalLayout { _, environment in
@@ -61,7 +67,6 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         collectionView.delegate = self
         collectionView.softenEdges()
-        view.addSubview(collectionView)
 
         // 滚到哪行才画哪行
         let cell = UICollectionView.CellRegistration<EventCell, Int> { [unowned self] cell, _, index in
@@ -76,10 +81,18 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
             content.text = dataSource.sectionIdentifier(for: indexPath.section)
             view.contentConfiguration = content
         }
-        dataSource = .init(collectionView: collectionView) { $0.dequeueConfiguredReusableCell(using: cell, for: $1, item: $2) }
-        dataSource.supplementaryViewProvider = { collectionView, _, indexPath in
+        let source = UICollectionViewDiffableDataSource<String, Int>(collectionView: collectionView) { $0.dequeueConfiguredReusableCell(using: cell, for: $1, item: $2) }
+        source.supplementaryViewProvider = { collectionView, _, indexPath in
             collectionView.dequeueConfiguredReusableSupplementary(using: header, for: indexPath)
         }
+        return (collectionView, source)
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemGroupedBackground
+        (list, dataSource) = makeList()
+        view.addSubview(list)
         var snapshot = NSDiffableDataSourceSnapshot<String, Int>()
         // 逐条加进快照很慢，按月一次加一组
         var start = 0
@@ -91,7 +104,7 @@ final class TripsViewController: UIViewController, UICollectionViewDelegate {
             start = end
         }
         dataSource.applySnapshotUsingReloadData(snapshot)
-        heights = RowHeights(collectionView) { [weak self] _ in self.map { EventCell.plainHeight(scale: $0.traitCollection.displayScale) } }
+        heights = RowHeights(list) { [weak self] _ in self.map { EventCell.plainHeight(scale: $0.traitCollection.displayScale) } }
         heights.update()
         NotificationCenter.default.addObserver(self, selector: #selector(redraw), name: CardStore.didChange, object: store)
     }

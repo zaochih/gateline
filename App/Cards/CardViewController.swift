@@ -1,7 +1,7 @@
 import TransitKit
 import UIKit
 
-class CardViewController: UIViewController, UICollectionViewDelegate, UISearchResultsUpdating {
+class CardViewController: UIViewController, UICollectionViewDelegate, UISearchResultsUpdating, LongPage {
     private enum Section: Hashable { case balance, hint, total, month(String) }
     private enum Item: Hashable { case balance(String), hint(LimitedParsingHint), total(MonthlyTotal), event(Row), newAbove }
 
@@ -91,6 +91,14 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
         NotificationCenter.default.addObserver(self, selector: #selector(removeHint), name: LimitedParsingHint.didDismiss, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: NameLanguage.didChange, object: nil)
         reload()
+    }
+
+    var longList: UICollectionView { collectionView }
+
+    func copyLongList() -> (list: UICollectionView, source: AnyObject) {
+        let (list, source) = makeList()
+        source.applySnapshotUsingReloadData(dataSource.snapshot())
+        return (list, source)
     }
 
     /// 左右两栏同一个样式
@@ -302,6 +310,7 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
     func cardIsGone() { (navigationController?.parent as? CardsPaneViewController)?.cardIsGone() }
 
     @objc private func reload() {
+        FullPageScreenshot.stop()
         let card = card
         navigationItem.largeTitleDisplayMode = card == nil ? .always : .never
         wash.isHidden = card == nil
@@ -333,6 +342,7 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
     }
 
     private func apply() {
+        FullPageScreenshot.stop()
         defer { heights.update() }
         var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()
         let wallet = wallets[selected]

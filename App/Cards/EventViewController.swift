@@ -78,6 +78,7 @@ final class EventViewController: RowsViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        guard !FullPageScreenshot.isDrawing else { return }
         // 分栏时金额与站点单独在左边，不随右边滚动
         let (table, other) = isSplit ? (side, tableView) : (tableView, side)
         let width = table.bounds.width

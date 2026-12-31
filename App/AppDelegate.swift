@@ -52,6 +52,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate, UITabBarControlle
     var window: UIWindow?
     private var store: CardStore?
     private var sync: CloudSync?
+    private var screenshot: FullPageScreenshot?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
@@ -83,6 +84,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate, UITabBarControlle
         window.rootViewController = tabs
         window.makeKeyAndVisible()
         self.window = window
+        screenshot = FullPageScreenshot(window: window)
+        scene.screenshotService?.delegate = screenshot
         // 只有 Mac 的窗口能随意缩放
         scene.sizeRestrictions?.minimumSize = CGSize(width: 480, height: 560)
         open(options.urlContexts)

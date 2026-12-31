@@ -134,6 +134,7 @@ class RowsViewController: UIViewController, UITableViewDataSource, UITableViewDe
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        guard !FullPageScreenshot.isDrawing else { return }
         if isSplit != (isRoomy && canSplit) { reloadTables() }
         placeTables()
     }
