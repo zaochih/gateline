@@ -56,9 +56,9 @@ final class CardScanner: NSObject {
         let spot = isUnfolded ? String(localized: "iPhone 背面摄像头那一角") : String(localized: "iPhone 顶部")
         self.session = session
         isCanceled = false
-        // 没感应到卡时系统不会回调，只能计时
+        // 没感应到卡时系统不会回调，只能计时。要等人读完开「服务模式」那段话
         let reminder = Task { [weak self] in
-            try await Task.sleep(for: .seconds(10))
+            try await Task.sleep(for: .seconds(25))
             guard let self, session === self.session, waiting != nil else { return }
             session.alertMessage = String(localized: "尚未感应到交通卡\n请将卡片贴紧 \(spot)")
         }
