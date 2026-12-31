@@ -391,6 +391,7 @@ final class SettingsViewController: RowsViewController {
                 Row(title: String(localized: "版本"), value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String),
                 Row(title: String(localized: "数据日期"), value: StationDatabase.shared.date),
                 Row(title: String(localized: "QQ 群"), value: Self.group, action: { [unowned self] _ in joinGroup() }, opens: true),
+                .link("GitHub", nil, "https://github.com/zaochih/gateline"),
                 .link(String(localized: "隐私政策"), nil, "https://gateline.zaochih.com/privacy"),
                 Row(title: String(localized: "致谢"), push: { AcknowledgementsViewController() }),
             ]),
