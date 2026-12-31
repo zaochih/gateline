@@ -17,6 +17,10 @@ extension CloudSync {
         if ProcessInfo.processInfo.arguments.contains("-DemoCards") { return nil }
         #endif
         guard let container = Bundle.main.object(forInfoDictionaryKey: "CloudContainer") as? String, !container.isEmpty else { return nil }
-        return CloudSync(store: store, container: container, file: .applicationSupportDirectory.appending(path: "CloudSync.json"))
+        // 经 TestFlight 与 App Store 发的包里没有描述文件
+        let isDevelopment = ["embedded.mobileprovision", "Contents/embedded.provisionprofile"].contains {
+            FileManager.default.fileExists(atPath: Bundle.main.bundleURL.appending(path: $0).path)
+        }
+        return CloudSync(store: store, container: container, environment: isDevelopment ? .development : .production, file: .applicationSupportDirectory.appending(path: "CloudSync.json"))
     }
 }

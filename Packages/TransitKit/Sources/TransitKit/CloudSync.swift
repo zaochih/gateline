@@ -25,22 +25,35 @@ public final class CloudSync {
 
     public struct Unavailable: Error {}
 
-    private struct Entry: Codable {
+    /// 两个环境的数据互不相通。从 Xcode 装的连开发环境，TestFlight 与 App Store 的连正式环境
+    public enum Environment: String, Codable, Sendable { case development, production }
+
+    struct Entry: Codable {
         /// 记录的系统字段，带着版本号。没有它，保存时会被当成冲突
         var fields: Data
         /// 云端内容的摘要，与本机的不同就是还没传
         var digest: String
     }
 
-    private struct Saved: Codable {
+    struct Saved: Codable {
+        /// 以前的版本没有记
+        var environment: Environment?
         var state: CKSyncEngine.State.Serialization?
         /// 键是记录名
         var entries: [String: Entry] = [:]
         var syncedAt: Date?
+
+        /// 换了环境，原来记的「已经传过」就不算数了，从头再来：全部重传，云端已有的合并
+        func resumed(in environment: Environment) -> Saved {
+            var saved = self.environment ?? environment == environment ? self : Saved()
+            saved.environment = environment
+            return saved
+        }
     }
 
     private let store: CardStore
     private let container: String
+    private let environment: Environment
     /// 有这个文件就是开着
     private let file: URL
     private var saved = Saved()
@@ -69,8 +82,8 @@ public final class CloudSync {
     /// 记录的写法变了、旧版读不了时加一
     private static let version = 1
 
-    public init(store: CardStore, container: String, file: URL) {
-        (self.store, self.container, self.file) = (store, container, file)
+    public init(store: CardStore, container: String, environment: Environment, file: URL) {
+        (self.store, self.container, self.environment, self.file) = (store, container, environment, file)
         NotificationCenter.default.addObserver(self, selector: #selector(accountDidChange), name: .CKAccountChanged, object: nil)
         open()
     }
@@ -78,7 +91,9 @@ public final class CloudSync {
     private func open() {
         // 锁着屏读不出来，先不同步，回到前台再试
         guard !isOn, let data = try? Data(contentsOf: file) else { return }
-        saved = (try? JSONDecoder().decode(Saved.self, from: data)) ?? Saved()
+        saved = ((try? JSONDecoder().decode(Saved.self, from: data)) ?? Saved()).resumed(in: environment)
+        // 先记下，免得刚换环境就退出，下次又当成没换
+        try? persist()
         start()
     }
 
@@ -89,7 +104,7 @@ public final class CloudSync {
         await checkAccount()
         guard account == .available else { throw Unavailable() }
         guard !isOn else { return }
-        saved = Saved()
+        saved = Saved(environment: environment)
         try persist()
         start()
     }
@@ -190,7 +205,7 @@ public final class CloudSync {
 
     /// 登录了账号：全部传上去，云端已有的会报冲突，再合并
     func signedIn() {
-        saved = Saved()
+        saved = Saved(environment: environment)
         queue?.add(pendingDatabaseChanges: [.saveZone(Self.zone)])
         queue?.add(pendingRecordZoneChanges: store.cards.map { .saveRecord(Self.recordID($0.id)) })
         save()

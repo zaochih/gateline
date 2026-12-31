@@ -55,7 +55,7 @@ private final class Device {
     init(_ server: Server) {
         self.server = server
         store = CardStore(folder: folder)
-        sync = CloudSync(store: store, container: "", file: folder.appending(path: "none/state"))
+        sync = CloudSync(store: store, container: "", environment: .production, file: folder.appending(path: "none/state"))
         sync.attach(queue)
         sync.signedIn()
     }
@@ -146,6 +146,16 @@ private final class Device {
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file)
         store.retry()
         #expect(store.cards == [card] && store.failedFiles == 0)
+    }
+
+    @Test func 换了环境就从头传() throws {
+        let old = CloudSync.Saved(entries: ["a": .init(fields: Data(), digest: "b")], syncedAt: .now)
+        // 以前的版本没有记环境，照旧接着传
+        let kept = old.resumed(in: .development)
+        #expect(kept.entries.count == 1 && kept.environment == .development)
+        #expect(kept.resumed(in: .development).entries.count == 1)
+        let reset = try JSONDecoder().decode(CloudSync.Saved.self, from: JSONEncoder().encode(kept)).resumed(in: .production)
+        #expect(reset.entries.isEmpty && reset.state == nil && reset.syncedAt == nil && reset.environment == .production)
     }
 
     @Test func 两边各有的卡合到一起() throws {
