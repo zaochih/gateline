@@ -58,6 +58,37 @@ import Testing
         #expect(wallet([], balance: 0, city: "5810", files: ["19R": file]).monthlyTotal(on: ChinaTime.date("20270101")!) == nil)
     }
 
+    @Test func 广佛通同享广州的优惠() throws {
+        let guangzhou = try #require(MonthlyDiscount.all.first { $0.id == "guangzhou" })
+        #expect(["5810", "5880"].allSatisfy(guangzhou.covers) && !["5820", "5890", nil].contains(where: guangzhou.covers))
+        // 佛山的地铁与有轨电车计入，公交不算
+        func counts(_ city: String, _ kind: String) throws -> Bool {
+            var event = try #require(wallet([ride("00010011", amount: 400, balance: 1000, "20261227080000")], balance: 1000).events.first)
+            event.stop = Stop(city: city, kind: kind, line: "", station: "")
+            return guangzhou.counts(event)
+        }
+        #expect(try counts("5810", "公交") && counts("5810", "地铁") && counts("5880", "地铁") && counts("5880", "有轨电车"))
+        #expect(try !counts("5880", "公交") && !counts("5820", "地铁"))
+    }
+
+    /// 两种钱包都按发卡城市；岭南通钱包读不出发卡地的仍按广州
+    @Test func 别处的岭南通不显示累计() {
+        let file = "000000" + "2612" + "00" + "0508" + "0000" + "1388" + "1F40"
+        func lingnan(_ code: String) -> MonthlyTotal? {
+            let info = String(repeating: "00", count: 49) + code
+            let raw = RawWallet(application: .lingnan, balance: 0, files: ["15": info, "08R": file])
+            return CardDecoder().wallets(CardSnapshot(readAt: now, wallets: [raw]))[0].monthlyTotal(on: now)
+        }
+        #expect(lingnan("01")?.amount == 8000 && lingnan("11")?.amount == 8000 && lingnan("")?.amount == 8000)
+        for code in [48, 53, 64, 72, 80, 82, 83, 84, 85, 86, 87, 89, 96, 97] { #expect(lingnan(String(format: "%02X", code)) == nil) }
+    }
+
+    @Test func 交通联合的广佛通算得出累计() {
+        let rides = [ride("3243003", city: "5880", amount: 500, balance: 1000, "20261227080000")]
+        let total = wallet(rides, balance: 1000, city: "5880").monthlyTotal(on: now)
+        #expect(total?.amount == 500 && total?.discount.id == "guangzhou")
+    }
+
     /// 样例取自 TU-Reader 的 TECHNICAL.md
     @Test func 杭州卡内累计() {
         let raw = RawWallet(application: .tUnion, balance: 0, files: ["17": "00000156" + "3310" + "3310" + "00010100", "19R2": "062EFA02" + "20240615" + "001860" + "03CA"])

@@ -321,9 +321,10 @@ TermsCards.xcstrings,学生卡,卡片信息
 python3 tools/build_db.py
 ```
 
-**累计优惠**在 `Data/monthly-discounts.json` 里维护（只算本地普通卡），每个城市一条：
+**累计优惠**在 `Data/monthly-discounts.json` 里维护（只算本地普通卡，`cardCities` 里的除外），每个城市一条：
 
 - `city` 城市代码，`kinds` 计入累计的类型，`excludes` 排除的线路。
+- `cardCities` 同享优惠的外地卡的发卡城市，`partners` 在外地也计入累计的城市与类型。两项都可以不写。
 - `tiers` 各档位，`from` 为当月累计金额（分），`percent` 为达到后的折扣。
 - `starts` / `ends` 有效期；规则变动时给旧记录补上 `ends`，另加一条新的。
 - `checked` 核对日期，`sources` 来源；`sources` 和 `note` 只供维护参考，不编进 App。

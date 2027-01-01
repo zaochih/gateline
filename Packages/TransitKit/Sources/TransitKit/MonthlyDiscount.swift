@@ -8,9 +8,18 @@ public struct MonthlyDiscount: Decodable, Hashable, Sendable {
         public var percent: Int
     }
 
+    /// 在别的城市计入累计的乘车
+    public struct Partner: Decodable, Hashable, Sendable {
+        public var city: String
+        public var kinds: [String]
+    }
+
     public var id: String
-    /// 本地卡才享受，也只累计在本地的乘车
+    /// 本地卡才享受，也只累计在本地的乘车，另有写明的除外
     public var city: String
+    /// 同享优惠的外地卡，发卡城市
+    public var cardCities: [String]?
+    public var partners: [Partner]?
     public var name: String
     /// 计入累计的类型，同站点库
     public var kinds: [String]
@@ -31,8 +40,12 @@ public struct MonthlyDiscount: Decodable, Hashable, Sendable {
     }
 
     func counts(_ event: Event) -> Bool {
-        !event.isTopUp && event.stop.city == city && kinds.contains(event.stop.kind) && !(excludes ?? []).contains(event.stop.line)
+        guard !event.isTopUp else { return false }
+        if event.stop.city == city { return kinds.contains(event.stop.kind) && !(excludes ?? []).contains(event.stop.line) }
+        return (partners ?? []).contains { $0.city == event.stop.city && $0.kinds.contains(event.stop.kind) }
     }
+
+    func covers(cardFrom home: String?) -> Bool { home.map { $0 == city || cardCities?.contains($0) == true } ?? false }
 
     func isEffective(on date: Date) -> Bool {
         let day = ChinaTime.digits(date, days: true)
@@ -115,10 +128,9 @@ extension Wallet {
         }
     }
 
-    /// `date` 所在月份的累计。只算本地普通卡，学生卡、老人卡另有折扣。
+    /// `date` 所在月份的累计。只算本地与同享优惠的普通卡，学生卡、老人卡另有折扣。
     public func monthlyTotal(on date: Date = Date(), discounts: [MonthlyDiscount] = MonthlyDiscount.all) -> MonthlyTotal? {
-        let city = application == .lingnan ? "5810" : homeCity
-        guard info?.kind ?? 1 == 1, let discount = discounts.first(where: { $0.city == city && $0.isEffective(on: date) }) else { return nil }
+        guard info?.kind ?? 1 == 1, let discount = discounts.first(where: { $0.covers(cardFrom: homeCity) && $0.isEffective(on: date) }) else { return nil }
         let month = ChinaTime.digits(date, days: false)
         if let statistic, statistic.month == month {
             return statistic.amount > 0 ? MonthlyTotal(discount: discount, amount: statistic.amount, isComplete: true) : nil

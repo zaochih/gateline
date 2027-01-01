@@ -75,14 +75,17 @@
     {
       "id": "guangzhou",
       "city": "5810",
+      "cardCities": ["5880"],
       "name": "广州公交地铁",
       "kinds": ["地铁", "公交", "BRT", "有轨电车", "轮渡"],
+      "partners": [{"city": "5880", "kinds": ["地铁", "有轨电车"]}],
       "tiers": [{"from": 0, "percent": 100}, {"from": 8000, "percent": 80}, {"from": 20000, "percent": 50}],
       "starts": "2023-09-01",
       "checked": "2026-12-28",
-      "note": "只有超出部分打折。市政府计划 2026 年 12 月完成地铁票价机制优化，尚未见公布，须再核对",
+      "note": "只有超出部分打折。羊城通与广佛通同享，佛山地铁（含南海有轨 1 号线）一并累计，佛山公交不算；其他地市发的岭南通有没有优惠没有依据，不显示。市政府计划 2026 年 12 月完成地铁票价机制优化，尚未见公布，须再核对",
       "sources": [
         {"title": "广州市人民政府", "url": "https://www.gz.gov.cn/zwfw/zxfw/jtfw/content/post_9189325.html"},
+        {"title": "广州海珠发布（澎湃新闻）", "url": "https://www.thepaper.cn/newsDetail_forward_24379504"},
         {"title": "华为钱包", "url": "https://h5hosting-drcn.dbankcdn.cn/cch5/huaweipaycdn/transportCard_rangeAndDiscount/index.html"}
       ]
     },

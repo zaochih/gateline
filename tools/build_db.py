@@ -375,6 +375,13 @@ def load_discounts(cities, devices, errors, warnings):
         for kind in kinds:
             if kind not in TYPES:
                 errors.append(f"{at}: 未知类型 {kind}")
+        for other in item.get("cardCities", []):
+            if other not in codes or other == city:
+                errors.append(f"{at}: cardCities 里的城市不对 {other}")
+        for partner in item.get("partners", []):
+            for kind in partner["kinds"]:
+                if (partner["city"], kind) not in lines:
+                    errors.append(f"{at}: 站点库里没有 {partner['city']} 的{kind}")
         for line in item.get("excludes", []):
             if not any(line in lines.get((city, kind), ()) for kind in kinds):
                 errors.append(f"{at}: 站点库里没有线路 {line}")
@@ -385,10 +392,11 @@ def load_discounts(cities, devices, errors, warnings):
             errors.append(f"{at}: 缺来源")
         if ends < starts:
             errors.append(f"{at}: 截止早于开始")
-        for other_starts, other_ends in seen.get(city, []):
-            if starts <= other_ends and other_starts <= ends:
-                errors.append(f"{at}: 与同城另一条的有效期重叠")
-        seen.setdefault(city, []).append((starts, ends))
+        for home in (city, *item.get("cardCities", [])):
+            for other_starts, other_ends in seen.get(home, []):
+                if starts <= other_ends and other_starts <= ends:
+                    errors.append(f"{at}: 与同城另一条的有效期重叠 {home}")
+            seen.setdefault(home, []).append((starts, ends))
         if ends >= date.today() and (date.today() - checked).days > 180:
             warnings.append(f"{at}: 上次核对是 {checked}，请重新核对")
     return document
