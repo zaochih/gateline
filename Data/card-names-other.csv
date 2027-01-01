@@ -1,17 +1,33 @@
-Key,Name,Note
-lingnan,岭南通,岭南通钱包，卡号不带发卡行识别码
-chongqing-changtong,宜居畅通卡,旧版畅通卡，只有住建部应用
-xiamen-etong,厦门e通卡,旧版 e 通卡，只有住建部应用
-shanghai,上海公共交通卡,城市一卡通钱包，卡号里没有前缀
-octopus,八达通,
-suica,Suica,含各地与 Suica 合一的联名卡
-pasmo,PASMO,
-icoca,ICOCA,
-kitaca,Kitaca,
-toica,TOICA,
-manaca,manaca,
-pitapa,PiTaPa,
-sugoca,SUGOCA,
-nimoca,nimoca,
-hayakaken,はやかけん,
-icsca,icsca,
+Key,Name,City,Note
+lingnan,岭南通,,岭南通钱包，卡号不带发卡行识别码
+lingnan-1,羊城通,5810,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md；与实卡一致
+lingnan-17,广佛通,5880,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+lingnan-48,红海通,5970,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+lingnan-53,五邑通,5890,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+lingnan-64,肇庆通,5930,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+lingnan-72,惠州通,5950,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+lingnan-80,湛江通,5910,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+lingnan-82,韶州通,5820,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md；与实卡一致
+lingnan-83,河源通,5980,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+lingnan-84,漠江通,5990,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+lingnan-85,广达通,6010,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+lingnan-86,茂名通,5920,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+lingnan-87,嘉应通,5960,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+lingnan-89,榕江通,6050,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+lingnan-96,云浮通,6060,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+lingnan-97,潮州通,6040,读卡识途 1.7.17，转引自 TransitICReader 的 china-local.md
+chongqing-changtong,宜居畅通卡,,旧版畅通卡，只有住建部应用
+xiamen-etong,厦门e通卡,,旧版 e 通卡，只有住建部应用
+shanghai,上海公共交通卡,,城市一卡通钱包，卡号里没有前缀
+octopus,八达通,,
+suica,Suica,,含各地与 Suica 合一的联名卡
+pasmo,PASMO,,
+icoca,ICOCA,,
+kitaca,Kitaca,,
+toica,TOICA,,
+manaca,manaca,,
+pitapa,PiTaPa,,
+sugoca,SUGOCA,,
+nimoca,nimoca,,
+hayakaken,はやかけん,,
+icsca,icsca,,

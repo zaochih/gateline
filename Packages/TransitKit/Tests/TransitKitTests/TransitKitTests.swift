@@ -340,6 +340,21 @@ private struct FakeCard: CardChannel {
     for aid in Application.allCases.map(\.aid) + [Application.lingnanInfoAID] { #expect(project.contains("- \"\(aid)\"")) }
 }
 
+@Test func 岭南通按发卡地认卡名() throws {
+    func wallet(_ code: String?) -> Wallet {
+        let info = "FFFFFFFFFFFFFFFF" + "510000" + "0012345678" + "030002FFFFFFFF" + "2024010120331231" + "20240101348188010100000000052B000101" + (code.map { $0 + "5100000012345678" } ?? "")
+        return CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [.init(application: .lingnan, balance: 0, files: ["15": info])]))[0]
+    }
+    let codes = [1, 17, 48, 53, 64, 72, 80, 82, 83, 84, 85, 86, 87, 89, 96, 97]
+    let cards = codes.map { wallet(String(format: "%02X", $0)) }
+    #expect(cards.map(\.name) == ["羊城通", "广佛通", "红海通", "五邑通", "肇庆通", "惠州通", "湛江通", "韶州通", "河源通", "漠江通", "广达通", "茂名通", "嘉应通", "榕江通", "云浮通", "潮州通"])
+    #expect(cards.map { $0.homeCity.flatMap(StationDatabase.shared.cityName) }
+        == ["广州", "佛山", "汕尾", "江门", "肇庆", "惠州", "湛江", "韶关", "河源", "阳江", "清远", "茂名", "梅州", "揭阳", "云浮", "潮州"])
+    #expect(cards.allSatisfy { $0.number == "0012345678" && StationDatabase.shared.englishName($0.name, city: "") != nil })
+    // 不认得的，与文件不够长的
+    for other in [wallet("02"), wallet("FF"), wallet(nil)] { #expect(other.name == "岭南通" && other.info?.city == nil) }
+}
+
 /// 羊城通新卡的第一笔：不是充值，年份写在记录里，不用读卡时推断的
 @Test func 岭南通新卡发行() throws {
     let record = RawRecord(sfi: 0x18, hex: "0001000000000000000200001600202920241126094037", year: 2026)

@@ -19,7 +19,7 @@
 | PaSoRi 与透明传输的报文格式 | [yufunagi/nfctap](https://github.com/yufunagi/nfctap) | MIT 或 Apache-2.0，取 MIT | `Packages/TransitKit` 的 `ExternalReader.swift`，用 Swift 重写 |
 | 记录前的图标 | [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji) `1ffb34c` 的 Color 版 | MIT | `App/Assets.xcassets/Transit/`，去掉 iOS 不支持的滤镜，裁去上下空边并改名，单轨与高速列车两张对调使用 |
 
-武汉通、深圳通、岭南通的文件位置对照过 [iebb/TransitICReader](https://github.com/iebb/TransitICReader) 的公开说明，未复制代码。
+武汉通、深圳通、岭南通的文件位置对照过 [iebb/TransitICReader](https://github.com/iebb/TransitICReader) 的公开说明，未复制代码。岭南通各地的发卡地代码、卡名与城市（`Data/card-names-other.csv`）也取自该说明，原出处是读卡识途 1.7.17。
 
 对站点数据的修改以本仓库的 Git 历史为准；CC BY 4.0 要求保留署名、许可链接并注明有修改，App 的「致谢」页已包含。
 许可全文在 `App/Licenses.txt`，App 内可查看。

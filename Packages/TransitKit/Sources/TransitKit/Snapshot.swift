@@ -304,6 +304,8 @@ public struct CardInfo: Hashable, Sendable {
         case .lingnan:
             number = usable(11..<16, of: info).map(\.hex)
             (issued, expires) = (date(23), date(27))
+            // 发卡地代码，位置见 iebb/TransitICReader 的说明，与羊城通、韶州通的实卡一致
+            cardKey = info?.slice(49..<50)?.first.map { "lingnan-\($0)" }
         }
     }
 }

@@ -103,24 +103,26 @@ def load_devices(cities, errors, warnings):
     return rows
 
 
-def load_card_names(errors):
-    names = {}
+def load_card_names(cities, errors):
+    names, codes = {}, {c["code"] for c in cities}
     with open(DATA / "card-names.csv", encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
             iin, name = row["IIN"].strip(), (row["Name"] or "").strip()
             if not re.fullmatch(r"[0-9]{8,16}", iin):
                 errors.append(f"card-names.csv: IIN 格式不对 {iin!r}")
             elif name:
-                names[iin] = name
+                names[iin] = (name, None)
     # 卡号里没有发卡行识别码的卡，以代号查
     with open(DATA / "card-names-other.csv", encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
-            key, name = row["Key"].strip(), row["Name"].strip()
-            if not re.fullmatch(r"[a-z][a-z-]*", key) or not name or key in names:
+            key, name, city = row["Key"].strip(), row["Name"].strip(), row["City"].strip()
+            if not re.fullmatch(r"[a-z][a-z-]*(-[0-9]+)?", key) or not name or key in names:
                 errors.append(f"card-names-other.csv: 代号不对、重复或没有卡名 {key!r}")
+            elif city and city not in codes:
+                errors.append(f"card-names-other.csv: 城市代码不对 {key},{city}")
             else:
-                names[key] = name
-    return sorted(names.items())
+                names[key] = (name, city or None)
+    return sorted((key, name, city) for key, (name, city) in names.items())
 
 
 METRO = ("東京地下鉄", "交通局", "大阪市高速電気軌道")
@@ -400,7 +402,7 @@ def main() -> int:
     errors, warnings = [], []
     cities = load_cities()
     devices = load_devices(cities, errors, warnings)
-    names = load_card_names(errors)
+    names = load_card_names(cities, errors)
     agencies = load_agencies(cities, errors)
     manufacturers = load_manufacturers(errors)
     japan_stations, japan_buses = load_japan(errors)
@@ -410,7 +412,7 @@ def main() -> int:
     rules = json.loads((DATA / "line-rules.json").read_text(encoding="utf-8"))
     discounts = load_discounts(cities, devices, errors, warnings)
     # 城市名、卡名与优惠名不属于哪个城市，城市一栏留空
-    extra = [*rule_lines(rules), *(("", c["cityZh"]) for c in cities), *(("", name) for _, name in names),
+    extra = [*rule_lines(rules), *(("", c["cityZh"]) for c in cities), *(("", name) for _, name, _ in names),
              *(("", item["name"]) for item in discounts["discounts"])]
     english = load_english(devices, cities, extra, errors, warnings)
     hant_characters, hant_names = load_traditional(devices, extra, errors, warnings)
@@ -437,7 +439,7 @@ def main() -> int:
     db = sqlite3.connect(staging)
     db.executescript("""
         CREATE TABLE city (code TEXT PRIMARY KEY, name TEXT NOT NULL, province TEXT NOT NULL) WITHOUT ROWID;
-        CREATE TABLE card_name (iin TEXT PRIMARY KEY, name TEXT NOT NULL) WITHOUT ROWID;
+        CREATE TABLE card_name (iin TEXT PRIMARY KEY, name TEXT NOT NULL, city TEXT) WITHOUT ROWID;
         CREATE TABLE agency (code TEXT PRIMARY KEY, name TEXT NOT NULL) WITHOUT ROWID;
         CREATE TABLE issuer (code TEXT PRIMARY KEY, name TEXT NOT NULL) WITHOUT ROWID;
         CREATE TABLE province (code TEXT PRIMARY KEY, name TEXT NOT NULL, traditional TEXT NOT NULL, english TEXT NOT NULL) WITHOUT ROWID;
@@ -457,7 +459,7 @@ def main() -> int:
         CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
     """)
     db.executemany("INSERT INTO city VALUES (?,?,?)", sorted((c["code"], c["cityZh"], c["province"]) for c in cities))
-    db.executemany("INSERT INTO card_name VALUES (?,?)", names)
+    db.executemany("INSERT INTO card_name VALUES (?,?,?)", names)
     db.executemany("INSERT INTO agency VALUES (?,?)", agencies)
     db.executemany("INSERT INTO issuer VALUES (?,?)", load_issuers())
     db.executemany("INSERT INTO province VALUES (?,?,?,?)", load_provinces())

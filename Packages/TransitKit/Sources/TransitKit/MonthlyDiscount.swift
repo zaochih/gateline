@@ -110,14 +110,15 @@ extension Wallet {
         switch application {
         case .shenzhen: "5840"
         case .tianfu: "6510"
-        case .lingnan: "5810"
+        case .lingnan: info?.city ?? "5810"
         default: info?.city
         }
     }
 
     /// `date` 所在月份的累计。只算本地普通卡，学生卡、老人卡另有折扣。
     public func monthlyTotal(on date: Date = Date(), discounts: [MonthlyDiscount] = MonthlyDiscount.all) -> MonthlyTotal? {
-        guard info?.kind ?? 1 == 1, let discount = discounts.first(where: { $0.city == homeCity && $0.isEffective(on: date) }) else { return nil }
+        let city = application == .lingnan ? "5810" : homeCity
+        guard info?.kind ?? 1 == 1, let discount = discounts.first(where: { $0.city == city && $0.isEffective(on: date) }) else { return nil }
         let month = ChinaTime.digits(date, days: false)
         if let statistic, statistic.month == month {
             return statistic.amount > 0 ? MonthlyTotal(discount: discount, amount: statistic.amount, isComplete: true) : nil

@@ -93,7 +93,8 @@ public struct CardDecoder: Sendable {
 
     public func wallets(_ snapshot: CardSnapshot) -> [Wallet] {
         var result = snapshot.wallets.map { raw in
-            let info = CardInfo(raw)
+            var info = CardInfo(raw)
+            if info.city == nil { info.city = info.cardKey.flatMap(database.cardCity(key:)) }
             let name = raw.application == .tUnion ? info.number.flatMap(database.cardName(number:)) : info.cardKey.flatMap(database.cardName(key:))
             return Wallet(application: raw.application, name: name ?? raw.application.name, number: info.number, issued: info.issued,
                           expires: info.expires, info: info, balance: raw.balance, currency: "CNY", events: Self.addingBalances(events(raw), raw),

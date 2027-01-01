@@ -149,6 +149,11 @@ public final class StationDatabase: @unchecked Sendable {
         rows("SELECT name FROM card_name WHERE iin = ?1", [key]).first?[0]
     }
 
+    /// 代号对应的发卡城市，没有登记的为空
+    func cardCity(key: String) -> String? {
+        rows("SELECT city FROM card_name WHERE iin = ?1 AND city IS NOT NULL", [key]).first?[0]
+    }
+
     /// 车站或线路的英文名，没有的返回 nil。`city` 是城市代码或城市名；查城市名与卡名时留空
     public func englishName(_ name: String, city: String?) -> String? {
         if let city, let found = englishNames[city]?[name] { return found }
