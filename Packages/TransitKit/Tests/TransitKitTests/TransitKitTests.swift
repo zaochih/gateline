@@ -1325,11 +1325,11 @@ private struct MasterFileCard: CardChannel {
         let paid = fare(amount: 630, kind: "09", terminal: "413180142827", time: time)
         let info = "01656900FFFFFFFF" + "0102" + "03104920012345678901" + "2024010120341231" + "0000"
         let url = try database("""
-            CREATE TABLE card_table (cdRawNo, cdLastUpdate, cdTitle, isTU, isCU, cdBalance, cdTURawInfo, cdCURawInfo);
-            CREATE TABLE tran_table (cdRawNo, txDate, txID, txCUResult, txTUResult, txSFI, txCU, txTU18, txComment);
-            INSERT INTO card_table VALUES ('a', 1770252279325, 'Yiju Changtong Card', 1, 0, 990, '\(info)', ''),
-                ('b', 1, '深圳通', 0, 0, 100, '', '');
-            INSERT INTO tran_table VALUES ('a', 1, 1, '\(paid)', '\(ride)', 24, 0, 1, '备注');
+            CREATE TABLE card_table (cdRawNo, cdLastUpdate, cdTitle, isTU, isCU, cdBalance, cdTURawInfo, cdCURawInfo, isYCT);
+            CREATE TABLE tran_table (cdRawNo, txDate, txID, txCUResult, txTUResult, txSFI, txCU, txTU18, txComment, txYCT);
+            INSERT INTO card_table VALUES ('a', 1770252279325, 'Yiju Changtong Card', 1, 0, 990, '\(info)', '', 0),
+                ('b', 1, '深圳通', 0, 0, 100, '', '', 0);
+            INSERT INTO tran_table VALUES ('a', 1, 1, '\(paid)', '\(ride)', 24, 0, 1, '备注', 0);
             """)
         defer { try? FileManager.default.removeItem(at: url) }
         let export = try TripReaderExport(url: url)
@@ -1343,6 +1343,95 @@ private struct MasterFileCard: CardChannel {
         #expect(wallet.events.count == 1)
         #expect(wallet.events[0].stop.station == "重庆东站")
         #expect(wallet.events[0].amount == 630)
+    }
+
+    /// 结构取自实卡，卡号、时间与机具号已改
+    @Test func 羊城通两个钱包都导入() throws {
+        let trip = "03104870300012345678"
+        let union = "02205810FFFFFFFF" + "0201" + trip + "2024010120401231" + "0000"
+        let lingnan = "FFFFFFFFFFFFFFFF" + "510000" + "0012345678" + "030002FFFFFFFF" + "2024010120331231"
+        let unionFare = fare(amount: 400, kind: "09", terminal: "413100000001", time: "20260105080000")
+        // 岭南通的时间是月日时分，末字节是进出站
+        let exit = "0002000000000001F409" + "010000123456" + "01F4" + "01021230" + "17"
+        let entry = "00010000000000000009" + "010000123457" + "0000" + "12312350" + "11"
+        func milliseconds(_ time: String) throws -> Int { Int(try #require(ISO8601DateFormatter().date(from: time)).timeIntervalSince1970) * 1000 }
+        let url = try database("""
+            CREATE TABLE card_table (cdRawNo, cdLastUpdate, cdTitle, isTU, isCU, cdBalance, cdTURawInfo, cdCURawInfo, isYCT);
+            CREATE TABLE tran_table (cdRawNo, txDate, txID, txCUResult, txTUResult, txSFI, txCU, txTU18, txComment, txYCT);
+            INSERT INTO card_table VALUES ('both', 3, '羊城通', 1, 0, 1000, '\(union)', '\(lingnan)', 1),
+                ('noUnionRecords', 2, '我的羊城通', 1, 0, 1000, '\(union)', '\(lingnan)', 1),
+                ('empty', 1, '韶州通', 0, 0, 0, '', '\(lingnan)', 1);
+            INSERT INTO tran_table VALUES ('both', \(try milliseconds("2026-01-05T08:00:00+08:00")), 3, '\(unionFare)', '', 24, 0, 1, '', 0),
+                ('both', \(try milliseconds("2026-01-02T12:30:00+08:00")), 2, '\(exit)', '', 24, 1, 0, '备注', 1),
+                ('both', \(try milliseconds("2025-12-31T23:50:00+08:00")), 1, '\(entry)', '', 24, 1, 0, '', 1),
+                ('noUnionRecords', \(try milliseconds("2026-01-02T12:30:00+08:00")), 1, '\(exit)', '', 24, 1, 0, '', 1);
+            """)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let export = try TripReaderExport(url: url)
+        #expect(export.skipped == 0)
+        #expect(export.cards.map(\.name) == [nil, "我的羊城通", "韶州通"])
+        #expect(export.cards.map(\.snapshot.identity) == ["tUnion-3104870300012345678", "tUnion-3104870300012345678", "lingnan-0012345678"])
+
+        let both = export.cards[0]
+        #expect(both.notes[exit] == "备注")
+        let wallets = CardDecoder().wallets(both.snapshot)
+        #expect(wallets.map(\.application) == [.tUnion, .lingnan])
+        #expect(wallets.map(\.events.count) == [1, 2])
+        #expect(wallets[1].number == "0012345678")
+        let events = wallets[1].events
+        #expect(events.map(\.date) == ["2026-01-02T12:30:00+08:00", "2025-12-31T23:50:00+08:00"].map { ISO8601DateFormatter().date(from: $0) })
+        #expect(events.map(\.direction) == [.exit, .entry])
+        #expect(events.map(\.amount) == [500, 0])
+        #expect(CardDecoder().wallets(export.cards[1].snapshot).map(\.events.count) == [0, 1])
+    }
+
+    /// 只有岭南通一个应用的卡：直接读得到，再导入读卡识途的备份时并到一起
+    @Test func 单应用岭南通() async throws {
+        struct Card: CardChannel {
+            let info: String
+            let records: [String]
+            final class State: @unchecked Sendable { var selected = "" }
+            let state = State()
+            func transmit(_ command: CardCommand) async throws -> CardResponse {
+                if command.ins == 0xA4 {
+                    let aid = command.data.hex.uppercased()
+                    guard [Application.lingnan.aid, Application.lingnanInfoAID].contains(aid) else { return .init(data: [], status: 0x6A82) }
+                    state.selected = aid
+                    return .init(data: [], status: 0x9000)
+                }
+                switch (command.ins, state.selected) {
+                case (0xB0, Application.lingnanInfoAID) where command.p1 & 0x1F == 0x15: return .init(data: Bytes(hex: info)!, status: 0x9000)
+                case (0x5C, Application.lingnan.aid): return .init(data: [0, 0, 0x03, 0xE8], status: 0x9000)
+                case (0xB2, Application.lingnan.aid) where command.p2 >> 3 == 0x18 && Int(command.p1) <= records.count:
+                    return .init(data: Bytes(hex: records[Int(command.p1) - 1])!, status: 0x9000)
+                default: return .init(data: [], status: 0x6A83)
+                }
+            }
+        }
+        let info = "FFFFFFFFFFFFFFFF" + "510000" + "0012345678" + "030002FFFFFFFF" + "2024010120331231"
+        let old = "00010000000000000009" + "010000123457" + "0000" + "12312350" + "11"
+        let exit = "0002000000000001F409" + "010000123456" + "01F4" + "01021230" + "17"
+        func date(_ time: String) throws -> Date { try #require(ISO8601DateFormatter().date(from: time)) }
+        // 卡里只剩新的一条，旧的只在备份里
+        let read = try await CardReader(channel: Card(info: info, records: [exit])).read(now: try date("2026-01-03T12:00:00+08:00"))
+        #expect(read.wallets.map(\.application) == [.lingnan])
+        #expect(read.wallets[0].balance == 1000)
+        #expect(read.identity == "lingnan-0012345678")
+
+        let url = try database("""
+            CREATE TABLE card_table (cdRawNo, cdLastUpdate, cdTitle, isTU, isCU, cdBalance, cdTURawInfo, cdCURawInfo, isYCT);
+            CREATE TABLE tran_table (cdRawNo, txDate, txID, txCUResult, txTUResult, txSFI, txCU, txTU18, txComment, txYCT);
+            INSERT INTO card_table VALUES ('a', 1, '韶州通', 0, 0, 1000, '', '\(info)', 1);
+            INSERT INTO tran_table VALUES ('a', \(Int(try date("2026-01-02T12:30:00+08:00").timeIntervalSince1970) * 1000), 2, '\(exit)', '', 24, 1, 0, '', 1),
+                ('a', \(Int(try date("2025-12-31T23:50:00+08:00").timeIntervalSince1970) * 1000), 1, '\(old)', '', 24, 1, 0, '', 1);
+            """)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let card = try #require(try TripReaderExport(url: url).cards.first)
+        #expect(card.snapshot.identity == read.identity)
+        let wallets = CardDecoder().wallets(read.merging(older: card.snapshot))
+        #expect(wallets.map(\.application) == [.lingnan])
+        #expect(wallets[0].events.map(\.date) == [try date("2026-01-02T12:30:00+08:00"), try date("2025-12-31T23:50:00+08:00")])
+        #expect(wallets[0].events.map(\.direction) == [.exit, .entry])
     }
 
     @Test func 不是读卡识途的不收() throws {

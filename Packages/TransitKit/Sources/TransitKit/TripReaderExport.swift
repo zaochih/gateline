@@ -5,7 +5,7 @@ import SQLite3
 public struct TripReaderExport: Sendable {
     public struct Card: Sendable {
         public var snapshot: CardSnapshot
-        /// 用户起的名字；读卡识途自动填的英文卡名不算
+        /// 用户起的名字；读卡识途自动填的英文卡名，以及与卡的本名相同的，都不算
         public var name: String?
         /// 记录原文 → 备注
         public var notes: [String: String]
@@ -29,16 +29,17 @@ public struct TripReaderExport: Sendable {
         // immutable：不建日志文件，也不改动原文件
         guard sqlite3_open_v2(url.absoluteString + "?immutable=1", &handle, SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nil) == SQLITE_OK,
               let rows = Self.rows(handle, """
-                  SELECT cdRawNo, cdLastUpdate, cdTitle, isTU, isCU, cdBalance, cdTURawInfo, cdCURawInfo FROM card_table ORDER BY cdLastUpdate DESC
+                  SELECT cdRawNo, cdLastUpdate, cdTitle, isTU, isCU, cdBalance, cdTURawInfo, cdCURawInfo, isYCT FROM card_table ORDER BY cdLastUpdate DESC
                   """),
               let transactions = Self.rows(handle, """
-                  SELECT cdRawNo, txCUResult, txTUResult, txSFI, txCU, txTU18, txComment FROM tran_table ORDER BY txDate DESC, txID DESC
+                  SELECT cdRawNo, txCUResult, txTUResult, txSFI, txCU, txTU18, txComment, txYCT, txDate FROM tran_table ORDER BY txDate DESC, txID DESC
                   """)
         else { throw Failure.notTripReader }
 
+        let decoder = CardDecoder()
         let grouped = Dictionary(grouping: transactions) { $0[0] }
         for row in rows {
-            var journeys: [RawRecord] = [], fares: [RawRecord] = [], cityFares: [RawRecord] = []
+            var journeys: [RawRecord] = [], fares: [RawRecord] = [], cityFares: [RawRecord] = [], lingnanFares: [RawRecord] = []
             var notes: [String: String] = [:]
             for transaction in grouped[row[0]] ?? [] {
                 let fare = transaction[1].uppercased(), journey = transaction[2].uppercased()
@@ -46,7 +47,11 @@ public struct TripReaderExport: Sendable {
                 if Bytes(hex: fare)?.count == 23 {
                     // 双钱包卡的同一笔两边都有
                     if transaction[5] == "1" { fares.append(RawRecord(sfi: sfi, hex: fare)) }
-                    if transaction[4] == "1" { cityFares.append(RawRecord(sfi: sfi, hex: fare)) }
+                    if transaction[7] == "1" {
+                        // 岭南通的记录不写年份，读卡识途推断的在交易时间里
+                        let year = Double(transaction[8]).map { ChinaTime.calendar.component(.year, from: Date(timeIntervalSince1970: $0 / 1000)) }
+                        lingnanFares.append(RawRecord(sfi: sfi, hex: fare, year: year))
+                    } else if transaction[4] == "1" { cityFares.append(RawRecord(sfi: sfi, hex: fare)) }
                 }
                 if Bytes(hex: journey)?.count == 48 { journeys.append(RawRecord(sfi: 0x1E, hex: journey)) }
                 let note = transaction[6].trimmingCharacters(in: .whitespacesAndNewlines)
@@ -54,10 +59,13 @@ public struct TripReaderExport: Sendable {
             }
 
             let balance = Int(row[5]).flatMap { $0 == -99_999_999 ? nil : $0 }
+            let isLingnan = row[8] == "1"
             var wallets: [RawWallet] = []
             for (isPresent, application, info, records) in [
-                (row[3] == "1", Application.tUnion, row[6], journeys + fares), (row[4] == "1", .cityUnion, row[7], cityFares),
-            ] where isPresent && !records.isEmpty {
+                (row[3] == "1", Application.tUnion, row[6], journeys + fares), (row[4] == "1" && !isLingnan, .cityUnion, row[7], cityFares),
+                (isLingnan, .lingnan, row[7], lingnanFares),
+                // 双应用的羊城通以交通联合的卡号为标识，那边没有记录也要留着，否则与直接读的对不上
+            ] where isPresent && (isLingnan || !records.isEmpty) {
                 let wallet = RawWallet(application: application, balance: balance, files: info.isEmpty ? [:] : ["15": info.uppercased()], records: records)
                 if CardInfo(wallet).number != nil { wallets.append(wallet) }
             }
@@ -67,8 +75,9 @@ public struct TripReaderExport: Sendable {
             }
             transactionCount += grouped[row[0]]?.count ?? 0
             let title = row[2].trimmingCharacters(in: .whitespacesAndNewlines)
-            cards.append(Card(snapshot: CardSnapshot(readAt: Date(timeIntervalSince1970: (milliseconds / 1000).rounded(.down)), wallets: wallets),
-                              name: title.isEmpty || Self.automaticNames.contains(title) ? nil : title, notes: notes))
+            let snapshot = CardSnapshot(readAt: Date(timeIntervalSince1970: (milliseconds / 1000).rounded(.down)), wallets: wallets)
+            let isAutomatic = title.isEmpty || Self.automaticNames.contains(title) || decoder.wallets(snapshot).contains { $0.name == title }
+            cards.append(Card(snapshot: snapshot, name: isAutomatic ? nil : title, notes: notes))
         }
     }
 
