@@ -729,10 +729,12 @@ private struct MasterFileCard: CardChannel {
         #expect(stop.station == station)
     }
 
-    /// 1 号线从起点 11 起（象峰 11、排下 27），5、6 号线按 2、4 号线与滨海快线的规律从 31 起顺次加一。
-    @Test(arguments: [("04011111", "1号线", "象峰"), ("04011127", "1号线", "排下"), ("04011135", "1号线", "三江口"), ("04051131", "5号线", "荆溪厚屿"), ("04051150", "5号线", "福州火车南站"),
-                      ("04061131", "6号线", "潘墩"), ("04061151", "6号线", "十八孔闸")])
-    func 福州地铁推算的站(code: String, line: String, station: String) throws {
+    /// 1 号线从起点 11 起，其余各线从起点 31 起，以实卡确认过的站点为例。
+    @Test(arguments: [("04011114", "1号线", "福州火车站"), ("04011127", "1号线", "排下"), ("04151131", "滨海快线", "福州火车站"),
+                      ("04021142", "2号线", "祥坂"),
+                      ("04041135", "4号线", "凤凰池"), ("04041151", "4号线", "城门"), ("04041152", "4号线", "螺洲温泉"),
+                      ("04051147", "5号线", "螺洲古镇"), ("04061132", "6号线", "林浦")])
+    func 福州地铁各线站点(code: String, line: String, station: String) throws {
         let record = RawRecord(sfi: 0x1E, hex: journey(code: code, amount: 200, time: "20260611161149", city: "3910"))
         let wallet = RawWallet(application: .tUnion, balance: 100, records: [record])
         let stop = try #require(CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [wallet])).first?.events.first?.stop)
