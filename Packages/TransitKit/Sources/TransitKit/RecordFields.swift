@@ -11,6 +11,17 @@ public struct RecordField: Hashable, Sendable {
 }
 
 extension RawRecord {
+    /// 没写过的记录，只有开头几个字节。`key` 是文件的键，主目录下的前面有 MF：
+    /// 1A 开头 6 个字节；19 是记录号与其后的长度，如 03 4E，别的卡长度不同
+    public static func isEmptyFile(_ key: String, _ hex: String) -> Bool {
+        guard let bytes = Bytes(hex: hex), bytes.count > 2 else { return false }
+        return switch (key.hasPrefix("MF") ? key.dropFirst(2) : key[...]).prefix(3) {
+        case "1A", "1AR": bytes.dropFirst(6).allSatisfy { $0 == 0 }
+        case "19R": Int(bytes[1]) == bytes.count - 2 && bytes.dropFirst(2).allSatisfy { $0 == 0 }
+        default: false
+        }
+    }
+
     /// 交易或行程记录自己的时间
     var date: Date? {
         guard let bytes = Bytes(hex: hex) else { return nil }

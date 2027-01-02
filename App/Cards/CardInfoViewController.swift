@@ -124,16 +124,21 @@ final class CardInfoViewController: RowsViewController, UITextFieldDelegate {
 final class CardFilesViewController: RowsViewController {
     init(wallet: Wallet, files: [String: String]) {
         // 先按文件号，再按第几条；整个比较的话 1A 会排在 15 前面
-        let files = files.sorted { $0.key.prefix(2) == $1.key.prefix(2) ? $0.key.localizedStandardCompare($1.key) == .orderedAscending : $0.key < $1.key }
+        let sorted = files.sorted { $0.key.prefix(2) == $1.key.prefix(2) ? $0.key.localizedStandardCompare($1.key) == .orderedAscending : $0.key < $1.key }
+        // 拆得开字段的提到前面
+        func isReadable(_ file: (key: String, value: String)) -> Bool {
+            guard !file.key.contains("!"), let sfi = UInt8(file.key.prefix(2), radix: 16) else { return false }
+            return !RawRecord(sfi: sfi, hex: file.value).fields(in: wallet.application, city: wallet.info?.city).isEmpty
+        }
+        let files = sorted.filter(isReadable) + sorted.filter { !isReadable($0) }
         var sections: [(title: String?, rows: [Row])] = []
         for (key, hex) in files {
+            if RawRecord.isEmptyFile(key, hex) { continue }
             // 键的写法见 CardReader.probe：文件号，后面跟着第几条记录
             guard let sfi = UInt8(key.prefix(2), radix: 16), !key.contains("!") else {
                 sections.append((nil, [Row(title: key, value: hex, isCode: true)]))
                 continue
             }
-            // 1A 的空记录也有开头 6 个字节
-            if sfi == 0x1A, hex.dropFirst(12).allSatisfy({ $0 == "0" }) { continue }
             let number = key.dropFirst(3)
             sections.append(("SFI " + key.prefix(2) + (number.isEmpty ? "" : " #\(number)"), RawEventViewController.rows(RawRecord(sfi: sfi, hex: hex), wallet)))
         }

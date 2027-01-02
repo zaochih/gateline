@@ -368,6 +368,18 @@ private struct FakeCard: CardChannel {
     #expect(other.first?.stop.kind == "充值")
 }
 
+@Test func 没写过的记录() {
+    let zeros = String(repeating: "0", count: 156)
+    #expect(RawRecord.isEmptyFile("19R3", "034E" + zeros) && RawRecord.isEmptyFile("MF19R16", "104E" + zeros))
+    #expect(RawRecord.isEmptyFile("19R3", "032E" + zeros.prefix(92)))
+    #expect(RawRecord.isEmptyFile("1AR2", "270262010000" + zeros) && RawRecord.isEmptyFile("MF1AR2", "270262010000" + zeros))
+    // 写过的、长度对不上的与别的文件都留着
+    #expect(!RawRecord.isEmptyFile("19R", "014E00002026" + zeros.dropLast(8)))
+    #expect(!RawRecord.isEmptyFile("19R3", "034F" + zeros))
+    #expect(!RawRecord.isEmptyFile("08R", "034E" + zeros))
+    #expect(!RawRecord.isEmptyFile("19!", "6982"))
+}
+
 /// 结构取自羊城通实卡，时间与序号已改。进站写 09、11；06 的出站没有原文，照类型的含义编
 @Suite struct 岭南通进出站 {
     /// 横沥、区庄与佛山桂城的闸机
