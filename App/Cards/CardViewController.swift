@@ -2,8 +2,8 @@ import TransitKit
 import UIKit
 
 class CardViewController: UIViewController, UICollectionViewDelegate, UISearchResultsUpdating, LongPage {
-    private enum Section: Hashable { case balance, hint, total, month(String) }
-    private enum Item: Hashable { case balance(String), hint(LimitedParsingHint), total(MonthlyTotal), event(Row), newAbove }
+    private enum Section: Hashable { case balance, hint, total, newAbove, month(String) }
+    private enum Item: Hashable { case balance(String), hint(LimitedParsingHint), total(MonthlyTotal), event(Row), newAbove(isStandalone: Bool) }
 
     /// 一条记录的编号，内容到 `wallets` 里取。列表比新旧时每条都要散列、比较，不能带着原文
     private struct Row: Hashable {
@@ -114,14 +114,21 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
         list.itemSeparatorHandler = { indexPath, separator in
             guard let source = find(weakView) else { return separator }
             var separator = separator
-            let isLine = source.itemIdentifier(for: indexPath) == .newAbove
+            let isLine: Bool
+            if case .newAbove = source.itemIdentifier(for: indexPath) { isLine = true } else { isLine = false }
             // 同一趟车的出站与进站之间不画线
             if case let .event(row) = source.itemIdentifier(for: indexPath) {
                 if row.joinsAbove { separator.topSeparatorVisibility = .hidden }
                 if row.joinsBelow { separator.bottomSeparatorVisibility = .hidden }
             }
             if isLine { separator.topSeparatorVisibility = .hidden }
-            if isLine || source.itemIdentifier(for: IndexPath(item: indexPath.item + 1, section: indexPath.section)) == .newAbove {
+            let nextIsLine: Bool
+            if case .newAbove = source.itemIdentifier(for: IndexPath(item: indexPath.item + 1, section: indexPath.section)) {
+                nextIsLine = true
+            } else {
+                nextIsLine = false
+            }
+            if isLine || nextIsLine {
                 separator.bottomSeparatorVisibility = .hidden
             }
             return separator
@@ -130,13 +137,20 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
             var list = list
             let kind = find(weakView)?.sectionIdentifier(for: index)
             let isBalance = kind == .balance
-            if isBalance || kind == .hint {
+            if isBalance || kind == .hint || kind == .newAbove {
                 list.headerMode = .none
                 list.showsSeparators = false
             }
             let section = NSCollectionLayoutSection.list(using: list, layoutEnvironment: environment)
             // 默认的顶部间距随大标题变化，读到卡、标题变小后会跳一下
-            if isBalance { section.contentInsets.top = 0 } else { section.contentInsets.bottom = CardSpacing.beforeTitle }
+            if isBalance {
+                section.contentInsets.top = 0
+            } else if kind == .newAbove {
+                section.contentInsets.top = 12
+                section.contentInsets.bottom = 0
+            } else {
+                section.contentInsets.bottom = CardSpacing.beforeTitle
+            }
             return section
         }
         let collectionView = UICollectionView(frame: view.bounds, collectionViewLayout: layout)
@@ -179,14 +193,14 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
             cell.accessories = [.label(text: Format.total(total), options: .init(tintColor: .secondaryLabel, font: .digits(.body))), .disclosureIndicator()]
         }
         let hint = UICollectionView.CellRegistration<LimitedParsingCell, LimitedParsingHint> { cell, _, hint in cell.show(hint) }
-        let newAbove = UICollectionView.CellRegistration<NewAboveCell, Void> { _, _, _ in }
+        let newAbove = UICollectionView.CellRegistration<NewAboveCell, Bool> { cell, _, isStandalone in cell.configure(isStandalone: isStandalone) }
         source = .init(collectionView: collectionView) { collectionView, indexPath, item in
             switch item {
             case let .balance(value): collectionView.dequeueConfiguredReusableCell(using: balance, for: indexPath, item: value)
             case let .hint(value): collectionView.dequeueConfiguredReusableCell(using: hint, for: indexPath, item: value)
             case let .total(value): collectionView.dequeueConfiguredReusableCell(using: total, for: indexPath, item: value)
             case let .event(value): collectionView.dequeueConfiguredReusableCell(using: event, for: indexPath, item: value)
-            case .newAbove: collectionView.dequeueConfiguredReusableCell(using: newAbove, for: indexPath, item: ())
+            case let .newAbove(isStandalone): collectionView.dequeueConfiguredReusableCell(using: newAbove, for: indexPath, item: isStandalone)
             }
         }
         source.supplementaryViewProvider = { collectionView, _, indexPath in
@@ -397,7 +411,8 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
             if !items.isEmpty { snapshot.appendItems(items) }
             items = []
         }
-        for index in rows {
+        let indices = Array(rows)
+        for (offset, index) in indices.enumerated() {
             var row = Row(wallet: selected, index: index, date: wallet.events[index].date)
             let date = wallet.events[index].date
             if month.map({ $0.start <= date && date < $0.end }) != true {
@@ -419,7 +434,16 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
                 }
             }
             items.append(.event(row))
-            if index + 1 == newCount { items.append(.newAbove) }
+            if offset + 1 == newCount, offset + 1 < indices.count {
+                let nextDate = wallet.events[indices[offset + 1]].date
+                if month.map({ $0.start <= nextDate && nextDate < $0.end }) == true {
+                    items.append(.newAbove(isStandalone: false))
+                } else {
+                    flush()
+                    snapshot.appendSections([.newAbove])
+                    snapshot.appendItems([.newAbove(isStandalone: true)])
+                }
+            }
         }
         flush()
     }
@@ -601,6 +625,10 @@ private final class NewAboveCell: UICollectionViewListCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    func configure(isStandalone: Bool) {
+        backgroundConfiguration = isStandalone ? .clear() : .listCell()
+    }
 }
 
 /// 左边是站点与时间；右边是收支，和这笔之后的余额。
