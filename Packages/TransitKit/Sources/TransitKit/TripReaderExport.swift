@@ -7,6 +7,8 @@ public struct TripReaderExport: Sendable {
         public var snapshot: CardSnapshot
         /// 用户起的名字；读卡识途自动填的英文卡名，以及与卡的本名相同的，都不算
         public var name: String?
+        /// 6 位十六进制 RGB，如 `"CC0000"`
+        public var color: String?
         /// 记录原文 → 备注
         public var notes: [String: String]
     }
@@ -27,9 +29,12 @@ public struct TripReaderExport: Sendable {
         var handle: OpaquePointer?
         defer { sqlite3_close(handle) }
         // immutable：不建日志文件，也不改动原文件
-        guard sqlite3_open_v2(url.absoluteString + "?immutable=1", &handle, SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nil) == SQLITE_OK,
-              let rows = Self.rows(handle, """
-                  SELECT cdRawNo, cdLastUpdate, cdTitle, isTU, isCU, cdBalance, cdTURawInfo, cdCURawInfo, isYCT FROM card_table ORDER BY cdLastUpdate DESC
+        guard sqlite3_open_v2(url.absoluteString + "?immutable=1", &handle, SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nil) == SQLITE_OK else {
+            throw Failure.notTripReader
+        }
+        let hasColor = Self.rows(handle, "SELECT cdColor FROM card_table LIMIT 0") != nil
+        guard let rows = Self.rows(handle, """
+                  SELECT cdRawNo, cdLastUpdate, cdTitle, isTU, isCU, cdBalance, cdTURawInfo, cdCURawInfo, isYCT\(hasColor ? ", cdColor" : "") FROM card_table ORDER BY cdLastUpdate DESC
                   """),
               let transactions = Self.rows(handle, """
                   SELECT cdRawNo, txCUResult, txTUResult, txSFI, txCU, txTU18, txComment, txYCT, txDate FROM tran_table ORDER BY txDate DESC, txID DESC
@@ -75,9 +80,10 @@ public struct TripReaderExport: Sendable {
             }
             transactionCount += grouped[row[0]]?.count ?? 0
             let title = row[2].trimmingCharacters(in: .whitespacesAndNewlines)
+            let color = hasColor ? Int64(row[9]).flatMap { $0 == 0 ? nil : String(format: "%06X", UInt32(truncatingIfNeeded: $0) & 0x00FF_FFFF) } : nil
             let snapshot = CardSnapshot(readAt: Date(timeIntervalSince1970: (milliseconds / 1000).rounded(.down)), wallets: wallets)
             let isAutomatic = title.isEmpty || Self.automaticNames.contains(title) || decoder.wallets(snapshot).contains { $0.name == title }
-            cards.append(Card(snapshot: snapshot, name: isAutomatic ? nil : title, notes: notes))
+            cards.append(Card(snapshot: snapshot, name: isAutomatic ? nil : title, color: color, notes: notes))
         }
     }
 

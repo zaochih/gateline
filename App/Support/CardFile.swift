@@ -16,7 +16,7 @@ enum CardFile {
         if data.starts(with: Data("SQLite format 3".utf8)) {
             do {
                 let export = try TripReaderExport(url: url)
-                return Contents(cards: export.cards.map { SavedCard(id: "", name: $0.name, snapshot: $0.snapshot, notes: $0.notes) },
+                return Contents(cards: export.cards.map { SavedCard(id: "", name: $0.name, color: $0.color, snapshot: $0.snapshot, notes: $0.notes) },
                                 skipped: export.skipped)
             } catch is TripReaderExport.Failure {
                 throw Unsupported()

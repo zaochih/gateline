@@ -634,6 +634,11 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
             let (title, image) = pinTitle(id)
             var actions: [UIMenuElement] = [UIAction(title: title, image: image) { [unowned self] _ in togglePin(id) }]
             actions.append(UIAction(title: String(localized: "重命名"), image: UIImage(systemName: "pencil")) { [unowned self] _ in rename(id) })
+            actions.append(UIAction(title: String(localized: "主题色"), image: UIImage(systemName: "paintpalette")) { [unowned self] _ in
+                present(CardColorViewController.sheet(for: id, in: store) { popover in
+                    popover.sourceView = indexPaths.first.flatMap(collectionView.cellForItem) ?? collectionView
+                }, animated: true)
+            })
             actions.append(UIAction(title: String(localized: "导出"), image: UIImage(systemName: "square.and.arrow.up")) { [unowned self] _ in
                 guard let card = store.card(id) else { return }
                 CardExporter.share([card], from: self, source: { popover in

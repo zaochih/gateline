@@ -5,6 +5,9 @@ final class WashView: UIView {
     private static let overscroll: CGFloat = 600
     override class var layerClass: AnyClass { CAGradientLayer.self }
 
+    /// 卡片自定义的主题色；为空时用 App 默认的橙黄
+    var customColor: UIColor? { didSet { setNeedsLayout() } }
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         isUserInteractionEnabled = false
@@ -32,9 +35,9 @@ final class WashView: UIView {
         super.layoutSubviews()
         guard let gradient = layer as? CAGradientLayer, bounds.height > 0 else { return }
         let isDark = traitCollection.userInterfaceStyle == .dark
-        // 浅色下用主题色本身会偏肉粉
-        let color = isDark ? UIColor.accent.resolvedColor(with: traitCollection) : UIColor(rgb: 0xF5A940)
-        let alpha = isDark ? 0.34 : 0.42
+        // 浅色下默认主题色本身会偏肉粉，用专门调过的橙黄
+        let color = customColor?.resolvedColor(with: traitCollection) ?? (isDark ? UIColor.accent.resolvedColor(with: traitCollection) : UIColor(rgb: 0xF5A940))
+        let alpha: CGFloat = isDark ? 0.34 : (customColor == nil ? 0.42 : 0.36)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         gradient.colors = [color.withAlphaComponent(alpha).cgColor, color.withAlphaComponent(alpha).cgColor, color.withAlphaComponent(0).cgColor]

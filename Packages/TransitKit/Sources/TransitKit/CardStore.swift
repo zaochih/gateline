@@ -117,10 +117,10 @@ public final class CardStore {
     }
 
     @discardableResult
-    public func add(_ snapshot: CardSnapshot, id fallback: String? = nil, name: String? = nil, notes: [String: String] = [:]) throws -> SavedCard {
+    public func add(_ snapshot: CardSnapshot, id fallback: String? = nil, name: String? = nil, color: String? = nil, notes: [String: String] = [:]) throws -> SavedCard {
         let id = snapshot.identity ?? fallback ?? UUID().uuidString
         let old = match(snapshot) ?? card(id)
-        var saved = old?.adding(snapshot, name: name, notes: notes) ?? SavedCard(id: id, name: name, snapshot: snapshot, notes: notes.isEmpty ? nil : notes)
+        var saved = old?.adding(snapshot, name: name, color: color, notes: notes) ?? SavedCard(id: id, name: name, color: color, snapshot: snapshot, notes: notes.isEmpty ? nil : notes)
         saved.id = id
         try save(saved)
         // 以前没认出或认错卡号的那份已经并入
@@ -138,7 +138,7 @@ public final class CardStore {
         }
         for (index, card) in imported.enumerated() {
             // 认不出卡号的卡存的是 UUID，沿用它才不会重复
-            try add(card.snapshot, id: UUID(uuidString: card.id)?.uuidString, name: card.name, notes: card.notes ?? [:])
+            try add(card.snapshot, id: UUID(uuidString: card.id)?.uuidString, name: card.name, color: card.color, notes: card.notes ?? [:])
             progress(index + 1)
             await Task.yield()
         }
@@ -168,6 +168,12 @@ public final class CardStore {
         try save(card)
     }
 
+    public func setColor(_ id: String, _ color: String?) throws {
+        guard var card = card(id) else { return }
+        card.setColor(color)
+        try save(card)
+    }
+
     public func delete(_ id: String) throws {
         try FileManager.default.removeItem(at: file(id))
         cards.removeAll { $0.id == id }
@@ -179,7 +185,7 @@ public final class CardStore {
     /// 撤销删除，原样放回。撤销前又读了同一张卡的，合并。
     public func restore(_ card: SavedCard) throws {
         if match(card.snapshot) == nil, self.card(card.id) == nil { return try save(card) }
-        let merged = try add(card.snapshot, id: card.id, name: card.name, notes: card.notes ?? [:])
+        let merged = try add(card.snapshot, id: card.id, name: card.name, color: card.color, notes: card.notes ?? [:])
         if card.isPinned == true { try setPinned(merged.id, true) }
     }
 
