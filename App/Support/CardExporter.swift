@@ -12,7 +12,7 @@ enum CardExporter {
             if let popover = sheet.popoverPresentationController { source(popover) }
             presenter.present(sheet, animated: true)
         } catch {
-            presenter.present(error: error.localizedDescription, title: String(localized: "没能导出"))
+            presenter.present(error: error.localizedDescription, title: String(localized: "未能导出"))
         }
     }
 }

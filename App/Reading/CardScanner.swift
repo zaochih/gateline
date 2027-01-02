@@ -163,7 +163,7 @@ final class CardScanner: NSObject {
     static func message(for error: any Error, spot: String) -> String {
         if error as? CardReadError == .unsupportedCard { return String(localized: "这张卡里没有可识别的交通卡数据") }
         return switch (error as? NFCReaderError)?.code {
-        case .readerErrorUnsupportedFeature, .readerErrorRadioDisabled: String(localized: "此设备不能读卡")
+        case .readerErrorUnsupportedFeature, .readerErrorRadioDisabled: String(localized: "此设备无法读卡")
         // 没开服务模式的 Apple Pay 交通卡读到一半会断开
         default: String(localized: "读取中断，请重试\n请让卡片紧贴 \(spot)，直到读取完成。Apple Pay 交通卡需要先打开“服务模式”。")
         }

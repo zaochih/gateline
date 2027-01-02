@@ -465,7 +465,7 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
         let isPinned = card?.isPinned == true
         let pin = UIAction(title: isPinned ? String(localized: "取消置顶") : String(localized: "置顶"),
                            image: UIImage(systemName: isPinned ? "pin.slash" : "pin")) { [unowned self] _ in
-            do { try store.setPinned(id, !isPinned) } catch { present(error: error.localizedDescription, title: String(localized: "没能保存")) }
+            do { try store.setPinned(id, !isPinned) } catch { present(error: error.localizedDescription, title: String(localized: "未能保存")) }
         }
         let rename = UIAction(title: String(localized: "重命名"), image: UIImage(systemName: "pencil")) { [unowned self] _ in
             self.rename(id, placeholder: wallets.first?.name.term, in: store)

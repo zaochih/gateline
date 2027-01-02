@@ -154,7 +154,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
         #endif
         if store.failedFiles > 0, !didReportFailures {
             didReportFailures = true
-            present(error: String(localized: "\(store.failedFiles) 个文件无法读取，未作改动"), title: String(localized: "有卡片没能打开"))
+            present(error: String(localized: "\(store.failedFiles) 个文件无法读取，未作改动"), title: String(localized: "部分卡片未能打开"))
         }
     }
     private var didReportFailures = false
@@ -201,7 +201,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
     }
 
     private func togglePin(_ id: String) {
-        do { try store.setPinned(id, !isPinned(id)) } catch { present(error: error.localizedDescription, title: String(localized: "没能保存")) }
+        do { try store.setPinned(id, !isPinned(id)) } catch { present(error: error.localizedDescription, title: String(localized: "未能保存")) }
     }
 
     private func orderMenu() -> [UIMenuElement] {
@@ -325,7 +325,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
     private func scan(onlyFeliCa: Bool = false) {
         // 外接的读卡器不用按
         guard CardScanner.isPhone else { return }
-        guard CardScanner.isAvailable else { return present(error: String(localized: "此设备不支持 NFC 读卡"), title: String(localized: "不能读卡")) }
+        guard CardScanner.isAvailable else { return present(error: String(localized: "此设备不支持 NFC 读卡"), title: String(localized: "未能读卡")) }
         scanButton.isEnabled = false
         let hint = view.window.map { PlacementHintView.show(in: $0, isUnfolded: isUnfolded) }
         hint?.dismissWithPanel()
@@ -374,8 +374,8 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
             switch result {
             case let .success(snapshot): self?.didRead(snapshot)
             case let .failure(error):
-                self?.present(error: error as? CardReadError == .unsupportedCard ? String(localized: "这张卡里没有可识别的交通卡数据") : String(localized: "请重新放卡，直到读取完成"),
-                              title: String(localized: "不能读卡"))
+                self?.present(error: error as? CardReadError == .unsupportedCard ? String(localized: "这张卡里没有可识别的交通卡数据") : String(localized: "请重新放置卡片，直到读取完成"),
+                              title: String(localized: "未能读卡"))
             }
         }
         NotificationCenter.default.addObserver(self, selector: #selector(readerChanged), name: CardReaderWatcher.didChange, object: nil)
@@ -401,7 +401,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
             return
         }
         let seen = store.match(snapshot).map { CardViewController.newest($0.snapshot) } ?? [:]
-        do { open(try store.add(snapshot).id, seen: seen) } catch { present(error: error.localizedDescription, title: String(localized: "没能保存")) }
+        do { open(try store.add(snapshot).id, seen: seen) } catch { present(error: error.localizedDescription, title: String(localized: "未能保存")) }
     }
 
     #if DEBUG
@@ -562,7 +562,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
         if store.cards.isEmpty {
             var empty = UIContentUnavailableConfiguration.empty()
             empty.image = UIImage(systemName: "creditcard")
-            empty.text = String(localized: "还没有卡片")
+            empty.text = String(localized: "暂无卡片")
             collectionView.backgroundView = UIContentUnavailableView(configuration: empty)
         } else {
             collectionView.backgroundView = nil

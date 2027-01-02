@@ -129,7 +129,7 @@ final class CardColorViewController: UIViewController, UIColorPickerViewControll
             try store.setColor(id, color.hexString)
             refreshSelection()
         } catch {
-            present(error: error.localizedDescription, title: String(localized: "没能保存"))
+            present(error: error.localizedDescription, title: String(localized: "未能保存"))
         }
     }
 
@@ -142,7 +142,7 @@ final class CardColorViewController: UIViewController, UIColorPickerViewControll
             try store.setColor(id, hex)
             dismiss(animated: true)
         } catch {
-            present(error: error.localizedDescription, title: String(localized: "没能保存"))
+            present(error: error.localizedDescription, title: String(localized: "未能保存"))
         }
     }
 }

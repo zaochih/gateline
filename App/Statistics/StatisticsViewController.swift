@@ -100,7 +100,7 @@ final class StatisticsViewController: RowsViewController {
         if statistics.rides == 0 {
             sections = []
             var empty = UIContentUnavailableConfiguration.empty()
-            empty.text = String(localized: "没有乘车记录")
+            empty.text = String(localized: "暂无乘车记录")
             contentUnavailableConfiguration = empty
         } else {
             contentUnavailableConfiguration = nil
@@ -233,7 +233,7 @@ final class StatisticsViewController: RowsViewController {
             }
         }
         let isCustom = if case .custom = period { true } else { false }
-        let custom = UIAction(title: String(localized: "自选…"), state: isCustom ? .on : .off) { [weak self] _ in self?.pickDates() }
+        let custom = UIAction(title: String(localized: "自定义……"), state: isCustom ? .on : .off) { [weak self] _ in self?.pickDates() }
         return [UIMenu(options: .displayInline, children: fixed), UIMenu(options: .displayInline, children: [custom])]
     }
 
@@ -265,7 +265,7 @@ extension StatisticsPeriod {
         case .lastYear: String(localized: "去年")
         case .year: String(localized: "今年")
         case .all: String(localized: "全部")
-        case .custom: String(localized: "自选")
+        case .custom: String(localized: "自定义")
         }
     }
 }

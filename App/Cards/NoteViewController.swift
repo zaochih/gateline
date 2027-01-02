@@ -58,7 +58,7 @@ final class NoteViewController: UIViewController, UITextViewDelegate {
             if textView.text != original { try save(textView.text) }
             dismiss(animated: true)
         } catch {
-            present(error: error.localizedDescription, title: String(localized: "没能保存"))
+            present(error: error.localizedDescription, title: String(localized: "未能保存"))
         }
     }
 }

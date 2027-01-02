@@ -347,12 +347,12 @@ final class SettingsViewController: RowsViewController {
     private func syncRow(_ sync: CloudSync) -> Row {
         let caption: String? = switch sync.status {
         case .off: nil
-        case .noAccount: String(localized: "没有登录 iCloud")
+        case .noAccount: String(localized: "尚未登录 iCloud")
         case .unavailable: String(localized: "iCloud 暂时不可用")
         case .syncing: String(localized: "正在同步")
         case let .synced(date): date.map { String(localized: "上次同步：\(Format.read($0))") } ?? String(localized: "等待同步")
         case .full: String(localized: "iCloud 储存空间不足")
-        case .failed: String(localized: "没能同步")
+        case .failed: String(localized: "未能同步")
         }
         let canChange = sync.isOn || sync.status == .off
         return Row(title: String(localized: "iCloud 同步"), caption: caption, toggle: (sync.isOn, canChange ? { [unowned self] in setSync($0) } : nil))
@@ -363,7 +363,7 @@ final class SettingsViewController: RowsViewController {
         guard isOn else { return sync.turnOff() }
         Task {
             // 没登录之类的，状态里会写
-            do { try await sync.turnOn() } catch is CloudSync.Unavailable {} catch { present(error: error.localizedDescription, title: String(localized: "没能打开 iCloud 同步")) }
+            do { try await sync.turnOn() } catch is CloudSync.Unavailable {} catch { present(error: error.localizedDescription, title: String(localized: "未能打开 iCloud 同步")) }
             syncDidChange()
         }
     }
@@ -424,7 +424,7 @@ final class SettingsViewController: RowsViewController {
         UIApplication.shared.open(url) { [weak self] opened in
             guard !opened else { return }
             UIPasteboard.general.string = Self.group
-            self?.present(error: String(localized: "已拷贝群号 \(Self.group)"), title: String(localized: "没能打开 QQ"))
+            self?.present(error: String(localized: "已拷贝群号 \(Self.group)"), title: String(localized: "未能打开 QQ"))
         }
     }
 
@@ -432,7 +432,7 @@ final class SettingsViewController: RowsViewController {
     required init?(coder: NSCoder) { fatalError() }
 
     private func export(from source: UIView) {
-        guard !store.cards.isEmpty else { return present(error: "", title: String(localized: "还没有卡片")) }
+        guard !store.cards.isEmpty else { return present(error: "", title: String(localized: "暂无卡片")) }
         CardExporter.share(store.cards, from: self, source: { $0.sourceView = source })
     }
 }

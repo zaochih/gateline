@@ -6,7 +6,7 @@ import UIKit
 enum CardImporter {
     static func run(_ urls: [URL], into store: CardStore, from presenter: UIViewController) {
         guard !urls.isEmpty else { return }
-        let progress = UIAlertController(title: String(localized: "正在导入…"), message: String(localized: "正在读取文件"), preferredStyle: .alert)
+        let progress = UIAlertController(title: String(localized: "正在导入……"), message: String(localized: "正在读取文件"), preferredStyle: .alert)
         presenter.present(progress, animated: true) {
             Task {
                 defer { urls.filter(isCopy).forEach { try? FileManager.default.removeItem(at: $0) } }
@@ -72,9 +72,9 @@ enum CardImporter {
             try await store.add(file.cards) { progress(String(localized: "\($0) / \(file.cards.count) 张卡")) }
             return (String(localized: "已导入 \(file.cards.count) 张卡"), file.skipped == 0 ? String(localized: "\(records) 条记录") : String(localized: "\(records) 条记录，另有 \(file.skipped) 张暂不支持"))
         } catch is CardFile.Unsupported {
-            return (String(localized: "不能导入"), String(localized: "请选择过闸的 .gateline 或 .json，或读卡识途导出的 .sqlite"))
+            return (String(localized: "未能导入"), String(localized: "请选择过闸的 .gateline 或 .json，或读卡识途导出的 .sqlite"))
         } catch {
-            return (String(localized: "没能导入完"), error.localizedDescription)
+            return (String(localized: "未能完成导入"), error.localizedDescription)
         }
     }
 }

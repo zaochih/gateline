@@ -43,7 +43,7 @@ final class ScannedCardViewController: CardViewController, UIAdaptivePresentatio
             let id = try store.add(scanned.snapshot).id
             navigationController?.dismiss(animated: true) { [didSave] in didSave(id) }
         } catch {
-            present(error: error.localizedDescription, title: String(localized: "没能保存"))
+            present(error: error.localizedDescription, title: String(localized: "未能保存"))
         }
     }
 

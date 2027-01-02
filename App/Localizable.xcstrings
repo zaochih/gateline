@@ -448,91 +448,6 @@
         }
       }
     },
-    "iCloud 储存空间不足" : {
-      "comment" : "用在：设置（SettingsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud Storage Is Full"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud 儲存空間不足"
-          }
-        }
-      }
-    },
-    "iCloud 同步" : {
-      "comment" : "用在：设置（SettingsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud Sync"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud 同步"
-          }
-        }
-      }
-    },
-    "iCloud 暂时不可用" : {
-      "comment" : "用在：设置（SettingsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud Unavailable"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud 暫時無法使用"
-          }
-        }
-      }
-    },
-    "iPhone 背面摄像头那一角" : {
-      "comment" : "iPhone Duo 展开时贴卡的位置，会填进读卡面板的句子里\n用在：系统读卡面板（CardScanner.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the camera corner on the back of iPhone"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone 背面相機那一角"
-          }
-        }
-      }
-    },
-    "iPhone 顶部" : {
-      "comment" : "贴卡的位置，会填进读卡面板的句子里\n用在：系统读卡面板（CardScanner.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the top of iPhone"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone 頂部"
-          }
-        }
-      }
-    },
     "M月" : {
       "comment" : "日期格式，不是普通文字：柱状图横轴，M 是月。按该语言的写法改，要短，字母不能译，如英语的 MMM 显示成「May」\n用在：统计（Style.swift）",
       "localizations" : {
@@ -614,6 +529,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TU-Reader 行旅录"
+          }
+        }
+      }
+    },
+    "iCloud 储存空间不足" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Storage Is Full"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 儲存空間不足"
+          }
+        }
+      }
+    },
+    "iCloud 同步" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Sync"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 同步"
+          }
+        }
+      }
+    },
+    "iCloud 暂时不可用" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Unavailable"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 暫時無法使用"
+          }
+        }
+      }
+    },
+    "iPhone 背面摄像头那一角" : {
+      "comment" : "iPhone Duo 展开时贴卡的位置，会填进读卡面板的句子里\n用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the camera corner on the back of iPhone"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 背面相機那一角"
+          }
+        }
+      }
+    },
+    "iPhone 顶部" : {
+      "comment" : "贴卡的位置，会填进读卡面板的句子里\n用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the top of iPhone"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 頂部"
           }
         }
       }
@@ -784,40 +784,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不支援"
-          }
-        }
-      }
-    },
-    "不能导入" : {
-      "comment" : "用在：设置、从别的 App 打开文件时（CardImporter.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn’t Import"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法匯入"
-          }
-        }
-      }
-    },
-    "不能读卡" : {
-      "comment" : "用在：首页（CardsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Can’t Scan Cards"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法讀卡"
           }
         }
       }
@@ -1175,91 +1141,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其他"
-          }
-        }
-      }
-    },
-    "最常走" : {
-      "comment" : "小标题，下面是去得最多的两站之间\n用在：统计（StatisticsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Top Route"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最常走"
-          }
-        }
-      }
-    },
-    "最忙的一天" : {
-      "comment" : "用在：统计（StatisticsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Busiest Day"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最忙的一天"
-          }
-        }
-      }
-    },
-    "最早的一趟" : {
-      "comment" : "用在：统计（StatisticsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Earliest Start"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最早的一趟"
-          }
-        }
-      }
-    },
-    "最晚的一趟" : {
-      "comment" : "用在：统计（StatisticsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Latest Finish"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最晚的一趟"
-          }
-        }
-      }
-    },
-    "最长的一趟" : {
-      "comment" : "用在：统计（StatisticsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Longest Trip"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最長的一趟"
           }
         }
       }
@@ -1944,6 +1825,23 @@
         }
       }
     },
+    "尚未登录 iCloud" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Signed In to iCloud"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未登入 iCloud"
+          }
+        }
+      }
+    },
     "尾号 %@" : {
       "comment" : "旁白读的卡号末四位\n用在：首页（CardCell.swift）",
       "localizations" : {
@@ -2347,6 +2245,40 @@
         }
       }
     },
+    "暂无乘车记录" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Trips"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫無乘車記錄"
+          }
+        }
+      }
+    },
+    "暂无卡片" : {
+      "comment" : "用在：首页（CardsViewController.swift）；设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Cards"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫無卡片"
+          }
+        }
+      }
+    },
     "更多" : {
       "comment" : "用在：卡片页（CardViewController.swift）；首页（CardsViewController.swift）",
       "localizations" : {
@@ -2364,6 +2296,91 @@
         }
       }
     },
+    "最常走" : {
+      "comment" : "小标题，下面是去得最多的两站之间\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Route"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最常走"
+          }
+        }
+      }
+    },
+    "最忙的一天" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busiest Day"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最忙的一天"
+          }
+        }
+      }
+    },
+    "最早的一趟" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earliest Start"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最早的一趟"
+          }
+        }
+      }
+    },
+    "最晚的一趟" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest Finish"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最晚的一趟"
+          }
+        }
+      }
+    },
+    "最长的一趟" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longest Trip"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長的一趟"
+          }
+        }
+      }
+    },
     "有" : {
       "comment" : "「电子现金」的值：卡里有这项功能，但读不出余额\n用在：卡片信息（CardInfoViewController.swift）",
       "localizations" : {
@@ -2377,23 +2394,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有"
-          }
-        }
-      }
-    },
-    "有卡片没能打开" : {
-      "comment" : "用在：首页（CardsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Some Cards Couldn’t Be Opened"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有卡片無法打開"
           }
         }
       }
@@ -2462,6 +2462,176 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未知車站"
+          }
+        }
+      }
+    },
+    "未能保存" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）；卡片信息（CardInfoViewController.swift）；卡片页（CardViewController.swift）；首页（CardsViewController.swift、Style.swift）；备注（NoteViewController.swift）；新卡（ScannedCardViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Save"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存"
+          }
+        }
+      }
+    },
+    "未能删除" : {
+      "comment" : "用在：首页、卡片页（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Delete"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法刪除"
+          }
+        }
+      }
+    },
+    "未能同步" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Sync"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法同步"
+          }
+        }
+      }
+    },
+    "未能完成导入" : {
+      "comment" : "用在：设置、从别的 App 打开文件时（CardImporter.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Incomplete"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能完成匯入"
+          }
+        }
+      }
+    },
+    "未能导入" : {
+      "comment" : "用在：设置、从别的 App 打开文件时（CardImporter.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Import"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法匯入"
+          }
+        }
+      }
+    },
+    "未能导出" : {
+      "comment" : "用在：首页、设置（CardExporter.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Export"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法匯出"
+          }
+        }
+      }
+    },
+    "未能打开 QQ" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Open QQ"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法打開 QQ"
+          }
+        }
+      }
+    },
+    "未能打开 iCloud 同步" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Turn On iCloud Sync"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法開啟 iCloud 同步"
+          }
+        }
+      }
+    },
+    "未能撤销" : {
+      "comment" : "用在：首页、卡片页（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Undo"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法還原"
+          }
+        }
+      }
+    },
+    "未能读卡" : {
+      "comment" : "用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t Scan Cards"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀卡"
           }
         }
       }
@@ -2653,7 +2823,7 @@
         }
       }
     },
-    "正在导入…" : {
+    "正在导入……" : {
       "comment" : "用在：设置、从别的 App 打开文件时（CardImporter.swift）",
       "localizations" : {
         "en" : {
@@ -2666,23 +2836,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在匯入⋯"
-          }
-        }
-      }
-    },
-    "正在读取，请勿移动" : {
-      "comment" : "用在：系统读卡面板（CardScanner.swift）；首页（CardsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hold still…"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在讀取，請勿移動"
           }
         }
       }
@@ -2721,6 +2874,23 @@
         }
       }
     },
+    "正在读取，请勿移动" : {
+      "comment" : "用在：系统读卡面板（CardScanner.swift）；首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold still…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在讀取，請勿移動"
+          }
+        }
+      }
+    },
     "此设备不支持 NFC 读卡" : {
       "comment" : "用在：首页（CardsViewController.swift）",
       "localizations" : {
@@ -2738,7 +2908,7 @@
         }
       }
     },
-    "此设备不能读卡" : {
+    "此设备无法读卡" : {
       "comment" : "用在：系统读卡面板（CardScanner.swift）",
       "localizations" : {
         "en" : {
@@ -2751,176 +2921,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此裝置無法讀卡"
-          }
-        }
-      }
-    },
-    "没有乘车记录" : {
-      "comment" : "用在：统计（StatisticsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Trips"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "沒有乘車記錄"
-          }
-        }
-      }
-    },
-    "没有登录 iCloud" : {
-      "comment" : "用在：设置（SettingsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not Signed In to iCloud"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未登入 iCloud"
-          }
-        }
-      }
-    },
-    "没能保存" : {
-      "comment" : "用在：首页、卡片页（CardColorViewController.swift）；卡片信息（CardInfoViewController.swift）；卡片页（CardViewController.swift）；首页（CardsViewController.swift、Style.swift）；备注（NoteViewController.swift）；新卡（ScannedCardViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn’t Save"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法儲存"
-          }
-        }
-      }
-    },
-    "没能删除" : {
-      "comment" : "用在：首页、卡片页（Style.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn’t Delete"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法刪除"
-          }
-        }
-      }
-    },
-    "没能同步" : {
-      "comment" : "用在：设置（SettingsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn’t Sync"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法同步"
-          }
-        }
-      }
-    },
-    "没能导入完" : {
-      "comment" : "用在：设置、从别的 App 打开文件时（CardImporter.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import Incomplete"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未能完成匯入"
-          }
-        }
-      }
-    },
-    "没能导出" : {
-      "comment" : "用在：首页、设置（CardExporter.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn’t Export"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法匯出"
-          }
-        }
-      }
-    },
-    "没能打开 iCloud 同步" : {
-      "comment" : "用在：设置（SettingsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn’t Turn On iCloud Sync"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法開啟 iCloud 同步"
-          }
-        }
-      }
-    },
-    "没能打开 QQ" : {
-      "comment" : "用在：设置（SettingsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn’t Open QQ"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法打開 QQ"
-          }
-        }
-      }
-    },
-    "没能撤销" : {
-      "comment" : "用在：首页、卡片页（Style.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn’t Undo"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法還原"
           }
         }
       }
@@ -3180,23 +3180,6 @@
         }
       }
     },
-    "红色" : {
-      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Red"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "紅色"
-          }
-        }
-      }
-    },
     "紫色" : {
       "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
       "localizations" : {
@@ -3267,6 +3250,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "累計滿 ¥%lld，按原價"
+          }
+        }
+      }
+    },
+    "繁体中文" : {
+      "comment" : "站名语言的选项，写在「繁體中文」旁边\n用在：站名语言（NameLanguage.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traditional Chinese"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繁體中文"
+          }
+        }
+      }
+    },
+    "红色" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紅色"
           }
         }
       }
@@ -3424,23 +3441,6 @@
         }
       }
     },
-    "繁体中文" : {
-      "comment" : "站名语言的选项，写在「繁體中文」旁边\n用在：站名语言（NameLanguage.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Traditional Chinese"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "繁體中文"
-          }
-        }
-      }
-    },
     "置顶" : {
       "comment" : "把卡片固定在首页最上面\n用在：卡片页（CardViewController.swift）；首页（CardsViewController.swift）",
       "localizations" : {
@@ -3458,7 +3458,41 @@
         }
       }
     },
-    "自定义颜色…" : {
+    "自定义" : {
+      "comment" : "统计的时间段：用户自己选的日期\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂"
+          }
+        }
+      }
+    },
+    "自定义……" : {
+      "comment" : "菜单项，点了去选开始与结束日期\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂⋯"
+          }
+        }
+      }
+    },
+    "自定义颜色……" : {
       "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
       "localizations" : {
         "en" : {
@@ -3471,40 +3505,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自訂顏色…"
-          }
-        }
-      }
-    },
-    "自选" : {
-      "comment" : "统计的时间段：用户自己选的日期\n用在：统计（StatisticsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自選"
-          }
-        }
-      }
-    },
-    "自选…" : {
-      "comment" : "菜单项，点了去选开始与结束日期\n用在：统计（StatisticsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom…"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自選⋯"
           }
         }
       }
@@ -3747,7 +3747,7 @@
         }
       }
     },
-    "请重新放卡，直到读取完成" : {
+    "请重新放置卡片，直到读取完成" : {
       "comment" : "外接读卡器没读完\n用在：首页（CardsViewController.swift）",
       "localizations" : {
         "en" : {
@@ -4133,23 +4133,6 @@
         }
       }
     },
-    "还没有卡片" : {
-      "comment" : "用在：首页（CardsViewController.swift）；设置（SettingsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Cards"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "還沒有卡片"
-          }
-        }
-      }
-    },
     "这张卡里没有可识别的交通卡数据" : {
       "comment" : "用在：系统读卡面板（CardScanner.swift）；首页（CardsViewController.swift）",
       "localizations" : {
@@ -4243,6 +4226,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇"
+          }
+        }
+      }
+    },
+    "部分卡片未能打开" : {
+      "comment" : "用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some Cards Couldn’t Be Opened"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分卡片未能打開"
           }
         }
       }

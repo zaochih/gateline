@@ -115,7 +115,7 @@ final class CardInfoViewController: RowsViewController, UITextFieldDelegate {
             try rename?(name == originalName ? "" : name)
             savedName = name
         } catch {
-            present(error: error.localizedDescription, title: String(localized: "没能保存"))
+            present(error: error.localizedDescription, title: String(localized: "未能保存"))
         }
     }
 }

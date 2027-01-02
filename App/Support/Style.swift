@@ -385,13 +385,13 @@ extension UIViewController {
         let name = card.name ?? store.wallets(card).first?.name.term ?? String(localized: "卡片")
         let cards = (tabs.selectedViewController as? CardsPaneViewController)?.list
         do { try store.delete(id) } catch {
-            present(error: error.localizedDescription, title: String(localized: "没能删除"))
+            present(error: error.localizedDescription, title: String(localized: "未能删除"))
             return false
         }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         // 这一页可能已经退出，出错时由标签页来提示
         Toast.show(String(localized: "已删除 \(name)"), in: tabs, clearance: cards?.buttonClearance ?? 0) { [weak tabs] in
-            do { try store.restore(card) } catch { tabs?.present(error: error.localizedDescription, title: String(localized: "没能撤销")) }
+            do { try store.restore(card) } catch { tabs?.present(error: error.localizedDescription, title: String(localized: "未能撤销")) }
         }
         return true
     }
@@ -406,7 +406,7 @@ extension UIViewController {
         }
         alert.addAction(UIAlertAction(title: String(localized: "取消"), style: .cancel))
         alert.addAction(UIAlertAction(title: String(localized: "完成"), style: .default) { [unowned self, unowned alert] _ in
-            do { try store.rename(id, to: alert.textFields?.first?.text ?? "") } catch { present(error: error.localizedDescription, title: String(localized: "没能保存")) }
+            do { try store.rename(id, to: alert.textFields?.first?.text ?? "") } catch { present(error: error.localizedDescription, title: String(localized: "未能保存")) }
         })
         present(alert, animated: true)
     }
