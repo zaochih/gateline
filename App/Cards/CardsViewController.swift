@@ -238,6 +238,7 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
         super.setEditing(editing, animated: animated)
         for path in collectionView.indexPathsForSelectedItems ?? [] { collectionView.deselectItem(at: path, animated: false) }
         collectionView.isEditing = editing
+        collectionView.collectionViewLayout.invalidateLayout() // 分割线重算
         highlight()
         updateBar()
         swapButtons(animated: animated)
@@ -449,6 +450,13 @@ final class CardsViewController: UIViewController, UICollectionViewDelegate, UIG
             let actions = UISwipeActionsConfiguration(actions: [delete])
             actions.performsFirstActionWithFullSwipe = false
             return actions
+        }
+        // 系统会藏起选中行上下的线。选卡时选中只打勾、不变底色，线要留着
+        list.itemSeparatorHandler = { [unowned self] indexPath, separator in
+            guard isEditing, indexPath.item + 1 < collectionView.numberOfItems(inSection: indexPath.section) else { return separator }
+            var separator = separator
+            separator.bottomSeparatorVisibility = .visible
+            return separator
         }
         return UICollectionViewCompositionalLayout { [unowned self] index, environment in
             if isHint(index) { return hintSection(environment) }
