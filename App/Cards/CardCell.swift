@@ -85,7 +85,9 @@ enum CardOrder: String, CaseIterable {
 /// 上行卡名与余额，下行卡号末四位、记录数与读取时间。末四位等宽，所以各行的记录数对齐。
 final class CardCell: UICollectionViewListCell {
     private var cardColor: String?
-    private let name = UILabel()
+    private let markView = UIView()
+    private let markLayer = CAShapeLayer()
+    private let name = HighlightLabel()
     private let balance = UILabel()
     private let number = UILabel()
     private let count = UILabel()
@@ -111,6 +113,10 @@ final class CardCell: UICollectionViewListCell {
             row.spacing = 12
             return row
         }
+        markView.isUserInteractionEnabled = false
+        markView.translatesAutoresizingMaskIntoConstraints = false
+        markView.layer.addSublayer(markLayer)
+        contentView.addSubview(markView)
         let stack = UIStackView(arrangedSubviews: rows)
         stack.axis = .vertical
         stack.spacing = 5
@@ -120,6 +126,10 @@ final class CardCell: UICollectionViewListCell {
         bottom.priority = .defaultHigh
         leading = stack.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor)
         NSLayoutConstraint.activate([
+            markView.topAnchor.constraint(equalTo: name.topAnchor),
+            markView.bottomAnchor.constraint(equalTo: name.bottomAnchor),
+            markView.leadingAnchor.constraint(equalTo: name.leadingAnchor),
+            markView.trailingAnchor.constraint(equalTo: name.trailingAnchor),
             stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 14),
             leading,
             stack.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
@@ -147,35 +157,32 @@ final class CardCell: UICollectionViewListCell {
             // 不在分组列表里，系统给的底色在深色下是纯黑，与页面分不开
             if !state.isHighlighted { background.backgroundColor = .secondarySystemGroupedBackground }
         }
-        if let hex = cardColor, let color = UIColor(hex: hex), !state.isHighlighted, !state.isSelected || state.isEditing {
-            background.backgroundColor = UIColor { traits in
-                let isDark = traits.userInterfaceStyle == .dark
-                let base = (isDark ? UIColor.secondarySystemGroupedBackground : UIColor.systemBackground).resolvedColor(with: traits)
-                return base.blended(with: color.resolvedColor(with: traits), fraction: isDark ? 0.22 : 0.12)
-            }
-        }
         if state.isSelected, !state.isHighlighted {
             // 选卡时有勾就够了
-            if state.isEditing {
-                if cardColor == nil { background.backgroundColor = .secondarySystemGroupedBackground }
-            } else {
-                background.backgroundColor = .systemGray5
-            }
+            background.backgroundColor = state.isEditing ? .secondarySystemGroupedBackground : .systemGray5
         }
         // 选卡时与左边的圆圈隔开
         leading.constant = state.isEditing ? (cornerRadius > 0 ? 12 - Self.tileMargin : 12) : 0
         backgroundConfiguration = background
     }
 
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        cardColor = nil
+        markLayer.mask = nil
+        markLayer.path = nil
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        updateMarkPath(animated: false)
+    }
+
     func show(_ card: CardSummary, isMixed: Bool) {
-        if cardColor != card.color {
-            cardColor = card.color
-            setNeedsUpdateConfiguration()
-        }
-        let secondary: UIColor = card.color == nil ? .secondaryLabel : .label.withAlphaComponent(0.72)
-        for label in [number, count, readAt] { label.textColor = secondary }
+        let shouldAnimate = window != nil && cardColor != card.color && card.color != nil && !UIAccessibility.isReduceMotionEnabled
+        cardColor = card.color
         name.text = card.name
-        balance.textColor = card.balance == 0 ? secondary : .label
+        balance.textColor = card.balance == 0 ? .secondaryLabel : .label
         balance.text = Format.money(card.balance, currency: card.currency, isMixed: isMixed)
         // 没读到卡号的用与数字等宽的短横占位
         number.text = "•••• " + (card.number?.suffix(4) ?? "\u{2012}\u{2012}\u{2012}\u{2012}")
@@ -183,5 +190,73 @@ final class CardCell: UICollectionViewListCell {
         readAt.text = Format.read(card.readAt)
         accessibilityLabel = [name.text, card.city, balance.text, card.number.map { String(localized: "尾号 \(String($0.suffix(4)))") }, count.text, readAt.text]
             .compactMap(\.self).joined(separator: ", ")
+        setNeedsLayout()
+        layoutIfNeeded()
+        updateMarkPath(animated: shouldAnimate)
+    }
+
+    private func updateMarkPath(animated: Bool) {
+        guard let hex = cardColor, let color = UIColor(hex: hex) else {
+            markLayer.mask = nil
+            markLayer.path = nil
+            return
+        }
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        let path = name.highlightPath(in: name)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        markLayer.fillColor = color.resolvedColor(with: traitCollection).withAlphaComponent(isDark ? 0.36 : 0.24).cgColor
+        markLayer.path = path.cgPath
+        CATransaction.commit()
+        guard animated else { return }
+
+        let bounds = path.bounds.insetBy(dx: -2, dy: -2)
+        let mask = CALayer()
+        mask.backgroundColor = UIColor.black.cgColor
+        mask.anchorPoint = CGPoint(x: 0, y: 0.5)
+        mask.position = CGPoint(x: bounds.minX, y: bounds.midY)
+        mask.bounds = CGRect(origin: .zero, size: bounds.size)
+        markLayer.mask = mask
+
+        let wipe = CABasicAnimation(keyPath: "bounds.size.width")
+        wipe.fromValue = 0
+        wipe.toValue = bounds.width
+        wipe.duration = 0.35
+        wipe.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        mask.add(wipe, forKey: "wipe")
+    }
+}
+
+/// 计算荧光笔 / `<mark>` 的逐行路径，高度约为行高的 60%，贴近字脚。
+private final class HighlightLabel: UILabel {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        numberOfLines = 0
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    func highlightPath(in targetView: UIView) -> UIBezierPath {
+        let path = UIBezierPath()
+        guard let text, !text.isEmpty, let font, bounds.width > 0 else { return path }
+        let storage = NSTextStorage(string: text, attributes: [.font: font])
+        let manager = NSLayoutManager()
+        let container = NSTextContainer(size: CGSize(width: bounds.width, height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = 0
+        container.maximumNumberOfLines = numberOfLines
+        container.lineBreakMode = lineBreakMode
+        manager.addTextContainer(container)
+        storage.addLayoutManager(manager)
+        manager.ensureLayout(for: container)
+
+        let range = manager.glyphRange(for: container)
+        manager.enumerateLineFragments(forGlyphRange: range) { _, usedRect, _, _, _ in
+            let height = usedRect.height * 0.6
+            let bottomInset = usedRect.height * 0.04
+            let rect = CGRect(x: usedRect.minX - 3, y: usedRect.maxY - height - bottomInset, width: usedRect.width + 6, height: height)
+            path.append(UIBezierPath(roundedRect: self.convert(rect, to: targetView), cornerRadius: 2))
+        }
+        return path
     }
 }

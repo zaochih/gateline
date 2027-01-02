@@ -1639,7 +1639,7 @@
       }
     },
     "取消置顶" : {
-      "comment" : "用在：首页（CardsViewController.swift）",
+      "comment" : "用在：卡片页（CardViewController.swift）；首页（CardsViewController.swift）",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2790,7 +2790,7 @@
       }
     },
     "没能保存" : {
-      "comment" : "用在：首页、卡片页（CardColorViewController.swift）；卡片信息（CardInfoViewController.swift）；首页（CardsViewController.swift、Style.swift）；备注（NoteViewController.swift）；新卡（ScannedCardViewController.swift）",
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）；卡片信息（CardInfoViewController.swift）；卡片页（CardViewController.swift）；首页（CardsViewController.swift、Style.swift）；备注（NoteViewController.swift）；新卡（ScannedCardViewController.swift）",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3442,7 +3442,7 @@
       }
     },
     "置顶" : {
-      "comment" : "把卡片固定在首页最上面\n用在：首页（CardsViewController.swift）",
+      "comment" : "把卡片固定在首页最上面\n用在：卡片页（CardViewController.swift）；首页（CardsViewController.swift）",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4248,7 +4248,7 @@
       }
     },
     "重命名" : {
-      "comment" : "用在：首页（CardsViewController.swift、Style.swift）",
+      "comment" : "用在：卡片页（CardViewController.swift）；首页（CardsViewController.swift、Style.swift）",
       "localizations" : {
         "en" : {
           "stringUnit" : {

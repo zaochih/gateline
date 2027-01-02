@@ -462,23 +462,31 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
 
     private func menuItems() -> [UIMenuElement] {
         guard let id else { return [] }
-        var info: [UIMenuElement] = []
-        info.append(UIAction(title: String(localized: "主题色"), image: UIImage(systemName: "paintpalette")) { [unowned self] _ in
+        let isPinned = card?.isPinned == true
+        let pin = UIAction(title: isPinned ? String(localized: "取消置顶") : String(localized: "置顶"),
+                           image: UIImage(systemName: isPinned ? "pin.slash" : "pin")) { [unowned self] _ in
+            do { try store.setPinned(id, !isPinned) } catch { present(error: error.localizedDescription, title: String(localized: "没能保存")) }
+        }
+        let rename = UIAction(title: String(localized: "重命名"), image: UIImage(systemName: "pencil")) { [unowned self] _ in
+            self.rename(id, placeholder: wallets.first?.name.term, in: store)
+        }
+        let color = UIAction(title: String(localized: "主题色"), image: UIImage(systemName: "paintpalette")) { [unowned self] _ in
             present(CardColorViewController.sheet(for: id, in: store) { popover in
                 popover.barButtonItem = navigationItem.rightBarButtonItem
             }, animated: true)
-        })
+        }
         // 调试用，直接给存着的 JSON
-        info.append(UIAction(title: String(localized: "导出原始数据"), image: UIImage(systemName: "square.and.arrow.up")) { [unowned self] _ in
+        let export = UIAction(title: String(localized: "导出原始数据"), image: UIImage(systemName: "square.and.arrow.up")) { [unowned self] _ in
             let sheet = UIActivityViewController(activityItems: [store.file(id)], applicationActivities: nil)
             sheet.popoverPresentationController?.barButtonItem = navigationItem.rightBarButtonItem
             present(sheet, animated: true)
-        })
+        }
         let delete = UIAction(title: String(localized: "删除"), image: UIImage(systemName: "trash"), attributes: .destructive) { [unowned self] _ in
             confirmDelete(id, in: store)
         }
         return [
-            UIMenu(options: .displayInline, children: info),
+            UIMenu(options: .displayInline, children: [pin, rename, color]),
+            UIMenu(options: .displayInline, children: [export]),
             UIMenu(options: .displayInline, children: [delete]),
         ]
     }
