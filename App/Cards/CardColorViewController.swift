@@ -20,12 +20,16 @@ final class CardColorViewController: UIViewController, UIColorPickerViewControll
     private let store: CardStore
     private var selected: String? { store.card(id)?.color }
     private var buttons: [(hex: String, button: UIButton)] = []
-    private let resetButton = UIButton(type: .system)
+    private lazy var resetItem: UIBarButtonItem = {
+        let item = UIBarButtonItem(image: UIImage(systemName: "arrow.counterclockwise"), primaryAction: UIAction { [weak self] _ in self?.save(nil) })
+        item.accessibilityLabel = String(localized: "恢复默认")
+        return item
+    }()
 
     static func sheet(for id: String, in store: CardStore, source: ((UIPopoverPresentationController) -> Void)? = nil) -> UIViewController {
         let navigation = UINavigationController(rootViewController: CardColorViewController(id: id, store: store))
         if let sheet = navigation.sheetPresentationController {
-            sheet.detents = [.custom { _ in 290 }]
+            sheet.detents = [.custom { _ in 248 }]
         }
         if let source, let popover = navigation.popoverPresentationController { source(popover) }
         return navigation
@@ -70,17 +74,7 @@ final class CardColorViewController: UIViewController, UIColorPickerViewControll
         customConfig.cornerStyle = .capsule
         let customButton = UIButton(configuration: customConfig, primaryAction: UIAction { [unowned self] _ in openPicker() })
 
-        var resetConfig = UIButton.Configuration.plain()
-        resetConfig.title = String(localized: "恢复默认")
-        resetConfig.baseForegroundColor = .secondaryLabel
-        resetButton.configuration = resetConfig
-        resetButton.addAction(UIAction { [unowned self] _ in save(nil) }, for: .touchUpInside)
-
-        let actions = UIStackView(arrangedSubviews: [customButton, resetButton])
-        actions.axis = .vertical
-        actions.spacing = 8
-
-        let stack = UIStackView(arrangedSubviews: [grid, actions])
+        let stack = UIStackView(arrangedSubviews: [grid, customButton])
         stack.axis = .vertical
         stack.spacing = 22
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -118,7 +112,7 @@ final class CardColorViewController: UIViewController, UIColorPickerViewControll
             button.setImage(image, for: .normal)
             button.accessibilityTraits = isSelected ? [.button, .selected] : .button
         }
-        resetButton.isEnabled = current != nil
+        navigationItem.rightBarButtonItem = current == nil ? nil : resetItem
     }
 
     private func openPicker() {
