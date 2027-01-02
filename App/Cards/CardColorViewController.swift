@@ -68,7 +68,7 @@ final class CardColorViewController: UIViewController, UIColorPickerViewControll
 
         var customConfig = UIButton.Configuration.gray()
         if #available(iOS 26, *) { customConfig = .glass() }
-        customConfig.title = String(localized: "自定义颜色…")
+        customConfig.title = String(localized: "自定义颜色……")
         customConfig.image = UIImage(systemName: "eyedropper")
         customConfig.imagePadding = 6
         customConfig.cornerStyle = .capsule
