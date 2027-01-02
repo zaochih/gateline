@@ -172,8 +172,10 @@ final class CardCell: UICollectionViewListCell {
             cardColor = card.color
             setNeedsUpdateConfiguration()
         }
+        let secondary: UIColor = card.color == nil ? .secondaryLabel : .label.withAlphaComponent(0.72)
+        for label in [number, count, readAt] { label.textColor = secondary }
         name.text = card.name
-        balance.textColor = card.balance == 0 ? .secondaryLabel : .label
+        balance.textColor = card.balance == 0 ? secondary : .label
         balance.text = Format.money(card.balance, currency: card.currency, isMixed: isMixed)
         // 没读到卡号的用与数字等宽的短横占位
         number.text = "•••• " + (card.number?.suffix(4) ?? "\u{2012}\u{2012}\u{2012}\u{2012}")
