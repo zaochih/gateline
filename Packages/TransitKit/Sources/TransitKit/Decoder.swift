@@ -1,7 +1,8 @@
 import Foundation
 
-/// `cancelledEntry`：进站后没乘车，在同一站取消。`businessCheck`：进站后在站内核销商务车厢，之后照常出站
-public enum Direction: Sendable { case entry, exit, cancelledEntry, businessCheck }
+/// `cancelledEntry`：进站后没乘车，在同一站取消。`businessCheck`：进站后在站内核销商务车厢，之后照常出站。
+/// `monthlyReset`：广州每月第一次进站前，闸机先把累计优惠清零，不是出站
+public enum Direction: Sendable { case entry, exit, cancelledEntry, businessCheck, monthlyReset }
 
 public struct Stop: Hashable, Sendable {
     public var city: String?
@@ -148,7 +149,7 @@ public struct CardDecoder: Sendable {
         let events: [Event]
         switch wallet.application {
         case .tUnion: events = Self.markingTransfer(Self.restoringDiscounts(Self.readingAccountFares(Self.markingRailPairs(addingRailStops(Self.deductingBeijingFares(tUnion(wallet.records)), wallet)), wallet)), wallet)
-        case .lingnan: events = wallet.records.compactMap(lingnan)
+        case .lingnan: events = Self.markingMonthlyResets(wallet.records.compactMap(lingnan))
         default:
             let fares = wallet.records.filter { $0.sfi != 0x19 }.compactMap { fare($0, application: wallet.application) }
             events = wallet.application == .cityUnion ? Self.markingTransfer(Self.markingRailPairs(addingChongqingStations(fares, wallet), guessesKind: false), wallet) : fares
@@ -626,10 +627,31 @@ public struct CardDecoder: Sendable {
         case (0x09, 0x11) where !isBus: event.direction = .entry
         case (0x09, 0x17) where !isBus, (0x09, 0x31) where !isBus: event.direction = .exit
         case (0x06, 0x17) where kind == nil: event.stop.kind = "便利店"
-        default: break
+        // 地铁只在出站时扣费，别的写法扣了钱的也是出站
+        default: if event.amount > 0, kind.map({ ["地铁", "城际"].contains($0) }) ?? false { event.direction = .exit }
         }
         if event.direction != nil, kind == nil { event.stop.kind = "地铁" }
         return event
+    }
+
+    /// 清零与零元出站写法一样，只能看前后：同一台闸机紧接着就是进站，且当月在这之前没坐过地铁。
+    /// 前一笔是进站的，可能真是出站，不算。
+    private static func markingMonthlyResets(_ events: [Event]) -> [Event] {
+        let taps = events.filter { !$0.isTopUp && TransitFamily.rail.contains($0.stop.kind) }
+        return events.map { event in
+            guard event.direction == .exit, event.amount == 0, let sequence = event.sequence,
+                  taps.contains(where: {
+                      $0.direction == .entry && $0.sequence == sequence + 1 && $0.terminal == event.terminal && (0...60).contains($0.date.timeIntervalSince(event.date))
+                  }),
+                  !taps.contains(where: { other in
+                      guard let earlier = other.sequence, earlier < sequence else { return false }
+                      return earlier == sequence - 1 && other.direction == .entry
+                          || ChinaTime.calendar.isDate(other.date, equalTo: event.date, toGranularity: .month)
+                  }) else { return event }
+            var event = event
+            event.direction = .monthlyReset
+            return event
+        }
     }
 }
 
@@ -651,10 +673,17 @@ extension Wallet {
         guard let other = found else { return nil }
         let topUps = Array(events[(min(index, other) + 1)..<max(index, other)])
         let (entry, exit) = direction != .entry ? (events[other], events[index]) : (events[index], events[other])
-        guard entry.direction == .entry, exit.direction == .exit || (exit.direction == .cancelledEntry && exit.stop == entry.stop), entry.stop.city == exit.stop.city,
+        guard entry.direction == .entry, exit.direction == .exit || (exit.direction == .cancelledEntry && exit.stop == entry.stop), entry.stop.isConnected(to: exit.stop),
               exit.isPaid(after: entry, topUps: topUps), (0..<86400).contains(exit.date.timeIntervalSince(entry.date)),
               exit.follows(entry, others: topUps) else { return nil }
         return events[other]
+    }
+}
+
+extension Stop {
+    /// 能不能一头进、另一头出：同城，或广州与佛山，两地的地铁连通
+    func isConnected(to other: Stop) -> Bool {
+        city == other.city || Set([city, other.city]) == ["5810", "5880"]
     }
 }
 

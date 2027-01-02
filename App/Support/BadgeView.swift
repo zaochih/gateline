@@ -59,7 +59,7 @@ final class BadgeView: UIView {
         guard let direction = event.direction else { return }
         label.text = event.directionName
         switch direction {
-        case .entry, .businessCheck: (backgroundColor, label.textColor) = (nil, .secondaryLabel)
+        case .entry, .businessCheck, .monthlyReset: (backgroundColor, label.textColor) = (nil, .secondaryLabel)
         // 取消进站也是出了站
         case .exit, .cancelledEntry:(backgroundColor, label.textColor) = (UIColor(rgb: 0xFFD100), .black)
         }

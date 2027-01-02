@@ -268,6 +268,7 @@ extension Event {
         case .exit: isOnBoard ? String(localized: "下车") : String(localized: "出站")
         case .cancelledEntry: String(localized: "取消进站")
         case .businessCheck: String(localized: "商务核销")
+        case .monthlyReset: String(localized: "累计清零")
         case nil: nil
         }
     }

@@ -836,8 +836,8 @@ final class EventCell: UICollectionViewListCell {
         // 后面有备注时，至少留出省略号的位置
         if note != nil { place += Self.separator + "…" }
 
-        // 进站、取消进站与核销本来就不扣费，不必每条都写
-        amount.text = [.entry, .cancelledEntry, .businessCheck].contains(event.direction) && event.amount == 0 ? nil : Format.change(event, currency: currency, isMixed: isMixed, isTransfer: isTransfer)
+        // 进站、取消进站、核销与清零本来就不扣费，不必每条都写
+        amount.text = [.entry, .cancelledEntry, .businessCheck, .monthlyReset].contains(event.direction) && event.amount == 0 ? nil : Format.change(event, currency: currency, isMixed: isMixed, isTransfer: isTransfer)
         amount.textColor = event.isTopUp ? .systemGreen : event.amount == 0 ? .secondaryLabel : .label
         amount.font = event.amount == 0 ? .preferredFont(forTextStyle: .subheadline) : .digits(.headline, weight: .semibold)
         balance.text = event.balance.map { String(localized: "余额 \(Format.number($0, currency: currency))") }

@@ -110,7 +110,7 @@
       }
     },
     "城际" : {
-      "comment" : "城际铁路\n用在：卡片页、新卡、行程列表、记录详情、统计（StationDatabase.swift、Data 里的 5 份表）",
+      "comment" : "城际铁路\n用在：卡片页、新卡、行程列表、记录详情、统计（Decoder.swift、StationDatabase.swift、Data 里的 5 份表）",
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {

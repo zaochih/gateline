@@ -368,6 +368,64 @@ private struct FakeCard: CardChannel {
     #expect(other.first?.stop.kind == "充值")
 }
 
+/// 结构取自羊城通实卡，时间与序号已改。进站写 09、11；06 的出站没有原文，照类型的含义编
+@Suite struct 岭南通进出站 {
+    /// 横沥、区庄与佛山桂城的闸机
+    private static let (hengli, ouzhuang, guicheng) = ("010000222704", "010000167671", "010030092548")
+
+    private func record(_ sequence: Int, _ kind: String, _ last: String, _ time: String, _ terminal: String = hengli, amount: Int = 0, year: Int = 2026) -> RawRecord {
+        RawRecord(sfi: 0x18, hex: String(format: "%04X00000000%06X", sequence, amount) + kind + terminal + "0000" + time + last, year: year)
+    }
+
+    private func wallet(_ records: [RawRecord]) -> Wallet {
+        CardDecoder().wallets(CardSnapshot(readAt: .now, wallets: [.init(application: .lingnan, balance: 0, files: [:], records: records)]))[0]
+    }
+
+    @Test func 每月首次进站前的清零不是出站() {
+        let wallet = wallet([
+            record(13, "06", "17", "02031000", Self.ouzhuang, amount: 400),
+            record(12, "09", "11", "02030915"),
+            record(11, "09", "17", "02030915"),
+            record(10, "09", "17", "01301800", Self.ouzhuang, amount: 400),
+            record(9, "09", "11", "01301715"),
+        ])
+        #expect(wallet.events.map(\.direction) == [.exit, .entry, .monthlyReset, .exit, .entry])
+        #expect(wallet.otherEnd(of: 0) == wallet.events[1] && wallet.otherEnd(of: 1) == wallet.events[0])
+        #expect(wallet.otherEnd(of: 2) == nil)
+        #expect(wallet.otherEnd(of: 3) == wallet.events[4])
+        let statistics = RideStatistics([[wallet]], in: nil)
+        #expect(statistics.rides == 2 && statistics.spent == ["CNY": 800])
+    }
+
+    @Test func 零元出站不当成清零() {
+        let entry = record(12, "09", "11", "02030915"), exit = record(11, "09", "17", "02030915")
+        func direction(_ records: [RawRecord]) -> Direction? { wallet(records).events.first { $0.raw == [exit] }?.direction }
+        #expect(direction([entry, exit]) == .monthlyReset)
+        // 当月已经坐过
+        #expect(direction([entry, exit, record(9, "09", "17", "02011000", amount: 400)]) == .exit)
+        // 前一笔是进站
+        #expect(direction([entry, exit, record(10, "09", "11", "01312350")]) == .exit)
+        // 后面没有接着进站，或换了闸机
+        #expect(direction([exit]) == .exit)
+        #expect(direction([record(13, "09", "11", "02030915"), exit]) == .exit)
+        #expect(direction([record(12, "09", "11", "02030915", Self.ouzhuang), exit]) == .exit)
+    }
+
+    @Test(arguments: ["06", "09"], ["17", "21", "31"]) func 扣了费的是出站(kind: String, last: String) {
+        let wallet = wallet([record(2, kind, last, "02031000", Self.ouzhuang, amount: 400), record(1, "09", "11", "02030915")])
+        #expect(wallet.events.map(\.direction) == [.exit, .entry])
+        #expect(wallet.otherEnd(of: 0) == wallet.events[1])
+        #expect(RideStatistics([[wallet]], in: nil).rides == 1)
+    }
+
+    @Test func 广州与佛山之间配成一趟() {
+        let wallet = wallet([record(2, "09", "17", "02031000", Self.guicheng, amount: 400), record(1, "09", "11", "02030915")])
+        #expect(wallet.events.map(\.stop.city) == ["5880", "5810"])
+        #expect(wallet.otherEnd(of: 0) == wallet.events[1])
+        #expect(RideStatistics([[wallet]], in: nil).rides == 1)
+    }
+}
+
 /// 羊城通的双应用卡：选过交通联合，就选不中岭南通了
 @Test func 岭南通最先选() async throws {
     actor Card: CardChannel {

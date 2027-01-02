@@ -1638,23 +1638,6 @@
         }
       }
     },
-    "商务核销" : {
-      "comment" : "地铁进站后、上车前在站内刷卡，核销商务车厢，标在记录上。英语取 Business Class\n用在：卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Business Class"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "商務核銷"
-          }
-        }
-      }
-    },
     "取消进站" : {
       "comment" : "地铁进站后没乘车，在同一站取消，标在记录上\n用在：卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
       "localizations" : {
@@ -1736,6 +1719,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "啟用日期"
+          }
+        }
+      }
+    },
+    "商务核销" : {
+      "comment" : "地铁进站后、上车前在站内刷卡，核销商务车厢，标在记录上。英语取 Business Class\n用在：卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Business Class"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "商務核銷"
           }
         }
       }
@@ -2534,6 +2534,23 @@
         }
       }
     },
+    "检测到目标设备为另一台 Apple 设备\n\n若要读取另一台设备上的日本交通卡，请先轻点下方“取消”。" : {
+      "comment" : "系统太旧、感应到另一台 iPhone 或 Apple Watch 时的提示。「取消」是系统读卡面板上的按钮\n用在：系统读卡面板（CardScanner.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another Apple device detected\n\nTo read a Japanese transit card on another device, tap Cancel below first."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偵測到目標裝置為另一部 Apple 裝置\n\n若要讀取另一部裝置上的日本交通卡，請先點一下下方的「取消」。"
+          }
+        }
+      }
+    },
     "次日 %@ 出发" : {
       "comment" : "统计页的时刻：过了零点才上车，但算前一天的行程。占位符是时刻，如 00:12\n用在：统计（StatisticsViewController.swift）",
       "localizations" : {
@@ -3078,6 +3095,23 @@
         }
       }
     },
+    "累计清零" : {
+      "comment" : "广州地铁每月第一次进站前，闸机把上月的累计优惠清零，标在记录上\n用在：卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discount Reset"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "累計歸零"
+          }
+        }
+      }
+    },
     "累计满 ¥%lld，打 %@ 折" : {
       "comment" : "旁白读的折扣档位：起始金额、折扣。折扣在中文里是折数，如 8；其他语言里是减去的百分比，已带百分号，如 20%\n用在：本月累计（Style.swift）",
       "localizations" : {
@@ -3199,6 +3233,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "統計"
+          }
+        }
+      }
+    },
+    "继续" : {
+      "comment" : "继续读另一台设备里的日本卡，会重新打开读卡窗口\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續"
           }
         }
       }
@@ -3335,6 +3386,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "晶片編號"
+          }
+        }
+      }
+    },
+    "若要继续读取，请先确保另一台设备上的目标卡片仍被选中，并在轻点“继续”后重新将两台设备贴在一起。" : {
+      "comment" : "取消读卡窗口后的询问，正文。「继续」是下面的按钮\n用在：首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make sure the card you want is still selected on the other device. Tap Continue, then hold the two devices together again."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若要繼續讀取，請先確認另一部裝置上的目標卡片仍為選取狀態，並在點一下「繼續」後再次將兩部裝置貼在一起。"
           }
         }
       }
@@ -4107,57 +4175,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "香港"
-          }
-        }
-      }
-    },
-    "检测到目标设备为另一台 Apple 设备\n\n若要读取另一台设备上的日本交通卡，请先轻点下方“取消”。" : {
-      "comment" : "系统太旧、感应到另一台 iPhone 或 Apple Watch 时的提示。「取消」是系统读卡面板上的按钮\n用在：系统读卡面板（CardScanner.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Another Apple device detected\n\nTo read a Japanese transit card on another device, tap Cancel below first."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "偵測到目標裝置為另一部 Apple 裝置\n\n若要讀取另一部裝置上的日本交通卡，請先點一下下方的「取消」。"
-          }
-        }
-      }
-    },
-    "若要继续读取，请先确保另一台设备上的目标卡片仍被选中，并在轻点“继续”后重新将两台设备贴在一起。" : {
-      "comment" : "取消读卡窗口后的询问，正文。「继续」是下面的按钮\n用在：首页（CardsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Make sure the card you want is still selected on the other device. Tap Continue, then hold the two devices together again."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "若要繼續讀取，請先確認另一部裝置上的目標卡片仍為選取狀態，並在點一下「繼續」後再次將兩部裝置貼在一起。"
-          }
-        }
-      }
-    },
-    "继续" : {
-      "comment" : "继续读另一台设备里的日本卡，会重新打开读卡窗口\n用在：首页（CardsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "繼續"
           }
         }
       }

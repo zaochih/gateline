@@ -167,7 +167,7 @@ extension Wallet {
             }
             let next = events[index]
             let gap = next.date.timeIntervalSince(event.date)
-            let isSameCity = event.stop.city == nil || next.stop.city == nil || event.stop.city == next.stop.city
+            let isSameCity = event.stop.city == nil || next.stop.city == nil || event.stop.isConnected(to: next.stop)
             if next.direction == .exit, isSameCity, (0..<5 * 3600).contains(gap), next.follows(event, others: others) {
                 rides.append([event, next])
                 index += 1
@@ -185,7 +185,7 @@ extension Wallet {
 
 extension Event {
     fileprivate var isRide: Bool {
-        guard !isTopUp, !isMidRideCheck else { return false }
+        guard !isTopUp, !isMidRideCheck, direction != .monthlyReset else { return false }
         let isRail = TransitFamily.rail.contains(stop.kind)
         // 没有进出方向的零元轨道记录是闸机处理，不是乘车；BOM 的是补票
         if isRail, direction == nil, origin == nil { return amount > 0 && stop.kind != "BOM" }
