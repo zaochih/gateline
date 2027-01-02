@@ -448,91 +448,6 @@
         }
       }
     },
-    "M月" : {
-      "comment" : "日期格式，不是普通文字：柱状图横轴，M 是月。按该语言的写法改，要短，字母不能译，如英语的 MMM 显示成「May」\n用在：统计（Style.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MMM"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "M月"
-          }
-        }
-      }
-    },
-    "M月d日" : {
-      "comment" : "日期格式，不是普通文字：M 是月，d 是日。按该语言的写法改，字母不能译\n用在：卡片页、新卡、行程列表、首页、统计（Style.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MMM d"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "M月d日"
-          }
-        }
-      }
-    },
-    "M月d日 EEE" : {
-      "comment" : "日期格式，不是普通文字：M 是月，d 是日，EEE 是星期。按该语言的写法改，字母不能译\n用在：记录详情（Style.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "EEE, MMM d"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "M月d日 EEE"
-          }
-        }
-      }
-    },
-    "QQ 群" : {
-      "comment" : "用在：设置（SettingsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "QQ Group"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "QQ 群"
-          }
-        }
-      }
-    },
-    "TU-Reader 行旅录" : {
-      "comment" : "用在：致谢（SettingsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TU-Reader 行旅录"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TU-Reader 行旅录"
-          }
-        }
-      }
-    },
     "iCloud 储存空间不足" : {
       "comment" : "用在：设置（SettingsViewController.swift）",
       "localizations" : {
@@ -614,6 +529,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone 頂部"
+          }
+        }
+      }
+    },
+    "M月" : {
+      "comment" : "日期格式，不是普通文字：柱状图横轴，M 是月。按该语言的写法改，要短，字母不能译，如英语的 MMM 显示成「May」\n用在：统计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MMM"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M月"
+          }
+        }
+      }
+    },
+    "M月d日" : {
+      "comment" : "日期格式，不是普通文字：M 是月，d 是日。按该语言的写法改，字母不能译\n用在：卡片页、新卡、行程列表、首页、统计（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MMM d"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M月d日"
+          }
+        }
+      }
+    },
+    "M月d日 EEE" : {
+      "comment" : "日期格式，不是普通文字：M 是月，d 是日，EEE 是星期。按该语言的写法改，字母不能译\n用在：记录详情（Style.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EEE, MMM d"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M月d日 EEE"
+          }
+        }
+      }
+    },
+    "QQ 群" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QQ Group"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QQ 群"
+          }
+        }
+      }
+    },
+    "TU-Reader 行旅录" : {
+      "comment" : "用在：致谢（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TU-Reader 行旅录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TU-Reader 行旅录"
           }
         }
       }
@@ -835,6 +835,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "乘車"
+          }
+        }
+      }
+    },
+    "交易序号" : {
+      "comment" : "用在：记录详情（EventViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sequence"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交易序號"
           }
         }
       }
@@ -1141,6 +1158,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其他"
+          }
+        }
+      }
+    },
+    "最常走" : {
+      "comment" : "小标题，下面是去得最多的两站之间\n用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top Route"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最常走"
+          }
+        }
+      }
+    },
+    "最忙的一天" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busiest Day"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最忙的一天"
+          }
+        }
+      }
+    },
+    "最早的一趟" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earliest Start"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最早的一趟"
+          }
+        }
+      }
+    },
+    "最晚的一趟" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest Finish"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最晚的一趟"
+          }
+        }
+      }
+    },
+    "最长的一趟" : {
+      "comment" : "用在：统计（StatisticsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longest Trip"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長的一趟"
           }
         }
       }
@@ -2296,91 +2398,6 @@
         }
       }
     },
-    "最常走" : {
-      "comment" : "小标题，下面是去得最多的两站之间\n用在：统计（StatisticsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Top Route"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最常走"
-          }
-        }
-      }
-    },
-    "最忙的一天" : {
-      "comment" : "用在：统计（StatisticsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Busiest Day"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最忙的一天"
-          }
-        }
-      }
-    },
-    "最早的一趟" : {
-      "comment" : "用在：统计（StatisticsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Earliest Start"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最早的一趟"
-          }
-        }
-      }
-    },
-    "最晚的一趟" : {
-      "comment" : "用在：统计（StatisticsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Latest Finish"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最晚的一趟"
-          }
-        }
-      }
-    },
-    "最长的一趟" : {
-      "comment" : "用在：统计（StatisticsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Longest Trip"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最長的一趟"
-          }
-        }
-      }
-    },
     "有" : {
       "comment" : "「电子现金」的值：卡里有这项功能，但读不出余额\n用在：卡片信息（CardInfoViewController.swift）",
       "localizations" : {
@@ -2568,23 +2585,6 @@
         }
       }
     },
-    "未能打开 QQ" : {
-      "comment" : "用在：设置（SettingsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn’t Open QQ"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法打開 QQ"
-          }
-        }
-      }
-    },
     "未能打开 iCloud 同步" : {
       "comment" : "用在：设置（SettingsViewController.swift）",
       "localizations" : {
@@ -2598,6 +2598,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法開啟 iCloud 同步"
+          }
+        }
+      }
+    },
+    "未能打开 QQ" : {
+      "comment" : "用在：设置（SettingsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Open QQ"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法打開 QQ"
           }
         }
       }
@@ -2840,6 +2857,23 @@
         }
       }
     },
+    "正在读取，请勿移动" : {
+      "comment" : "用在：系统读卡面板（CardScanner.swift）；首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold still…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在讀取，請勿移動"
+          }
+        }
+      }
+    },
     "正在读取全部文件，请勿移动" : {
       "comment" : "用在：系统读卡面板（CardScanner.swift）",
       "localizations" : {
@@ -2870,23 +2904,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在讀取檔案"
-          }
-        }
-      }
-    },
-    "正在读取，请勿移动" : {
-      "comment" : "用在：系统读卡面板（CardScanner.swift）；首页（CardsViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hold still…"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在讀取，請勿移動"
           }
         }
       }
@@ -3180,6 +3197,23 @@
         }
       }
     },
+    "红色" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紅色"
+          }
+        }
+      }
+    },
     "紫色" : {
       "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
       "localizations" : {
@@ -3250,40 +3284,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "累計滿 ¥%lld，按原價"
-          }
-        }
-      }
-    },
-    "繁体中文" : {
-      "comment" : "站名语言的选项，写在「繁體中文」旁边\n用在：站名语言（NameLanguage.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Traditional Chinese"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "繁體中文"
-          }
-        }
-      }
-    },
-    "红色" : {
-      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Red"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "紅色"
           }
         }
       }
@@ -3437,6 +3437,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "編輯備註"
+          }
+        }
+      }
+    },
+    "繁体中文" : {
+      "comment" : "站名语言的选项，写在「繁體中文」旁边\n用在：站名语言（NameLanguage.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traditional Chinese"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繁體中文"
           }
         }
       }

@@ -51,6 +51,7 @@ final class EventViewController: RowsViewController {
             rows.append(.stacked(String(localized: "运营公司"), company.text, names: [company]))
         }
         if let channel = event.channel { rows.append(.stacked(String(localized: "扣款渠道"), channel.name.term)) }
+        if let sequence = event.sequence { rows.append(.stacked(String(localized: "交易序号"), "\(sequence)")) }
         // 同名的卡靠尾号分清
         if let owner { rows.append(.stacked(String(localized: "卡片"), [card?.name ?? owner.name.term, owner.number.map { "•••• " + $0.suffix(4) }].compactMap(\.self).joined(separator: "  "))) }
         var noteRow = note.map { Row.stacked(String(localized: "备注"), $0) } ?? Row(title: String(localized: "添加备注"))

@@ -706,9 +706,15 @@ private struct SequenceChain {
 }
 
 extension Event {
-    /// 18 交易记录里的消费序号
-    fileprivate var sequence: Int? {
-        raw.first { $0.sfi == 0x18 }.flatMap { Bytes(hex: $0.hex)?.slice(0..<2)?.bigEndian }
+    /// 交易序号：18 交易记录前两字节，或日本交通系 IC 第 12–14 字节
+    public var sequence: Int? {
+        if let hex = raw.first(where: { $0.sfi == 0x18 })?.hex {
+            return Bytes(hex: hex)?.slice(0..<2)?.bigEndian
+        }
+        if let hex = raw.first(where: { $0.sfi == 0 })?.hex, let bytes = Bytes(hex: hex), bytes.count == 16 {
+            return Bytes(bytes[12..<15]).bigEndian
+        }
+        return nil
     }
 
     /// 进站到出站，余额只少了车费。两头都有交易序号的不必看，由 `follows` 判断是否相连。
