@@ -1410,10 +1410,10 @@ private struct MasterFileCard: CardChannel {
         let paid = fare(amount: 630, kind: "09", terminal: "413180142827", time: time)
         let info = "01656900FFFFFFFF" + "0102" + "03104920012345678901" + "2024010120341231" + "0000"
         let url = try database("""
-            CREATE TABLE card_table (cdRawNo, cdLastUpdate, cdTitle, isTU, isCU, cdBalance, cdTURawInfo, cdCURawInfo, isYCT);
+            CREATE TABLE card_table (cdRawNo, cdLastUpdate, cdTitle, isTU, isCU, cdBalance, cdTURawInfo, cdCURawInfo, isYCT, cdColor);
             CREATE TABLE tran_table (cdRawNo, txDate, txID, txCUResult, txTUResult, txSFI, txCU, txTU18, txComment, txYCT);
-            INSERT INTO card_table VALUES ('a', 1770252279325, 'Yiju Changtong Card', 1, 0, 990, '\(info)', '', 0),
-                ('b', 1, '深圳通', 0, 0, 100, '', '', 0);
+            INSERT INTO card_table VALUES ('a', 1770252279325, 'Yiju Changtong Card', 1, 0, 990, '\(info)', '', 0, -3407872),
+                ('b', 1, '深圳通', 0, 0, 100, '', '', 0, 0);
             INSERT INTO tran_table VALUES ('a', 1, 1, '\(paid)', '\(ride)', 24, 0, 1, '备注', 0);
             """)
         defer { try? FileManager.default.removeItem(at: url) }
@@ -1422,6 +1422,7 @@ private struct MasterFileCard: CardChannel {
         #expect(export.transactionCount == 1)
         let card = try #require(export.cards.first)
         #expect(card.name == nil)
+        #expect(card.color == "CC0000")
         #expect(card.notes[ride.uppercased()] == "备注")
         let wallet = CardDecoder().wallets(card.snapshot)[0]
         #expect(wallet.balance == 990)

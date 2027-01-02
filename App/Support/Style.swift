@@ -10,6 +10,28 @@ extension UIColor {
         self.init(red: CGFloat(rgb >> 16 & 0xFF) / 255, green: CGFloat(rgb >> 8 & 0xFF) / 255, blue: CGFloat(rgb & 0xFF) / 255, alpha: 1)
     }
 
+    convenience init?(hex: String) {
+        guard hex.count == 6, let rgb = UInt32(hex, radix: 16) else { return nil }
+        self.init(rgb: rgb)
+    }
+
+    /// 转为 6 位大写十六进制 RGB
+    var hexString: String {
+        var (red, green, blue): (CGFloat, CGFloat, CGFloat) = (0, 0, 0)
+        resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)).getRed(&red, green: &green, blue: &blue, alpha: nil)
+        let clamp = { (value: CGFloat) in Int((min(max(value, 0), 1) * 255).rounded()) }
+        return String(format: "%02X%02X%02X", clamp(red), clamp(green), clamp(blue))
+    }
+
+    /// 按比例混入另一种颜色，得到不透明底色
+    func blended(with other: UIColor, fraction: CGFloat) -> UIColor {
+        var (r1, g1, b1, a1): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 1)
+        var (r2, g2, b2, a2): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 1)
+        getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
+        other.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+        return UIColor(red: r1 + (r2 - r1) * fraction, green: g1 + (g2 - g1) * fraction, blue: b1 + (b2 - b1) * fraction, alpha: 1)
+    }
+
     /// 线路的标志色。深色模式下太暗的掺些白，才看得清
     static func line(_ rgb: UInt32) -> UIColor {
         let color = UIColor(rgb: rgb)

@@ -4,6 +4,7 @@ import UIKit
 /// 列表里的一张卡，由卡内原文算出，也用来排序。
 struct CardSummary: Hashable {
     var name: String
+    var color: String?
     var number: String?
     var balance: Int?
     var currency: String
@@ -17,6 +18,7 @@ struct CardSummary: Hashable {
     init?(_ card: SavedCard, _ wallets: [Wallet]) {
         guard let wallet = wallets.first else { return nil }
         name = card.name ?? wallet.name.term
+        color = card.color
         number = wallet.number
         balance = wallet.balance
         currency = wallet.currency
@@ -82,6 +84,7 @@ enum CardOrder: String, CaseIterable {
 
 /// 上行卡名与余额，下行卡号末四位、记录数与读取时间。末四位等宽，所以各行的记录数对齐。
 final class CardCell: UICollectionViewListCell {
+    private var cardColor: String?
     private let name = UILabel()
     private let balance = UILabel()
     private let number = UILabel()
@@ -144,9 +147,20 @@ final class CardCell: UICollectionViewListCell {
             // 不在分组列表里，系统给的底色在深色下是纯黑，与页面分不开
             if !state.isHighlighted { background.backgroundColor = .secondarySystemGroupedBackground }
         }
+        if let hex = cardColor, let color = UIColor(hex: hex), !state.isHighlighted, !state.isSelected || state.isEditing {
+            background.backgroundColor = UIColor { traits in
+                let isDark = traits.userInterfaceStyle == .dark
+                let base = (isDark ? UIColor.secondarySystemGroupedBackground : UIColor.systemBackground).resolvedColor(with: traits)
+                return base.blended(with: color.resolvedColor(with: traits), fraction: isDark ? 0.22 : 0.12)
+            }
+        }
         if state.isSelected, !state.isHighlighted {
             // 选卡时有勾就够了
-            background.backgroundColor = state.isEditing ? .secondarySystemGroupedBackground : .systemGray5
+            if state.isEditing {
+                if cardColor == nil { background.backgroundColor = .secondarySystemGroupedBackground }
+            } else {
+                background.backgroundColor = .systemGray5
+            }
         }
         // 选卡时与左边的圆圈隔开
         leading.constant = state.isEditing ? (cornerRadius > 0 ? 12 - Self.tileMargin : 12) : 0
@@ -154,6 +168,10 @@ final class CardCell: UICollectionViewListCell {
     }
 
     func show(_ card: CardSummary, isMixed: Bool) {
+        if cardColor != card.color {
+            cardColor = card.color
+            setNeedsUpdateConfiguration()
+        }
         name.text = card.name
         balance.textColor = card.balance == 0 ? .secondaryLabel : .label
         balance.text = Format.money(card.balance, currency: card.currency, isMixed: isMixed)

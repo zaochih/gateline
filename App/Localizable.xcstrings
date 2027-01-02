@@ -822,6 +822,23 @@
         }
       }
     },
+    "主题色" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）；卡片页（CardViewController.swift）；首页（CardsViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主題色"
+          }
+        }
+      }
+    },
     "之最" : {
       "comment" : "统计页的一组：最早、最晚、最长的一趟等\n用在：统计（StatisticsViewController.swift）",
       "localizations" : {
@@ -2075,6 +2092,23 @@
         }
       }
     },
+    "恢复默认" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to Default"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢復預設"
+          }
+        }
+      }
+    },
     "扣款渠道" : {
       "comment" : "从卡里哪个钱包扣款，如「交通联合」\n用在：记录详情（EventViewController.swift）",
       "localizations" : {
@@ -2551,6 +2585,23 @@
         }
       }
     },
+    "橙色" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orange"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "橙色"
+          }
+        }
+      }
+    },
     "次日 %@ 出发" : {
       "comment" : "统计页的时刻：过了零点才上车，但算前一天的行程。占位符是时刻，如 00:12\n用在：统计（StatisticsViewController.swift）",
       "localizations" : {
@@ -2739,7 +2790,7 @@
       }
     },
     "没能保存" : {
-      "comment" : "用在：卡片信息（CardInfoViewController.swift）；首页（CardsViewController.swift、Style.swift）；备注（NoteViewController.swift）；新卡（ScannedCardViewController.swift）",
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）；卡片信息（CardInfoViewController.swift）；首页（CardsViewController.swift、Style.swift）；备注（NoteViewController.swift）；新卡（ScannedCardViewController.swift）",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2887,6 +2938,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "加入備註"
+          }
+        }
+      }
+    },
+    "灰色" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gray"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "灰色"
           }
         }
       }
@@ -3095,6 +3163,57 @@
         }
       }
     },
+    "粉色" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pink"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粉色"
+          }
+        }
+      }
+    },
+    "红色" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紅色"
+          }
+        }
+      }
+    },
+    "紫色" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purple"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紫色"
+          }
+        }
+      }
+    },
     "累计清零" : {
       "comment" : "广州地铁每月第一次进站前，闸机把上月的累计优惠清零，标在记录上\n用在：卡片页、新卡、行程列表、记录详情、原始数据（Style.swift）",
       "localizations" : {
@@ -3271,6 +3390,23 @@
         }
       }
     },
+    "绿色" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Green"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "綠色"
+          }
+        }
+      }
+    },
     "编辑备注" : {
       "comment" : "用在：卡片页（CardViewController.swift）",
       "localizations" : {
@@ -3318,6 +3454,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "置頂"
+          }
+        }
+      }
+    },
+    "自定义颜色…" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom Color…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂顏色…"
           }
         }
       }
@@ -3420,6 +3573,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "英文"
+          }
+        }
+      }
+    },
+    "蓝色" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blue"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "藍色"
           }
         }
       }
@@ -4162,6 +4332,40 @@
         }
       }
     },
+    "青色" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teal"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "青色"
+          }
+        }
+      }
+    },
+    "靛蓝色" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indigo"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "靛藍色"
+          }
+        }
+      }
+    },
     "香港" : {
       "comment" : "按城市分组时八达通的地方\n用在：首页（CardCell.swift）",
       "localizations" : {
@@ -4175,6 +4379,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "香港"
+          }
+        }
+      }
+    },
+    "黄色" : {
+      "comment" : "用在：首页、卡片页（CardColorViewController.swift）",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yellow"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黃色"
           }
         }
       }

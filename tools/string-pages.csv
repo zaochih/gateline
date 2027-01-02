@@ -2,6 +2,8 @@ Source,Symbol,Page
 AppDelegate.swift,,标签栏
 AppDelegate.swift,AppDelegate,Mac 与 iPad 的菜单栏
 CardCell.swift,,首页
+CardColorViewController.swift,,首页
+CardColorViewController.swift,,卡片页
 CardExporter.swift,,首页
 CardExporter.swift,,设置
 CardFile.swift,,首页

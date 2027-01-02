@@ -314,6 +314,7 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
         let card = card
         navigationItem.largeTitleDisplayMode = card == nil ? .always : .never
         wash.isHidden = card == nil
+        wash.customColor = card?.color.flatMap(UIColor.init(hex:))
         updateBar()
         navigationItem.titleView = nil
         // 没有内容时不让标题单独滚动
@@ -462,6 +463,11 @@ class CardViewController: UIViewController, UICollectionViewDelegate, UISearchRe
     private func menuItems() -> [UIMenuElement] {
         guard let id else { return [] }
         var info: [UIMenuElement] = []
+        info.append(UIAction(title: String(localized: "主题色"), image: UIImage(systemName: "paintpalette")) { [unowned self] _ in
+            present(CardColorViewController.sheet(for: id, in: store) { popover in
+                popover.barButtonItem = navigationItem.rightBarButtonItem
+            }, animated: true)
+        })
         // 调试用，直接给存着的 JSON
         info.append(UIAction(title: String(localized: "导出原始数据"), image: UIImage(systemName: "square.and.arrow.up")) { [unowned self] _ in
             let sheet = UIActivityViewController(activityItems: [store.file(id)], applicationActivities: nil)
