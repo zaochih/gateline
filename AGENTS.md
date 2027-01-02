@@ -1,15 +1,15 @@
 # AGENTS.md
 
-写给参与「过闸」开发的人和编程助手：怎么跑起来、没有 NFC 时怎么调试、数据怎么维护、改东西要守哪些规矩。功能介绍见 [README.md](README.md)。
+面向「过闸」开发参与者与编程助手的开发指南，涵盖项目构建、无 NFC 调试、数据维护与开发规范。功能说明见 [README.md](README.md)。
 
 ## 目录
 
-- `App/`：iPhone、iPad 与 Mac 的界面，UIKit
-- `Packages/TransitKit/`：读卡、解析、统计，不依赖界面，在 Mac 上就能测
-- `Data/`：站点、线路、卡名等源数据，编译成内置的 SQLite
-- `tools/`：数据编译、语言文件同步、Android 读卡工具
+- `App/`：iPhone、iPad 与 Mac 界面（UIKit）
+- `Packages/TransitKit/`：读卡、解析与统计模块，不依赖界面，可在 Mac 上直接运行测试
+- `Data/`：站点、线路、卡名等源数据，编译为内置 SQLite 数据库
+- `tools/`：数据编译、语言文件同步与 Android 读卡工具
 
-`Gateline.xcodeproj`、`App/Info.plist`、`App/Gateline.entitlements` 都由 `project.yml` 生成，不进 Git，不要手改了指望留下。增删源文件或改了 `project.yml` 后重跑 `xcodegen`。
+`Gateline.xcodeproj`、`App/Info.plist` 与 `App/Gateline.entitlements` 均由 `project.yml` 生成，不纳入 Git 跟踪，请勿直接手动修改（重新生成时将被覆盖）。增删源文件或修改 `project.yml` 后，请重新运行 `xcodegen`。
 
 ## 构建与测试
 
@@ -29,7 +29,7 @@ swift test --package-path Packages/TransitKit
 xcodebuild -project Gateline.xcodeproj -scheme Gateline -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
 ```
 
-装进已启动的模拟器，带示例卡打开：
+安装至已启动的模拟器，并载入示例卡片启动：
 
 ```bash
 xcrun simctl install booted build/DerivedData/Build/Products/Debug-iphonesimulator/Gateline.app
@@ -51,19 +51,19 @@ xcodebuild -project Gateline.xcodeproj -scheme Gateline -configuration Debug -de
 open -n build/DerivedData/Build/Products/Debug-maccatalyst/Gateline.app --args -DemoCards
 ```
 
-iPad 与 Mac 没有 NFC，要外接读卡器（`CardReaderWatcher`）：接上后底部提示放卡，放上去就读；没接时不显示。带 `-DemoReader` 可以看接上后的样子。
+iPad 与 Mac 无内置 NFC，需外接读卡器（`CardReaderWatcher`）：连接后底部提示放置卡片，放卡即读；未连接时不显示提示。添加 `-DemoReader` 参数可预览已连接状态。
 
-Debug 版叫「过闸 β」，标识是 `com.zaochih.gateline.dev`，与 TestFlight、App Store 的「过闸」（`com.zaochih.gateline`）是两个 App：可以同时装着，卡片各存各的，试东西、截图都不会动到真实的卡。要把真实的卡拿过来，用导出与导入。
+Debug 版名称为「过闸 β」，Bundle ID 为 `com.zaochih.gateline.dev`，与 TestFlight 及 App Store 版「过闸」（`com.zaochih.gateline`）相互独立：两者可共存且数据分开存储，调试或截图均不会影响真实卡片。如需迁移真实卡片，请使用导出与导入功能。
 
-`TransitKit` 的测试不依赖 iOS，在 Mac 上直接跑。
+`TransitKit` 的测试不依赖 iOS，可在 Mac 上直接运行。
 
-提交前：改了解析、统计或数据，跑一遍测试；改了界面，至少编译一次，并在模拟器里看过。
+提交前：修改解析、统计或数据后，请运行完整测试；修改界面后，请至少编译一次并在模拟器中实际查看效果。
 
-## 装到 iPhone
+## 真机安装（iPhone）
 
-维护者直接用仓库里的工程就行。别人要把开发者团队和应用标识换成自己的：在 `build/install` 里的副本上改，不动仓库里的文件。
+仓库维护者可直接使用原工程配置；其他开发者需将开发团队与 Bundle ID 替换为个人配置，并在 `build/install` 副本上修改，避免改动仓库文件。
 
-免费账号能装，但**不能读卡**：Apple 不向免费账号开放「NFC Tag Reading」（见[各类账号支持的功能](https://developer.apple.com/help/account/reference/supported-capabilities-ios)）。装上后用示例数据看界面，7 天后打不开，重装一遍即可，已存的卡还在。只改界面的话，用模拟器更省事。
+免费账号可安装运行，但**无法读卡**：Apple 不向免费账号开放「NFC Tag Reading」权限（见[各类账号支持的功能](https://developer.apple.com/help/account/reference/supported-capabilities-ios)）。安装后可使用示例数据查看界面；7 天后签名过期，重新安装即可继续使用，已存卡片数据仍会保留。若仅调试界面，使用模拟器更为便捷。
 
 1. 在 Xcode 的 Settings → Accounts 里登录苹果账号。编程助手不要代输密码。
 2. 用数据线连上 iPhone，解锁并点「信任」，在「设置 → 隐私与安全性 → 开发者模式」里打开并重启。没有这一项时，先连着 Xcode 等一会儿。
@@ -131,25 +131,25 @@ Debug 版叫「过闸 β」，标识是 `com.zaochih.gateline.dev`，与 TestFli
 
 | 参数 | 作用 |
 | --- | --- |
-| `-DemoCards` | 载入虚构的卡。存在临时目录，每次启动重新生成，不影响已存的卡 |
-| `-DemoMany` | 再多加十几张，看卡多时的列表 |
-| `-DemoHint` | 只显示贴卡提示 |
-| `-DemoReader` | iPad 与 Mac：假装接了读卡器 |
-| `-DemoRead` | 假装读到一张新卡 |
-| `-DemoReread` | 假装读到存过的卡 |
-| `-DemoNew` | 假装存过的卡多了三条新记录 |
-| `-OldNFC` | 真机：当作 iOS 26.4 以前的系统，读卡时不能中途改换找哪种卡 |
-| `-nameLanguage english` | 站名用英文，另有 `original`、`app`、`simplified`、`traditional` |
+| `-DemoCards` | 载入虚构卡片。存于临时目录，每次启动重新生成，不影响已存卡片 |
+| `-DemoMany` | 额外增加十余张卡片，用于测试多卡列表效果 |
+| `-DemoHint` | 仅显示贴卡提示 |
+| `-DemoReader` | iPad 与 Mac：模拟已连接外接读卡器 |
+| `-DemoRead` | 模拟读取一张新卡 |
+| `-DemoReread` | 模拟读取已保存的卡片 |
+| `-DemoNew` | 模拟已保存的卡片新增三条记录 |
+| `-OldNFC` | 真机：按 iOS 26.4 以前的系统行为处理，读卡过程中不可中途切换卡种 |
+| `-nameLanguage english` | 站名使用英文，另支持 `original`、`app`、`simplified`、`traditional` |
 
-除 `-nameLanguage` 与 `-OldNFC` 外，其余都要与 `-DemoCards` 同用。**尤其是 `-DemoRead`：它会先删掉列表里的第一张卡，单独用删的就是真实的卡。**
+除 `-nameLanguage` 与 `-OldNFC` 外，其余参数均须与 `-DemoCards` 同用。**请特别注意 `-DemoRead`：该参数会先删除列表中的第一张卡，若单独使用将删除真实卡片数据。**
 
-### 自己造一张
+### 自定义示例卡片
 
-App 只存卡内原文，不存解析结果，所以造数据就是写十六进制原文。两种办法：
+应用仅存储卡内原文，不保存解析结果，因此构造示例数据即编写十六进制原文，共有两种方式：
 
-**改 `App/Support/DemoCards.swift`。** 适合长期留着的例子。`journey(…)` 造交通联合的行程记录，`fare(…)` 造交易记录，写好后加进 `store()` 里的列表。
+**修改 `App/Support/DemoCards.swift`。** 适合需要长期保留的示例。`journey(…)` 用于构造交通联合行程记录，`fare(…)` 用于构造交易记录，完成后加入 `store()` 列表即可。
 
-**写一个 `.gateline` 文件导入。** 适合临时试，不用重新编译。它就是 JSON：
+**编写 `.gateline` 文件导入。** 适合临时测试，无需重新编译。文件格式为 JSON：
 
 ```json
 [
@@ -189,11 +189,11 @@ xcrun simctl openurl booted "file:///绝对路径/sample.gateline"
 - 同一个卡号会并进已有的卡，要当新卡就换卡号。
 - 行程记录共 48 字节：类型 1（`03` 进站、`04` 出站、`06` 单次刷卡、`08` 取消进站）、终端号 8、行业 1（`01` 轨道、`02` 公交）、线路与站点 7、金额 4、余额 4、时间 7（BCD）、城市 2、机构 8，其余补零。各地写法有出入，完整布局见 `RecordFields.swift`，线路与站点的代码在 `Data/stations/`。
 
-最省事的是从现成的改：在示例卡的卡片页选「导出原始数据」，得到的 `.json` 也能导入。
+最快捷的方式是基于现有数据修改：在示例卡的卡片页选择「导出原始数据」，得到的 `.json` 文件同样可用于导入。
 
-### 真实的卡
+### 真实卡片数据
 
-真实的卡号和行程是隐私。`Backups/`、`TestFlight/` 已忽略，不要把真卡导出的文件、含真实卡号的截图或日志放进提交、issue 或测试里。要用真卡的记录做测试，只留有关的那一两条，并把卡号换成编的。
+真实卡号与行程属于个人隐私。`Backups/` 与 `TestFlight/` 已加入忽略列表，请勿将真卡导出文件、含真实卡号的截图或日志放入提交、Issue 或测试用例中。若需使用真卡记录编写测试，请仅保留相关的少量记录，并将卡号替换为虚构编号。
 
 ## 界面
 
@@ -299,9 +299,9 @@ TermsCards.xcstrings,学生卡,卡片信息
 
 补站方法：在 App 里点开认不出的记录，进「原始数据」，点右上角「拷贝」，拿到整条记录的原始信息，再附上实际的城市、线路、站点和进出站。报 issue 也贴这一整段，不要只贴其中一行。
 
-拷贝出来的有：App 与数据版本、卡名、现在显示成什么、金额与余额、扣款渠道、时间、终端、站点数据行，以及这笔在卡内各个文件里的原文和逐字段拆解。不含卡号，但有乘车时间与地点，公开贴出前自己看一眼。
+拷贝信息包含：App 与数据版本、卡名、当前显示结果、金额与余额、扣款渠道、时间、终端号、站点数据行，以及该笔记录在卡内各文件中的原文与逐字段拆解。虽不含卡号，但仍包含乘车时间与地点，公开提交前请注意检查脱敏。
 
-看着整条记录判断，不要只照抄一个字段：
+请结合整条记录综合判断，切勿仅凭单一字段下结论：
 
 1. **先找站点代码。** 依次看行程记录（`SFI 1E`）的「线路与站点」、`SFI 1A` 的「进站站点」「出站站点」，以及 `19`、`07` 等各地自定的文件。同一条线多取几站的记录对照，找出哪几位随站点变、哪几位是闸机号。
 2. **再看金额、时间与机构**，核对是不是说的那趟车，区分地铁与公交、本地与异地。
@@ -348,28 +348,28 @@ python3 tools/sync_upstream.py
 
 ## iCloud 同步
 
-容器是 `iCloud.com.zaochih.gateline`，写在 `project.yml` 的 `CLOUD_CONTAINER`。留空的版本不碰 CloudKit，设置里也没有这个开关；模拟器版与本机编译的 Mac 版没有权限，一碰就闪退，所以留空。要试同步，用签了名的真机版，Mac 上这样编译（第一次会把这台 Mac 登记到开发者账号，占一个名额）：
+容器为 `iCloud.com.zaochih.gateline`，配置于 `project.yml` 的 `CLOUD_CONTAINER`。留空的版本不访问 CloudKit，设置中亦不显示该开关；模拟器版与本机编译的 Mac 版无对应权限，访问即会崩溃，因此默认留空。如需测试同步功能，请使用已签名的真机版；Mac 版编译命令如下（首次编译会将当前 Mac 登记至开发者账号并占用一个设备名额）：
 
 ```bash
 xcodebuild -project Gateline.xcodeproj -scheme Gateline -configuration Debug -destination 'platform=macOS,variant=Mac Catalyst' -derivedDataPath build/mac-signed -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
 ```
 
-- 收发在 `CloudSync`，用系统的 `CKSyncEngine`，存在用户自己的私有库里。每张卡一条记录，内容在加密字段里，记录名是卡片标识的哈希，不写卡号。默认关闭，示例卡不同步。
-- 两个 App 用同一个容器，但从 Xcode 装的连开发环境，TestFlight 与 App Store 的连正式环境，数据互不相通：「过闸 β」里的卡不会同步到正式版，反过来也一样。
-- 合并规则在 `SavedCard.merging`：记录取并集，卡名、置顶与每条备注各取后改的。必须与先后次序无关，再并一次也不变，否则两台设备会来回改个没完。改了就跑 `CloudSyncTests`，里面有几台假设备乱序同步。
-- 宁可多留一张卡，不能少一张：一边删一边改的留着，退出或换了 iCloud 账号只关掉同步，不动本机的卡。
-- 记录的写法变了、旧版读不了时，`CloudSync.version` 加一。
+- 收发逻辑位于 `CloudSync`，基于系统 `CKSyncEngine`，数据存储于用户个人私有库中。每张卡对应一条记录，内容位于加密字段内，记录名为卡片标识的哈希值（不写入卡号）。同步默认关闭，示例卡不参与同步。
+- 两个 App 共用同一容器，但从 Xcode 安装的版本连接开发环境，TestFlight 与 App Store 版本连接生产环境，两者数据互不相通：「过闸 β」中的卡片不会同步至正式版，反之亦然。
+- 合并规则位于 `SavedCard.merging`：记录取并集，卡名、主题色、置顶与每条备注各自取后修改的一方。合并逻辑必须满足交换律与幂等性，否则两台设备将持续互相覆盖。修改后请运行 `CloudSyncTests` 验证乱序同步。
+- 冲突处理原则为「宁可保留，不可丢失」：一端删除而另一端修改的记录予以保留；退出或切换 iCloud 账号时仅关闭同步，不删除本地卡片。
+- 当记录格式变更导致旧版无法读取时，需递增 `CloudSync.version`。
 
-发布前还要做：
+发布前仍需完成：
 
-1. 用两台登录同一账号的设备试过。
-2. 到 CloudKit 后台把结构部署到正式环境，否则 TestFlight 与 App Store 的版本同步不了。部署后字段不能删、不能改类型，所以先试通再部署。
-3. 发布网站上改好的隐私政策。
+1. 使用两台登录同一账号的设备完成实测。
+2. 在 CloudKit 控制台将数据库结构部署至生产环境（部署后字段不可删除或更改类型，务必验证无误后再部署），否则 TestFlight 与 App Store 版本无法同步。
+3. 同步更新网站上的隐私政策。
 
 ## 代码
 
-- 只存卡内原文，解析结果随时可以重算。改存储格式要能读旧文件，并先备份手机里的卡片再装。
-- 卡名、置顶、备注要通过 `SavedCard` 的 `rename`、`pin`、`setNote` 改，才会记下修改时间，合并时要用。
+- 仅存储卡内原文，解析结果随时可重新计算。修改存储格式时须兼容旧版文件，并在真机安装前预先备份手机内的卡片。
+- 卡名、主题色、置顶与备注须通过 `SavedCard` 的 `rename`、`setColor`、`pin`、`setNote` 方法修改，以确保记录修改时间供同步合并使用。
 - 改了解析规则，在 `Packages/TransitKit/Tests` 里加上对应的测试。
 - 用户写的备注是用户的内容，不要改，也不要拿来当解析的开关。
 - 注释写原因和依据，不复述代码。
