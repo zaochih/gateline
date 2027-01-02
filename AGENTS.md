@@ -208,7 +208,8 @@ xcrun simctl openurl booted "file:///绝对路径/sample.gateline"
 
 ## 界面文字
 
-写成 `String(localized: "中文原文")`，一句话一个键，不要拿几段拼。
+- 写成 `String(localized: "中文原文")`，一句话一个键，不要拿几段拼。
+- 提示与报错采用书面语（如「未能保存」「暂无卡片」「尚未登录 iCloud」），避免「没能」「还没有」等口语；中文省略号统一使用全角双省略号「……」。
 
 **提取是自动的。** iOS 的 Debug 编译后（Mac 版不跑），`tools/sync_strings.py` 会把新增的文字写进 `App/Localizable.xcstrings`，删掉不用的，并在注释最后一行写明用在哪里。编译之后语言文件有改动是正常的，与代码一起提交：
 
